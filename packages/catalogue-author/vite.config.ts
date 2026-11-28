@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { domainResolution, domainsPlugin } from '../editor/domain-selection';
+
 // A static client-side app, no backend — same convention as the editor and
 // the docs site. tsc owns `dist/` (see tsconfig.json), so the bundle goes to
 // `build/` instead, and Netlify copies that into the editor's own build
@@ -15,6 +17,10 @@ import { defineConfig } from 'vite';
 // produced under the domain-root deployment Netlify already uses.
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  // The domains the editor's build includes, so a catalogue using a domain's
+  // port kinds or evaluator (the Shafts catalogue's `load` ports and
+  // `shaft:` records) opens here too (`domain-selection.ts`).
+  plugins: [react(), domainsPlugin()],
+  resolve: domainResolution(),
   build: { target: 'es2022', outDir: 'build' },
 });

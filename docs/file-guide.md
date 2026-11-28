@@ -130,11 +130,15 @@ The always-available arithmetic catalogue (add/multiply/sqrt/trig/…) plus the 
 
 The React app. Largest package by far. `AGENTS.md`: desktop-only, no properties panel — values/units/ranges are edited directly on the node.
 
+Build configuration beside `src/`:
+
+- `domain-selection.ts` — which domains a build includes (`JOVEWORKS_DOMAINS`, else every folder but `examples`, which follows `VITE_EXAMPLE_CATALOGUES`; an unknown name stops the build) and the Vite plugin that writes the `virtual:joveworks-domains` modules: the chosen domains' code entries, catalogues and samples, and nothing of the rest. `domainResolution()` resolves a domain's `@joveworks/*` imports and its React to the app's own copies. Shared by the editor's, the catalogue author's and the tests' configs and by the docs site's `books.ts`.
+
 ### Top level (`src/`)
 
 - `src/App.tsx` — the app shell: owns `document`/`catalogues` state, the undo history, autosave, the File/Edit/View/Help ribbon, panel layout (palette | canvas | notebook), tutorial/dialog wiring. **The one file to read to understand top-level app state.**
 - `src/main.tsx` — mount point; imports `src/domains.ts` first.
-- `src/domains.ts` — loads every domain's `kernel.ts` and `present.tsx` by glob before either route parses anything; `EditorEntry.tsx` loads each `editor.tsx` the same way, for the editor route only, so the published-NodeBook viewer never carries a domain's canvas code. Nothing in the editor names a domain.
+- `src/domains.ts` — imports `virtual:joveworks-domains`: every chosen domain's `kernel.ts` and `present.tsx`, registered before either route parses anything; `EditorEntry.tsx` imports `virtual:joveworks-domains/editor` (their `editor.tsx`) for the editor route only, so the published-NodeBook viewer never carries a domain's canvas code. Nothing in the editor names a domain. `src/virtual-domains.d.ts` types the virtual modules.
 - `src/domain/registry.tsx` — what a domain adds to the editor (ROADMAP item 19): `registerEditorNode` (canvas view, fresh node, quick-add ports, fields for readiness, a Jupyter note), `registerEditorOutput` (name, fresh output, required ports, the figure a result is drawn with), `registerEditorEvaluator` (a formula node's hints for a domain evaluator: optional ports, an unwired hint, choice labels) and `registerPaletteGroup` (node and output kinds at the head of a catalogue's palette section). A kind belongs to one domain. Imports React Flow only as types, so the viewer can load it.
 - `src/domain-present-api.ts`, `src/domain-canvas-api.ts` — the editor's API for a domain's React code, imported as `@joveworks/editor/present` (viewer-safe: figures) and `@joveworks/editor/canvas` (node views, palette; React Flow re-exported, so a domain needs no dependencies of its own). Resolved by the domain's `tsconfig.editor.json` `paths` and by aliases in `vite.config.ts` and `vitest.config.ts`.
 - `src/model/domainSamples.ts` — every domain's sample NodeBooks (`domains/<name>/samples/<id>.nodebook.json`, with an optional `<id>.sample.json` for menu name, summary and tour, and `translations.json`), offered in the Examples menu and by `?example=<id>` while their formulas are loaded. A sample id belongs to one domain, and none may take a built-in example's.

@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+
+import { domainResolution, domainsPlugin } from './domain-selection';
+import { defineConfig, loadEnv } from 'vite';
 import type { OutputChunk } from 'rollup';
 
 // Read directly rather than `import … with { type: 'json' }` — this file
@@ -89,34 +91,17 @@ function viewerBundleGuard() {
 
 // A static client-side app: no backend, no server-side rendering, and
 // nothing here that a `file://` or a plain static host could not serve.
-/*
- * A domain under `domains/` is a folder, not a workspace package, so nothing
- * links `@joveworks/*` into it. Resolve those imports to the packages
- * themselves — the same files the editor's own imports reach through its
- * workspace links, so a domain and the core share one module, and one
- * registry, rather than each loading a copy.
- */
-const packageAlias = Object.fromEntries(
-  ['units', 'schema', 'kernel', 'nodes'].map((name) => [
-    `@joveworks/${name}`,
-    fileURLToPath(new URL(`../${name}`, import.meta.url)),
-  ]),
-);
-
-/*
- * And the editor's own API for a domain's React code (`domain-present-api.ts`,
- * `domain-canvas-api.ts`). React and React Flow are deduplicated below for
- * the same reason: a domain folder has no `node_modules`, and must reach the
- * editor's copy — two Reacts in one page would break every hook.
- */
-const editorApiAlias = {
-  '@joveworks/editor/present': fileURLToPath(new URL('./src/domain-present-api.ts', import.meta.url)),
-  '@joveworks/editor/canvas': fileURLToPath(new URL('./src/domain-canvas-api.ts', import.meta.url)),
-};
-
-export default defineConfig({
-  plugins: [react(), retiredCatalogueFolderGuard(), viewerBundleGuard()],
-  resolve: { alias: { ...editorApiAlias, ...packageAlias }, dedupe: ['react', 'react-dom', '@xyflow/react'] },
+export default defineConfig(({ mode }) => ({
+  // The domains are chosen once, as the config loads — before Vite reads the
+  // `.env` files itself — so those are read here: `.env.development` is what
+  // puts the examples into `pnpm dev`. The process environment wins.
+  plugins: [
+    react(),
+    domainsPlugin({ ...loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), ''), ...process.env }),
+    retiredCatalogueFolderGuard(),
+    viewerBundleGuard(),
+  ],
+  resolve: domainResolution(),
   define: {
     __APP_VERSION__: JSON.stringify(version),
     // Lets a bug report read "nightly 0.21.0" instead of an ambiguous
@@ -140,4 +125,4 @@ export default defineConfig({
   base: process.env.JOVEWORKS_BASE_PATH ?? '/',
   // `dist/` belongs to tsc; the bundle goes elsewhere so the two never collide.
   build: { target: 'es2022', outDir: 'build' },
-});
+}));

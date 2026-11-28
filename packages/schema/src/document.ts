@@ -45,6 +45,7 @@ import {
   domainOutputKinds,
   isDomainNode,
   isDomainOutput,
+  registeredDomains,
   reserveCoreNames,
   type AnyDomainNode,
   type AnyDomainOutput,
@@ -1614,7 +1615,8 @@ function readGrowingKind<T extends string>(value: JsonValue | undefined, path: s
     fail(
       path,
       `is '${text}', ${what} this build of JoveWorks does not know — the document was probably made with ` +
-        'a newer version of JoveWorks. Open it with a newer JoveWorks, or with the nightly channel, instead.',
+        'a newer version of JoveWorks, or with one that includes a domain this build leaves out. Open it with a ' +
+        'newer JoveWorks, or with the nightly channel, instead.',
     );
   }
   return text as T;
@@ -2296,6 +2298,7 @@ function checkReferences(document: GraphDocument, path: string): void {
 
 export function parseDocument(value: JsonValue, path = ''): GraphDocument {
   const object = readObject(value, path);
+  checkDomains(object, path);
   const document: GraphDocument = {
     schemaVersion: readSchemaVersion(object, path, DOCUMENT_SCHEMA_VERSION, 'document'),
     id: readName(required(object, 'id', path), join(path, 'id')),
@@ -2322,10 +2325,12 @@ export function parseDocument(value: JsonValue, path = ''): GraphDocument {
 }
 
 export function serializeDocument(document: GraphDocument): JsonObject {
+  const domains = documentDomains(document);
   return {
     schemaVersion: document.schemaVersion,
     id: document.id,
     title: document.title,
+    ...put('domains', domains.length === 0 ? undefined : domains),
     ...put('author', document.author),
     ...put('notebookLocale', document.notebookLocale),
     nodes: document.nodes.map(serializeNode),
@@ -2338,6 +2343,41 @@ export function serializeDocument(document: GraphDocument): JsonObject {
         : document.marks.map((candidate) => ({ at: { ...candidate.at }, ...put('origin', candidate.origin) })),
     ),
   };
+}
+
+/**
+ * The domains whose node or output kinds a document uses (ROADMAP item 19),
+ * by name — written beside the nodes when it is saved, so a build without one
+ * of them can say which domain the NodeBook needs rather than only that a
+ * kind is unknown. Derived on every save, never kept on the document itself.
+ */
+export function documentDomains(document: GraphDocument): readonly string[] {
+  const used = document.nodes.flatMap((node) => [
+    ...(isDomainNode(node) ? [domainNodeDefinition((node as AnyDomainNode).kind)?.domain] : []),
+    ...(node.kind === 'output' && isDomainOutput(node.output) ? [domainOutputDefinition((node.output as AnyDomainOutput).kind)?.domain] : []),
+  ]);
+  return [...new Set(used.filter((domain): domain is string => domain !== undefined))].sort();
+}
+
+/**
+ * Refuse, by name, a NodeBook that uses a domain this build does not
+ * include — before its nodes are read, which would fail on the first of the
+ * domain's kinds with nothing to say where it comes from. A file saved
+ * before documents recorded their domains has no `domains`, and meets the
+ * unknown kind as before.
+ */
+function checkDomains(object: JsonObject, path: string): void {
+  const declared = optional(object, 'domains', path, readStringArray) ?? [];
+  const built = registeredDomains();
+  const missing = declared.filter((domain) => !built.has(domain));
+  if (missing.length === 0) return;
+  const names = missing.map((domain) => `'${domain}'`).join(' and ');
+  fail(
+    join(path, 'domains'),
+    `this NodeBook uses the ${names} ${missing.length === 1 ? 'domain' : 'domains'}, which this build of JoveWorks ` +
+      'does not include. Open it in a JoveWorks that includes ' + (missing.length === 1 ? 'it' : 'them') + ', or ask whoever ' +
+      'runs this one to add ' + (missing.length === 1 ? 'it' : 'them') + '.',
+  );
 }
 
 /** An empty document, stamped with the version this build writes. */

@@ -184,6 +184,7 @@ export {
   DISTRIBUTION_VIEWS,
   DEFAULT_MONTE_CARLO_SAMPLE_LIMIT,
   axes,
+  documentDomains,
   nodesInFrame,
   parseDocument,
   serializeDocument,
@@ -321,6 +322,9 @@ export {
   isDomainNode,
   isDomainOutput,
   isDomainPort,
+  registeredDomains,
+  enterDomain,
+  checkEnteredDomain,
 } from './domain.js';
 export type {
   DomainNodeTypes,

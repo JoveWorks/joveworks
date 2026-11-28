@@ -34,6 +34,9 @@ import {
 } from '@joveworks/nodes';
 import { DOCS_BASE_URL } from '../help-links';
 import { fuzzySearch } from './fuzzy';
+// The chosen domains' catalogue files, as text (`domain-selection.ts`); a domain
+// the build leaves out (`JOVEWORKS_DOMAINS`) is not in the bundle at all.
+import domainCatalogueFiles from 'virtual:joveworks-domains/catalogues';
 
 export interface PaletteEntry {
   /** For a table, its formula form (`tableFormula`): what a reference to it resolves to. */
@@ -52,42 +55,6 @@ export function baseCatalogue(): Catalogue {
 export function arrayCatalogue(): Catalogue {
   return loadCatalogue(arrayCatalogueJson());
 }
-
-/**
- * The catalogues of every domain in the build: each `domains/<name>/`
- * folder at the repository root ships its `catalogues/*.{json,yaml,yml}`
- * (ROADMAP item 19). A school adds its own domain by adding a folder; the
- * whole folder is what moves to another deployment.
- */
-const domainCatalogueModules = import.meta.glob<JsonValue>(
-  ['../../../../domains/*/catalogues/*.json', '!../../../../domains/examples/**'],
-  { eager: true, import: 'default' },
-);
-
-const domainYamlCatalogueModules = import.meta.glob<string>(
-  ['../../../../domains/*/catalogues/*.{yaml,yml}', '!../../../../domains/examples/**'],
-  { eager: true, import: 'default', query: '?raw' },
-);
-
-/**
- * The upstream examples domain, `domains/examples/` — photography,
- * running, machining, basic mechanics and the tables demo — ships only when
- * the build sets `VITE_EXAMPLE_CATALOGUES=on`. The public Netlify build asks
- * for it; a school deploying its own domain leaves the flag unset. Vite
- * replaces the env check with a literal, so without the flag the ternary
- * folds to `{}` and Rollup drops the example files from the bundle entirely
- * rather than just hiding them. The samples built on them hide themselves
- * through `provides`.
- */
-const EXAMPLES_ENABLED = import.meta.env.VITE_EXAMPLE_CATALOGUES === 'on';
-
-const exampleCatalogueModules = EXAMPLES_ENABLED
-  ? import.meta.glob<JsonValue>('../../../../domains/examples/catalogues/*.json', { eager: true, import: 'default' })
-  : {};
-
-const exampleYamlCatalogueModules = EXAMPLES_ENABLED
-  ? import.meta.glob<string>('../../../../domains/examples/catalogues/*.{yaml,yml}', { eager: true, import: 'default', query: '?raw' })
-  : {};
 
 /**
  * A relative source link made absolute. A bundled catalogue's book ships
@@ -113,30 +80,18 @@ function bundledCatalogueIds(): ReadonlySet<string> {
 
 /**
  * Every catalogue that ships with the app alongside the base nodes: the
- * catalogues of each domain in `domains/`, plus the examples domain when it
- * is switched on — textbook-independent, `restricted: false`, hand-authored per
+ * catalogues of each domain the build includes — textbook-independent, `restricted: false`, hand-authored per
  * `docs/authoring-catalogues.md` rather than extracted from a source. Unlike
  * the R&M catalogue these need no LMS handout — nothing in them is
  * restricted, so there is no reason to make a student import them by hand.
  */
 export function bundledCatalogues(): readonly Catalogue[] {
-  const found = [
-    ...[...Object.entries(domainCatalogueModules), ...Object.entries(exampleCatalogueModules)].map(([path, data]) => ({
-      domain: domainOf(path),
-      catalogue: migrateCatalogue(data),
-    })),
-    ...[...Object.entries(domainYamlCatalogueModules), ...Object.entries(exampleYamlCatalogueModules)].map(([path, text]) => ({
-      domain: domainOf(path),
-      catalogue: loadCatalogue(text, 'yaml'),
-    })),
-  ];
+  const found = domainCatalogueFiles.map(({ domain, format, text }) => ({
+    domain,
+    catalogue: format === 'json' ? migrateCatalogue(JSON.parse(text) as JsonValue) : loadCatalogue(text, 'yaml'),
+  }));
   checkDomainCatalogues(found);
   return found.map(({ catalogue }) => catalogue);
-}
-
-/** The domain a bundled file belongs to: its folder under `domains/`. */
-function domainOf(path: string): string {
-  return /(?:^|\/)domains\/([^/]+)\//u.exec(path)?.[1] ?? path;
 }
 
 /**

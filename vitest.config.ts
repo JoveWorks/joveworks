@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+import { domainsPlugin } from './packages/editor/domain-selection';
+
 const src = (pkg: string) =>
   fileURLToPath(new URL(`./packages/${pkg}/src/index.ts`, import.meta.url));
 
@@ -8,6 +10,9 @@ const src = (pkg: string) =>
 // having happened first. `tsc -b` is what enforces the dependency direction
 //; these aliases deliberately do not add resolution the compiler refuses.
 export default defineConfig({
+  // The domains the tests meet: the examples as well as every other folder,
+  // unless `JOVEWORKS_DOMAINS` says otherwise — a school's fork tests its own.
+  plugins: [domainsPlugin({ ...process.env, VITE_EXAMPLE_CATALOGUES: 'on' })],
   resolve: {
     alias: {
       '@joveworks/units': src('units'),

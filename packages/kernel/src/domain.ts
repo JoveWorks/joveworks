@@ -18,7 +18,7 @@
  * it raises.
  */
 
-import type { DomainOwned, Edge, Formula, GraphDocument, GraphNode, OutputNode, PortKind } from '@joveworks/schema';
+import { checkEnteredDomain, type DomainOwned, type Edge, type Formula, type GraphDocument, type GraphNode, type OutputNode, type PortKind } from '@joveworks/schema';
 import type { Unit } from '@joveworks/units';
 import type { Axis, NumericSeries, PortValue } from './series.js';
 import type { PortType, Resolution } from './graph.js';
@@ -147,6 +147,7 @@ const evaluators = new Map<string, KernelEvaluatorDefinition>();
  * same domain registering again replaces its own.
  */
 function claim<T extends DomainOwned>(registry: Map<string, T>, what: string, name: string, definition: T): void {
+  checkEnteredDomain(what, name, definition.domain);
   const existing = registry.get(name);
   if (existing !== undefined && existing.domain !== definition.domain) {
     throw new Error(

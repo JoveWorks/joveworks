@@ -12,22 +12,20 @@
  * between its pages keep working and its address never changes, and served
  * from the source folder in dev, at the same path.
  *
- * The examples domain's books follow the editor's own switch,
- * VITE_EXAMPLE_CATALOGUES: a school's build publishes only its own books.
+ * Only the domains the build includes publish their books — the editor's
+ * own choice (`JOVEWORKS_DOMAINS`, `selectedDomains` in
+ * packages/editor/domain-selection.ts): a school's build publishes its own.
  */
 
 import { cpSync, createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
-const DOMAINS = fileURLToPath(new URL("../../../../domains/", import.meta.url));
+import { DOMAINS_ROOT as DOMAINS, selectedDomains } from "../../../editor/domain-selection";
 
 /** Book name (as published) → its file or folder on disk. */
 function books(): ReadonlyMap<string, string> {
-  const domains = readdirSync(DOMAINS)
-    .filter((domain) => domain !== "examples" || process.env.VITE_EXAMPLE_CATALOGUES === "on")
-    .filter((domain) => existsSync(join(DOMAINS, domain, "books")));
+  const domains = selectedDomains().filter((domain) => existsSync(join(DOMAINS, domain, "books")));
   const found = new Map<string, string>();
   const owner = new Map<string, string>();
   for (const domain of domains) {

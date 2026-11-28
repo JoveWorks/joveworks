@@ -7,15 +7,16 @@ import { baseCatalogue, builtInCatalogues, bundledCatalogues, checkDomainCatalog
 import { lookupRef } from './analysis';
 
 describe('bundled public catalogues', () => {
-  it('ships the mechanics, machining, photography, running, shafts and example-table sets', () => {
-    expect(bundledCatalogues().map(({ id }) => id).sort()).toEqual([
+  // The examples domain's sets; any other domain in the build brings its own
+  // (the shafts' is checked in domains/shafts/).
+  it('ships the mechanics, machining, photography, running and example-table sets', () => {
+    expect(bundledCatalogues().map(({ id }) => id)).toEqual(expect.arrayContaining([
       'public-machining',
       'public-mechanics',
       'public-photography',
       'public-running',
-      'public-shafts',
       'public-tables-demo',
-    ]);
+    ]));
   });
 });
 
@@ -108,7 +109,7 @@ describe('the built-in libraries', () => {
     const catalogues = builtInCatalogues();
     expect(catalogues.slice(0, 2).map(({ id }) => id)).toEqual(['base', 'array']);
     expect(removeCatalogue(catalogues, 'base')).toHaveLength(catalogues.length);
-    expect(removeCatalogue(catalogues, 'public-shafts')).toHaveLength(catalogues.length - 1);
+    expect(removeCatalogue(catalogues, 'public-photography')).toHaveLength(catalogues.length - 1);
   });
 });
 

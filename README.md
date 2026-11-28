@@ -95,12 +95,13 @@ JOVEWORKS_CHANNEL=stable VITE_CLOUD=hub JOVEWORKS_BASE_PATH=./ pnpm build:bundle
   them out.
 - `JOVEWORKS_BASE_PATH=./`: relative asset paths, so one build works at a
   domain root or under a subpath.
-- `VITE_EXAMPLE_CATALOGUES=on` (set on Netlify, not for releases): includes
-  the examples domain, `domains/examples/`, and the samples built on them.
+- `JOVEWORKS_DOMAINS=examples,shafts` (set on Netlify): the domains under
+  `domains/` the build includes. Unset, every folder but `examples` is.
+- `VITE_EXAMPLE_CATALOGUES=on`: includes the examples domain when
+  `JOVEWORKS_DOMAINS` is unset (`pnpm dev` sets it).
 
-The output is `packages/editor/build/`. Every domain in `domains/` is bundled
-into it — its catalogues, and its books into the docs — plus the examples
-domain when it is switched on. To reproduce the release
+The output is `packages/editor/build/`. Every chosen domain is bundled into
+it: its code, catalogues and samples, and its books into the docs. To reproduce the release
 zip, add the server-config files and zip the folder:
 
 ```

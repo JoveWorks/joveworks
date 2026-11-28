@@ -928,56 +928,6 @@ describe('deflection formulas', () => {
   });
 });
 
-describe('shaft formulas', () => {
-  const moment: JsonObject = {
-    id: 'demo.shaft-moment',
-    version: 1,
-    output: { kind: 'numeric', name: 'M', unit: 'Nmm' },
-    inputs: [
-      { kind: 'shaft', name: 'shaft' },
-      { kind: 'load', name: 'acting', variadic: true },
-      { kind: 'numeric', name: 'z', unit: 'mm' },
-      { kind: 'categorical', name: 'plane', domain: ['x', 'y', 'resultant'], default: 'y' },
-    ],
-    shaft: { answers: 'diagrams', quantities: ['moment'], acting: 'acting', shaft: 'shaft', axis: 'z', plane: 'plane' },
-    description: { en: 'An invented shaft-moment record.' },
-    status: 'unverified',
-  };
-  const shaft = moment['shaft'] as JsonObject;
-  const withShaft = (change: JsonObject): JsonObject => ({ ...moment, shaft: { ...shaft, ...change } });
-
-  it('round-trips, with no expression to state', () => {
-    expect(serializeFormula(parseFormula(moment, ''))).toEqual(moment);
-  });
-
-  it('needs each field its diagram uses, and refuses the ones it does not', () => {
-    const { plane: _plane, ...noPlane } = shaft;
-    expect(() => parseFormula({ ...moment, shaft: noPlane }, '')).toThrow(/shaft\.plane: is required when a quantity lies in a plane/u);
-    expect(() => parseFormula(withShaft({ support: 'acting' }), '')).toThrow(/shaft\.support: has no meaning for diagrams/u);
-  });
-
-  it('refuses an expression beside it', () => {
-    expect(() => parseFormula({ ...moment, expression: 'z' }, '')).toThrow(/no meaning beside a shaft diagram/u);
-  });
-
-  it('takes what acts on the shaft from a variadic load port, and the shaft from a shaft port', () => {
-    expect(() => parseFormula(withShaft({ acting: 'z' }), '')).toThrow(/must be a declared variadic load input/u);
-    expect(() => parseFormula(withShaft({ shaft: 'z' }), '')).toThrow(/must be a declared shaft input/u);
-  });
-
-  it('keeps its position input free of a default, so unwired it runs along the shaft', () => {
-    const inputs = (moment['inputs'] as JsonObject[]).map((port) => (port['name'] === 'z' ? { ...port, default: 0 } : port));
-    expect(() => parseFormula({ ...moment, inputs }, '')).toThrow(/takes no default/u);
-  });
-
-  it('checks each output against the quantity it answers', () => {
-    expect(() => parseFormula({ ...moment, output: { kind: 'numeric', name: 'M', unit: 'N' } }, '')).toThrow(
-      /dimension its quantity is answered in/u,
-    );
-    expect(() => parseFormula(withShaft({ quantities: ['moment', 'shear'] }), '')).toThrow(/one output per quantity/u);
-  });
-});
-
 describe('change notes', () => {
   const v3 = {
     ...product,

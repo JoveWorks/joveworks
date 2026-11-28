@@ -29,6 +29,7 @@ import {
   type Axis,
   type OutputResult,
 } from '@joveworks/kernel';
+import { OUTPUT_KINDS } from '@joveworks/schema';
 import type { Unit } from '@joveworks/units';
 
 import { Equation } from '../Equation';
@@ -383,6 +384,17 @@ export function ResultView({
   const figure = domainFigure(result);
   if (figure !== undefined) {
     return <div className={`result plot ${result.kind}`}>{label}{figure}</div>;
+  }
+  // A result of a kind neither the core nor any domain in this build draws —
+  // a NodeBook published from a build that included a domain this one does
+  // not. Said plainly, rather than handed to the plot drawing below.
+  if (!(OUTPUT_KINDS as readonly string[]).includes(result.kind)) {
+    return (
+      <div className="result">
+        {label}
+        <p className="reading">This output is drawn by a domain this build of JoveWorks does not include.</p>
+      </div>
+    );
   }
 
   // A click on the curve marks a design, and nothing on the figure itself

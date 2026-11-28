@@ -176,16 +176,20 @@ site's `books.ts`). A school that wants to change the shafts copies the
 folder and builds its copy instead of the upstream one — never both.
 
 Done: the catalogues and books moved to `domains/`; the schema, kernel and
-editor registries (`schema/src/domain.ts`, `kernel/src/domain.ts`,
-`editor/src/domain/registry.tsx`); the shafts moved out of the core, which
-now compiles without any domain, their node views, figure and samples
-included (samples are saved NodeBook files a domain ships); the ownership
-rule. Remaining:
-1. Choosing domains by name — `JOVEWORKS_DOMAINS=examples,shafts` on
-   Netlify, a school's own list in its fork, dev and tests included; unset
-   meaning every domain but the examples, as `VITE_EXAMPLE_CATALOGUES` does
-   today. Domains are already found by glob, code (`kernel.ts`,
-   `present.tsx`, `editor.tsx`), catalogues, books and samples alike, for
-   the editor and the viewer; today every folder is included.
-2. A NodeBook using a kind no domain in the build provides says which
-   domain it needs, rather than that it came from a newer JoveWorks.
+editor registries; the shafts out of the core, which compiles without any
+domain, their views, figure and samples included (samples are saved
+NodeBook files a domain ships); the ownership rule; domains chosen by name
+(`JOVEWORKS_DOMAINS`, `packages/editor/domain-selection.ts`); a saved
+NodeBook records its domains and, opened without one, names it. Open:
+1. The built-in cantilever example uses
+   `mechanics.beam.moment-of-inertia-hollow-circle`, which shipped in the
+   Shafts catalogue and so now lives in the shafts domain: a build with the
+   examples but without the shafts loses that example. The general section
+   and torsion formulas in `domains/shafts/catalogues/shafts.json` (second
+   moments of area, polar moments, bending, torsional and direct shear
+   stress) may belong in the base library or the examples instead — a
+   content decision.
+2. The `piecewise` (cumulative step and moment) and `deflection`
+   evaluators were used only by the 0.33 shaft records, now removed. They
+   are still core catalogue features; removing them is a non-additive
+   format change, and waits on whether any private catalogue uses them.

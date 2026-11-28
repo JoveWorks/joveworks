@@ -18,6 +18,7 @@
 
 import type { ComponentType, ReactElement } from 'react';
 import type { NodeProps } from '@xyflow/react';
+import { checkEnteredDomain } from '@joveworks/schema';
 import type { DomainOwned, Formula, GraphDocument, GraphNode, LocalizedText, Output, Port } from '@joveworks/schema';
 import type { Evaluation } from '@joveworks/kernel';
 import type { Unit } from '@joveworks/units';
@@ -112,6 +113,7 @@ const evaluators = new Map<string, EditorEvaluatorDefinition>();
 const paletteGroups = new Map<string, EditorPaletteGroup>();
 
 function claim<T extends DomainOwned>(registry: Map<string, T>, what: string, name: string, definition: T): void {
+  checkEnteredDomain(what, name, definition.domain);
   const existing = registry.get(name);
   if (existing !== undefined && existing.domain !== definition.domain) {
     throw new Error(

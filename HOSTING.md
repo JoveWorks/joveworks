@@ -146,7 +146,7 @@ merge, ever.
 **Updating a formula:** edit the YAML in `catalogue/` and rebuild. Students get
 it on their next page load, because asset filenames are content-hashed.
 
-Five build settings are available as environment variables, so none of this
+Six build settings are available as environment variables, so none of this
 needs source changes:
 
 | Variable | Effect |
@@ -155,7 +155,8 @@ needs source changes:
 | `JOVEWORKS_BASE_PATH` | Where the editor is served. Defaults to `/`. For a subpath, give the absolute path (`/joveworks/`): the docs then build for `/joveworks/docs/` too. `./` makes the editor itself work at any path, but leaves the docs built for `/docs/`. |
 | `JOVEWORKS_DOCS_BASE_PATH` | Overrides where the docs are built for; must be absolute. Only needed with a relative `JOVEWORKS_BASE_PATH`, e.g. `JOVEWORKS_BASE_PATH=./ JOVEWORKS_DOCS_BASE_PATH=/joveworks/docs/`. |
 | `VITE_CLOUD` | Leave unset to compile out all cloud features. See below. |
-| `VITE_EXAMPLE_CATALOGUES` | Set to `on` to include the examples domain, `domains/examples/` (photography, running, machining, basic mechanics), and the samples built on them. Leave unset to leave it out. Your own domain is bundled either way. |
+| `JOVEWORKS_DOMAINS` | Which domains (folders under `domains/`) the build includes, comma-separated, e.g. `your-institution,shafts`. Unset, every folder except `examples` is included. A name that is not there stops the build. See "Choosing domains" below. |
+| `VITE_EXAMPLE_CATALOGUES` | Set to `on` to include the examples domain, `domains/examples/` (photography, running, machining, basic mechanics), and the samples built on them. Leave unset to leave it out. Only consulted when `JOVEWORKS_DOMAINS` is unset. |
 
 **The cost to weigh:** you now own a container image, which means patching its
 base images on your usual schedule. That is strictly more ongoing work than a
@@ -264,6 +265,30 @@ The examples upstream ships are their own domain, `domains/examples/`, and
 are left out of the build unless you set `VITE_EXAMPLE_CATALOGUES=on`. Leave
 the folder there even if you never use it: deleting it from your fork would
 conflict on every release that touches it.
+
+### Choosing domains
+
+A domain can also bring code: node kinds, figures and sample NodeBooks.
+`domains/shafts/` is the upstream one, and the worked example of how to
+write one. Set `JOVEWORKS_DOMAINS` to the domains your build includes, for
+example `JOVEWORKS_DOMAINS=your-institution,shafts` to use the upstream
+shafts as they are. Leave a domain off the list and it is not in the
+bundle at all. Set it for `pnpm dev` and `pnpm test` too (for example in
+your shell profile, or in `packages/editor/.env.development.local`), so
+you work against the same set you deploy.
+
+To change a domain rather than use it as it is, copy its folder into your
+own domain, rename the domain inside it to match (its domain constant, such
+as `SHAFTS_DOMAIN = 'shafts'` in `domains/shafts/schema.ts`, and its
+catalogue, formula and sample ids), and leave the original off the list. A
+copy that still calls itself by the original's name is refused when it
+loads, naming the constant to change. Each node kind, catalogue,
+formula, sample and book belongs to exactly one domain. A build that
+includes both the copy and the original stops with an error naming both,
+instead of silently using whichever copy loaded last.
+
+A saved NodeBook records the domains its nodes come from. Opened in a
+build that leaves one of them out, it says which domain it needs.
 
 **Upgrading from 0.36 or earlier:** catalogues and books used to go in
 `packages/editor/src/catalogues/`. Move them into your domain (catalogues to

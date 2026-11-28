@@ -172,3 +172,22 @@ describe('who owns a kind', () => {
     ).toThrow(/own formula evaluators/);
   });
 });
+
+describe('the domains a NodeBook records', () => {
+  it('names the domains its kinds come from when it is saved, and none for a core-only one', () => {
+    expect(serializeDocument(parseDocument(documentWith([counter])))['domains']).toEqual(['test']);
+    const plain: JsonObject = { kind: 'input', id: 'x', position: { x: 0, y: 0 }, value: { kind: 'scalar', value: 1, unit: 'mm' } };
+    expect(serializeDocument(parseDocument(documentWith([plain])))).not.toHaveProperty('domains');
+  });
+
+  it('reads back what it wrote', () => {
+    const saved = serializeDocument(parseDocument(documentWith([counter])));
+    expect(serializeDocument(parseDocument(saved))).toEqual(saved);
+  });
+
+  it('refuses one this build does not include, by the domain it needs', () => {
+    expect(() => parseDocument({ ...documentWith([{ ...counter, kind: 'testElsewhere' }]), domains: ['elsewhere'] })).toThrow(
+      /this NodeBook uses the 'elsewhere' domain, which this build of JoveWorks does not include/,
+    );
+  });
+});

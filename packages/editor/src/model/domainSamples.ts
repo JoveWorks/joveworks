@@ -18,31 +18,14 @@
  * both — the same rule a kind follows.
  */
 
-import { loadDocument, localize, type GraphDocument, type JsonValue, type LocalizedText, type Catalogue } from '@joveworks/schema';
+import { loadDocument, localize, type GraphDocument, type LocalizedText, type Catalogue } from '@joveworks/schema';
 
 import { EXAMPLE_IDS } from '../exampleUrl';
 import type { ExampleTutorialCopy } from '../tutorial/steps';
 import type { AppLocale } from './editorSettings';
 import { localizeExample, provides } from './samples';
-
-/** The upstream examples domain follows `VITE_EXAMPLE_CATALOGUES`, as its catalogues do (`catalogues.ts`). */
-const EXAMPLES_ENABLED = import.meta.env.VITE_EXAMPLE_CATALOGUES === 'on';
-
-const notebooks = import.meta.glob<string>('../../../../domains/*/samples/*.nodebook.json', {
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
-
-const sidecars = import.meta.glob<JsonValue>('../../../../domains/*/samples/*.sample.json', {
-  eager: true,
-  import: 'default',
-});
-
-const translationTables = import.meta.glob<JsonValue>('../../../../domains/*/samples/translations.json', {
-  eager: true,
-  import: 'default',
-});
+// The chosen domains' samples, as text (`domain-selection.ts`).
+import sampleFiles from 'virtual:joveworks-domains/samples';
 
 export interface DomainSample {
   readonly id: string;
@@ -55,8 +38,6 @@ export interface DomainSample {
   /** The NodeBook in `locale`. */
   document(locale: AppLocale): GraphDocument;
 }
-
-const PATH = /domains\/([^/]+)\/samples\/([^/]+?)\.(?:nodebook|sample)\.json$/u;
 
 let cached: readonly DomainSample[] | undefined;
 
@@ -71,22 +52,17 @@ export function domainSamples(): readonly DomainSample[] {
 }
 
 function readSamples(): readonly DomainSample[] {
-  const found: DomainSample[] = [];
-  for (const [path, text] of Object.entries(notebooks)) {
-    const match = PATH.exec(path);
-    if (match === null) continue;
-    const [, domain = '', id = ''] = match;
-    if (domain === 'examples' && !EXAMPLES_ENABLED) continue;
-    const english = loadDocument(text);
-    const sidecar = (sidecars[path.replace(/\.nodebook\.json$/u, '.sample.json')] ?? {}) as {
+  const found = sampleFiles.map(({ domain, id, notebook, sample, translations }): DomainSample => {
+    const english = loadDocument(notebook);
+    const sidecar = (sample === undefined ? {} : JSON.parse(sample)) as {
       readonly menu?: LocalizedText;
       readonly summary?: LocalizedText;
       readonly tour?: ExampleTutorialCopy;
     };
-    const table = (translationTables[path.replace(/[^/]+\.nodebook\.json$/u, 'translations.json')] ?? {}) as Readonly<
+    const table = (translations === undefined ? {} : JSON.parse(translations)) as Readonly<
       Partial<Record<AppLocale, Readonly<Record<string, string>>>>
     >;
-    found.push({
+    return {
       id,
       domain,
       menu: sidecar.menu,
@@ -94,8 +70,8 @@ function readSamples(): readonly DomainSample[] {
       tour: sidecar.tour,
       formulas: [...new Set(english.nodes.flatMap((node) => (node.kind === 'formula' ? [node.formula.id] : [])))],
       document: (locale) => localizeExample(english, locale, table[locale] ?? {}),
-    });
-  }
+    };
+  });
   checkSampleIds(found);
   return found;
 }

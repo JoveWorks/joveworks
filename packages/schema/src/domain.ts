@@ -144,6 +144,32 @@ export function reserveCoreNames(what: Registered, names: readonly string[]): vo
 }
 
 /**
+ * The domain folder whose code is loading now, as the build's domain loader
+ * says (`enterDomain`, called by the virtual modules
+ * `packages/editor/domain-selection.ts` writes, between one domain's files
+ * and the next's). A registration names its own domain, and must name this
+ * one: a school that copies the shafts into `domains/school/` and forgets to
+ * rename `SHAFTS_DOMAIN` would otherwise register the same kinds under the
+ * same name, which reads as the original reloading and replaces it without
+ * a word. Undefined outside a domain's loading — a test registering an
+ * invented domain of its own.
+ */
+let entered: string | undefined;
+
+export function enterDomain(folder: string | undefined): void {
+  entered = folder;
+}
+
+/** Refuse a registration whose domain is not the folder being loaded (see `enterDomain`). */
+export function checkEnteredDomain(what: string, name: string, domain: string): void {
+  if (entered === undefined || entered === domain) return;
+  throw new Error(
+    `the '${entered}' domain registers the ${what} '${name}' as the '${domain}' domain's — a domain names itself ` +
+      `after its folder, so a copied one must be renamed too (its domain constant, such as SHAFTS_DOMAIN)`,
+  );
+}
+
+/**
  * Record `definition` as `name`'s, or refuse it. A kind is a name in the
  * saved format, so two domains cannot both own one: a school that copies
  * the shafts into its own domain while the upstream one is still built in
@@ -152,6 +178,7 @@ export function reserveCoreNames(what: Registered, names: readonly string[]): vo
  * reload, two test files) must not leave two readers for one kind.
  */
 function claim<T extends DomainOwned>(registry: Map<string, T>, what: Registered, name: string, definition: T): void {
+  checkEnteredDomain(what, name, definition.domain);
   if (CORE_NAMES[what].has(name)) {
     throw new Error(`the '${definition.domain}' domain registers '${name}', which is already one of JoveWorks' own ${what}s`);
   }
@@ -179,6 +206,11 @@ export function registerDomainPort(definition: DomainPortDefinition): void {
 
 export function registerDomainEvaluator(definition: DomainEvaluatorDefinition): void {
   claim(evaluators, 'formula evaluator', definition.key, definition);
+}
+
+/** Every domain with something registered — the domains this build includes. */
+export function registeredDomains(): ReadonlySet<string> {
+  return new Set([...nodes.values(), ...outputs.values(), ...ports.values(), ...evaluators.values()].map(({ domain }) => domain));
 }
 
 export function domainNodeDefinition(kind: string): DomainNodeDefinition | undefined {
