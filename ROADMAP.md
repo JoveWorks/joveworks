@@ -180,12 +180,6 @@ editor registries; the shafts out of the core, which compiles without any
 domain, their views, figure and samples included (samples are saved
 NodeBook files a domain ships); the ownership rule; domains chosen by name
 (`JOVEWORKS_DOMAINS`, `packages/editor/domain-selection.ts`); a saved
-NodeBook records its domains and, opened without one, names it. Open:
-1. The built-in cantilever example uses
-   `mechanics.beam.moment-of-inertia-hollow-circle`, which shipped in the
-   Shafts catalogue and so now lives in the shafts domain: a build with the
-   examples but without the shafts loses that example. The general section
-   and torsion formulas in `domains/shafts/catalogues/shafts.json` (second
-   moments of area, polar moments, bending, torsional and direct shear
-   stress) may belong in the base library or the examples instead — a
-   content decision.
+NodeBook records its domains and, opened without one, names it; the
+retired `piecewise` and `deflection` evaluators removed; the general section
+and torsion formulas in the base library, so no domain depends on another.

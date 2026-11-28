@@ -151,6 +151,13 @@ describe('the general mechanics records', () => {
       { id: 'mechanics.rotation.power-from-torque', version: 1, hash: '179fe27117903227' },
       { id: 'mechanics.rotation.torque-from-power', version: 1, hash: '449bc00bc24b1866' },
       { id: 'mechanics.stress.factor-of-safety', version: 1, hash: '630d5d9b89524eed' },
+      { id: 'mechanics.beam.bending-stress', version: 1, hash: 'b4bf773478143cff' },
+      { id: 'mechanics.torsion.polar-moment-solid', version: 1, hash: 'baa85bb3032d36c6' },
+      { id: 'mechanics.torsion.polar-moment-hollow', version: 1, hash: '7714f5d161220b85' },
+      { id: 'mechanics.torsion.shear-stress', version: 1, hash: '5d51301ed43b17f0' },
+      { id: 'mechanics.stress.shear', version: 1, hash: 'e1a2e12febc54ecb' },
+      { id: 'mechanics.beam.moment-of-inertia-circle', version: 1, hash: '2c8d97cf8e9d9370' },
+      { id: 'mechanics.beam.moment-of-inertia-hollow-circle', version: 1, hash: 'ea8f90077578aa6e' },
     ]);
   });
 
