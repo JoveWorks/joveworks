@@ -1334,9 +1334,11 @@ function AppShell(): ReactElement {
     ...exampleItem('pressfit-lab', 'Cylindrical press-fit lab', pressfitAvailable),
     ...exampleItem('cantilever-hollow-sections', 'Cantilever — hollow sections', cantileverAvailable),
     ...exampleItem('milling-power-envelope', 'Pocket milling — power envelope', millingAvailable),
-    ...(photographyExamples.length === 0 ? [] : [{ heading: t('Photography') }, ...photographyExamples]),
-    // Every domain's samples whose formulas are loaded, under their own names.
+    // Every domain's samples whose formulas are loaded, under their own names —
+    // among the general examples, before the Photography section's heading,
+    // which would otherwise claim them.
     ...availableDomainSamples(catalogues).flatMap((sample) => exampleItem(sample.id, sampleMenuLabel(sample, locale))),
+    ...(photographyExamples.length === 0 ? [] : [{ heading: t('Photography') }, ...photographyExamples]),
   ];
 
   const menuItemsFor = (menu: 'file' | 'cloud' | 'edit' | 'view' | 'help'): readonly MenuItem[] =>
