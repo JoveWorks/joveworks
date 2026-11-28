@@ -19,7 +19,6 @@ import { useReactFlow } from '@xyflow/react';
 
 import { parseUnit, type Unit } from '@joveworks/units';
 import { ARRAY_CATALOGUE_ID, BASE_CATALOGUE_ID } from '@joveworks/nodes';
-import { SHAFTS_CATALOGUE_ID } from '../../../../domains/shafts/kernel';
 import {
   localize,
   axes as documentAxes,
@@ -45,7 +44,7 @@ import { loadFavourites, saveFavourites } from '../model/palettePreferences';
 import { converted } from '../canvas/ValueEditor';
 import { starterColumns } from '../model/lut';
 import { ContextMenu } from '../canvas/ContextMenu';
-import { newDistributedLoadNode, newLoadNode, newShaftNode, newSupportNode } from '../canvas/quickAdd';
+import { editorNode, editorOutput, paletteGroup } from '../domain/registry';
 import { DOCS_BASE_URL } from '../help-links';
 import { Symbol } from '../Symbol';
 
@@ -185,7 +184,7 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
 
   const ranges = documentAxes(document);
 
-  const addOutput = (kind: Output['kind']): void =>
+  const addOutput = (kind: Output['kind'] | string): void =>
     edit((current) => {
       const id = uniqueId(current, kind === 'print' ? 'result' : kind);
       return addNode(current, { kind: 'output', id, label: id, output: defaultOutput(kind), position: position() });
@@ -355,28 +354,13 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
       return addNode(current, { kind: 'zip', id, label: id, position: position() });
     });
 
-  const addLoad = (): void =>
+  /** A domain's node kind (`registerEditorNode`), dropped the way its palette entry says. */
+  const addDomainNode = (kind: string): void =>
     edit((current) => {
-      const id = uniqueId(current, 'load');
-      return addNode(current, newLoadNode(id, position(), id));
-    });
-
-  const addDistributedLoad = (): void =>
-    edit((current) => {
-      const id = uniqueId(current, 'span');
-      return addNode(current, newDistributedLoadNode(id, position(), id));
-    });
-
-  const addSupport = (): void =>
-    edit((current) => {
-      const id = uniqueId(current, 'support');
-      return addNode(current, newSupportNode(id, position(), id));
-    });
-
-  const addShaft = (): void =>
-    edit((current) => {
-      const id = uniqueId(current, 'shaft');
-      return addNode(current, newShaftNode(id, position(), id));
+      const definition = editorNode(kind);
+      if (definition === undefined) return current;
+      const id = uniqueId(current, definition.idPrefix);
+      return addNode(current, definition.create(id, position(), id));
     });
 
   const addUnpack = (): void =>
@@ -628,29 +612,35 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
   // Built from the already-gated lists: a favourited-but-now-hidden node
   // drops out of Favourites too, without touching the stored favourite (it
   // reappears here the moment the setting is switched back on).
-  // Node kinds rather than formulas, shown at the head of the mechanics
-  // catalogue's own section: a load is what its diagrams are wired from.
-  const mechanicsActions: readonly PaletteAction[] = [
-    { id: 'builtin:mechanics:shaft', label: copy.shaft, summary: copy.shaftSummary, insert: addShaft },
-    { id: 'builtin:mechanics:support', label: copy.support, summary: copy.supportSummary, insert: addSupport },
-    { id: 'builtin:mechanics:shaftView', label: copy.shaftView, summary: copy.shaftViewSummary, insert: () => addOutput('shaftView') },
-    { id: 'builtin:mechanics:load', label: copy.load, summary: copy.loadSummary, insert: addLoad },
-    {
-      id: 'builtin:mechanics:distributedLoad',
-      label: copy.distributedLoad,
-      summary: copy.distributedLoadSummary,
-      insert: addDistributedLoad,
-    },
-  ];
+  /**
+   * A domain's node and output kinds, offered at the head of the catalogue
+   * section its palette group names (`registerPaletteGroup`) — the shafts'
+   * nodes above the Shafts catalogue's formulas, since a load is what its
+   * diagrams are wired from. No section, no entries: they come and go with
+   * the catalogue.
+   */
+  const domainActions = (catalogueId: string): readonly PaletteAction[] =>
+    (paletteGroup(catalogueId)?.entries ?? []).flatMap((entry): PaletteAction[] => {
+      const definition = 'node' in entry ? editorNode(entry.node) : editorOutput(entry.output);
+      if (definition === undefined) return [];
+      return [{
+        id: `domain:${definition.domain}:${definition.kind}`,
+        label: localize(definition.name, locale),
+        summary: localize(definition.summary, locale),
+        insert: 'node' in entry ? () => addDomainNode(entry.node) : () => addOutput(entry.output),
+      }];
+    });
   const needle = query.trim().toLowerCase();
-  const visibleMechanicsActions = mechanicsActions.filter(
-    (action) =>
-      needle.length === 0 ||
-      action.label.toLowerCase().includes(needle) ||
-      action.summary.toLowerCase().includes(needle),
-  );
+  const visibleDomainActions = (catalogueId: string): readonly PaletteAction[] =>
+    domainActions(catalogueId).filter(
+      (action) =>
+        needle.length === 0 ||
+        action.label.toLowerCase().includes(needle) ||
+        action.summary.toLowerCase().includes(needle),
+    );
+  const everyDomainAction = [...new Set(all.map((entry) => entry.catalogue.id))].flatMap(domainActions);
 
-  const favouriteActions = [...visibleActions, ...stochasticActions, ...visibleAnalysisActions, ...mechanicsActions].filter((action) =>
+  const favouriteActions = [...visibleActions, ...stochasticActions, ...visibleAnalysisActions, ...everyDomainAction].filter((action) =>
     favourites.has(action.id),
   );
 
@@ -668,7 +658,7 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
 
   const catalogueSection = ([catalogueId, list]: (typeof grouped)[number]): ReactElement => {
     const isCollapsed = query.trim().length === 0 && collapsed.has(catalogueId);
-    const leading = catalogueId === SHAFTS_CATALOGUE_ID ? visibleMechanicsActions : [];
+    const leading = visibleDomainActions(catalogueId);
     const count = list.length + leading.length;
     return (
       <section key={catalogueId}>

@@ -49,7 +49,7 @@ import { ParetoFigure } from './ParetoFigure';
 import { PlotFigure, plotGrid } from './PlotFigure';
 import { ReliabilityCard } from './ReliabilityCard';
 import { SensitivityFigure } from './SensitivityFigure';
-import { ShaftFigure } from './ShaftFigure';
+import { domainFigure } from '../domain/registry';
 import { StressFigure } from './StressFigure';
 import { useDisplay } from './display';
 
@@ -379,8 +379,10 @@ export function ResultView({
     return <div className="result plot">{label}<ReliabilityCard result={result} /></div>;
   }
 
-  if (result.kind === 'shaftView') {
-    return <div className="result plot shaft-view">{label}<ShaftFigure result={result} /></div>;
+  // A domain's result is drawn by the figure its domain registered.
+  const figure = domainFigure(result);
+  if (figure !== undefined) {
+    return <div className={`result plot ${result.kind}`}>{label}{figure}</div>;
   }
 
   // A click on the curve marks a design, and nothing on the figure itself

@@ -57,7 +57,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   },
 ];
 
-interface ExampleTutorialCopy {
+/** An example tutorial's own copy — a built-in example's below, or a domain sample's `tour` (`model/domainSamples.ts`). */
+export interface ExampleTutorialCopy {
   readonly title: string;
   readonly opening: string;
   readonly inputTarget: string;
@@ -139,26 +140,6 @@ const EXAMPLE_COPY = {
     studyBody: 'The varying diameter propagates through section inertia and beam deflection. Table, plot and check nodes all read that same evaluated sweep.',
     resultBody: 'The plot shows sensitivity and the limit crossing; the table preserves the exact candidates. Together they show why only the largest listed section passes.',
   },
-  'shaft-sizing': {
-    title: 'Shaft sizing — from loads to a diameter',
-    opening: 'This example sizes a gear shaft on two bearings from its loads: moment and torque diagrams, a required diameter along the shaft, and a standard size.',
-    inputTarget: '[data-tour="input-T_in"]',
-    inputTitle: 'One load per node',
-    inputBody: 'Each Load node holds one physical load: where it acts and the forces, torque and couples it applies there. The gear’s tangential force is computed from the torque and wired into its y-plane field.',
-    studyTitle: 'Diagrams that solve their own reactions',
-    studyBody: 'Every diagram takes both loads on one port and solves the bearing reactions itself. The resultant moment and the torque combine into an equivalent moment, and from it a required diameter at every z.',
-    resultBody: 'The stepped profile has to stay above the required diameter everywhere, and the governing section sets the smallest standard size that passes.',
-  },
-  'stepped-shaft-stress': {
-    title: 'Stepped shaft — where the stress peaks',
-    opening: 'This example follows a stepped shaft on two bearings from its loads to the bending stress along it, and shows why a thin section can matter more than a large moment.',
-    inputTarget: '[data-tour="shaft-shaft"]',
-    inputTitle: 'The shaft holds its own geometry',
-    inputBody: 'The Shaft node sets the length, the material and the steps. It also gives out the positions z, the outer diameter and the second moment of area I along them, ready to wire into a stress formula.',
-    studyTitle: 'One pack, one calculation',
-    studyBody: 'The bearings and the loads are packed into one wire. The Shaft calculation solves the reactions from it and gives the moment and deflection; σ = M·c/I turns the moment into stress, step by step.',
-    resultBody: 'The moment is equally large under the gear and over bearing B, but the stress is eight times higher where the shaft is thin. The notebook carries the plots and the shaft view.',
-  },
   'milling-power-envelope': {
     title: 'Pocket milling — power envelope',
     opening: 'This example studies productivity against a milling machine’s power and torque limits over a two-dimensional parameter grid.',
@@ -216,11 +197,12 @@ export type TutorialExampleId = keyof typeof EXAMPLE_COPY;
 /** A longer walkthrough for a loaded example. Its shared notebook steps make
  * the canvas/report relationship explicit, while the study steps explain what
  * is distinctive about each graph. */
-export function exampleTutorialSteps(id: TutorialExampleId): readonly TutorialStep[] {
-  // Hot replacement can preserve the App's tutorial state while this module's
-  // copy table is being replaced. Treat that brief mismatch like a closed
-  // example tutorial instead of crashing the whole editor.
-  const copy = (EXAMPLE_COPY as Partial<Record<string, ExampleTutorialCopy>>)[id];
+export function exampleTutorialSteps(id: TutorialExampleId | string, own?: ExampleTutorialCopy): readonly TutorialStep[] {
+  // A domain's sample brings its own copy. Hot replacement can preserve the
+  // App's tutorial state while this module's copy table is being replaced;
+  // treat that brief mismatch like a closed example tutorial instead of
+  // crashing the whole editor.
+  const copy = own ?? (EXAMPLE_COPY as Partial<Record<string, ExampleTutorialCopy>>)[id];
   if (copy === undefined) return TUTORIAL_STEPS;
   return [
     { title: copy.title, body: copy.opening, placement: 'center' },

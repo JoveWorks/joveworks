@@ -42,6 +42,7 @@ import {
   type Candidate,
   type Output,
   type OutputKind,
+  type CoreOutput,
   type OutputNode,
   type PlotMeasure,
   type Position,
@@ -51,6 +52,7 @@ import {
 
 import { collapsedGroupSize, groupPorts } from './collapsedGroups';
 import { GAP, NODE_HEIGHT, NODE_WIDTH } from './layout-constants';
+import { editorOutput } from '../domain/registry';
 
 /** `node.port -> node.port`, which is unique because an input takes one edge. */
 export function edgeId(from: Endpoint, to: Endpoint): string {
@@ -839,7 +841,11 @@ export function pruneEdgesTo(
  * on the two newest kinds the way four independent copies of this switch
  * otherwise would.
  */
-export function defaultOutput(kind: OutputKind, contextUnit?: Unit): Output {
+export function defaultOutput(requested: OutputKind | string, contextUnit?: Unit): Output {
+  // A domain's output kind holds what its registration creates.
+  const domain = editorOutput(requested);
+  if (domain !== undefined) return domain.create();
+  const kind = requested as CoreOutput['kind'];
   switch (kind) {
     case 'print':
       return { kind };
@@ -870,8 +876,6 @@ export function defaultOutput(kind: OutputKind, contextUnit?: Unit): Output {
       return { kind, view: 'histogram', percentiles: [5, 50, 95] };
     case 'reliability':
       return { kind, checks: [], confidence: 0.95 };
-    case 'shaftView':
-      return { kind };
   }
 }
 

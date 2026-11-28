@@ -43,7 +43,10 @@ import {
   type Warning,
 } from '@joveworks/kernel';
 import {
+  domainEvaluation,
   findFormula,
+  isDomainNode,
+  isDomainPort,
   matchRef,
   referable,
   type FormulaRef,
@@ -65,6 +68,7 @@ import {
   VALUE_PORT,
   plotMeasures,
   plotThresholdPort,
+  type AnyDomainNode,
   type Catalogue,
   type Formula,
   type GraphDocument,
@@ -74,12 +78,7 @@ import {
 } from '@joveworks/schema';
 
 import { Symbol } from '../Symbol';
-import {
-  ACTING_PORT,
-  SHAFT_PORT,
-  loadNodeFields,
-  shaftNodeFields,
-} from '../../../../domains/shafts/kernel';
+import { editorEvaluator, editorNode, editorOutput } from '../domain/registry';
 
 /**
  * The `not connected: ...` reason, with each name rendered the same way its
@@ -174,7 +173,7 @@ export function lookupRef(
  */
 function hasValue(node: GraphNode, port: Port): boolean {
   const authored = 'inputValues' in node ? node.inputValues?.[port.name] : undefined;
-  if (port.kind === 'bundle' || port.kind === 'load' || port.kind === 'shaft' || (port.kind === 'numeric' && port.variadic === true)) return false;
+  if (port.kind === 'bundle' || isDomainPort(port) || (port.kind === 'numeric' && port.variadic === true)) return false;
   if (port.kind === 'categorical') return authored !== undefined || port.default !== undefined;
   if (authored !== undefined) return true;
   if (isGenericPort(port)) return true;
@@ -274,16 +273,17 @@ function readiness(
       continue;
     }
 
-    if (node.kind === 'load' || node.kind === 'distributedLoad' || node.kind === 'support' || node.kind === 'shaft') {
-      // A range's shape: every field has a typed value or reads zero, so
-      // nothing is ever "not connected", only blocked on an unready wire.
-      const fields: readonly string[] =
-        node.kind === 'support' ? ['at'] : node.kind === 'shaft' ? shaftNodeFields(node) : loadNodeFields(node);
-      if (fields.some((port) => isWired(node.id, port) && !upstreamReady(node.id, port))) {
-        states.set(node.id, 'blocked');
+    if (isDomainNode(node)) {
+      // A range's shape: every field of a domain node has a typed value or
+      // reads zero, so nothing is ever "not connected", only blocked on an
+      // unready wire (`fields` in `registerEditorNode`).
+      const domain: AnyDomainNode = node;
+      const fields: readonly string[] = editorNode(domain.kind)?.fields(node as never) ?? [];
+      if (fields.some((port) => isWired(domain.id, port) && !upstreamReady(domain.id, port))) {
+        states.set(domain.id, 'blocked');
         continue;
       }
-      ready.add(node.id);
+      ready.add(domain.id);
       continue;
     }
 
@@ -327,9 +327,12 @@ function readiness(
         );
         continue;
       }
-      // A shaft diagram's position is optional: unwired, it runs along the shaft.
+      // A domain evaluator may supply some inputs itself — a shaft diagram's
+      // position: unwired, it runs along the shaft.
+      const evaluated = domainEvaluation(formula);
+      const optional = evaluated === undefined ? [] : (editorEvaluator(evaluated.key)?.optionalPorts(evaluated.value as never, formula) ?? []);
       const missing = formula.inputs.filter(
-        (port) => port.name !== formula.shaft?.axis && !hasValue(node, port) && !isWired(node.id, port.name),
+        (port) => !optional.includes(port.name) && !hasValue(node, port) && !isWired(node.id, port.name),
       );
       if (missing.length > 0) {
         states.set(node.id, 'incomplete');
@@ -528,14 +531,17 @@ function readiness(
     const optionalThresholds = node.output.kind === 'plot'
       ? new Set(plotMeasures(node.output).map((measure) => plotThresholdPort(measure.id)))
       : new Set([THRESHOLD_PORT]);
-    if (node.output.kind === 'shaftView') {
-      // Only the shaft is needed; the loads and supports are drawn as wired.
-      if (!isWired(node.id, SHAFT_PORT)) {
+    const domainOutput = editorOutput(node.output.kind);
+    if (domainOutput !== undefined) {
+      // Only the ports it requires must be wired; the rest it draws as wired
+      // — a shaft view needs its shaft, and shows whatever loads arrive.
+      const unwired = domainOutput.required.filter((port) => !isWired(node.id, port));
+      if (unwired.length > 0) {
         states.set(node.id, 'incomplete');
-        problems.set(node.id, notConnected([SHAFT_PORT]));
+        problems.set(node.id, notConnected(unwired));
         continue;
       }
-      if ([SHAFT_PORT, ACTING_PORT].some((port) => isWired(node.id, port) && !upstreamReady(node.id, port))) {
+      if (outputPortNames(node).some((port) => isWired(node.id, port) && !upstreamReady(node.id, port))) {
         states.set(node.id, 'blocked');
         continue;
       }

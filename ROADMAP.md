@@ -175,18 +175,17 @@ the schema's and kernel's `domain.ts`, `checkDomainCatalogues`, the docs
 site's `books.ts`). A school that wants to change the shafts copies the
 folder and builds its copy instead of the upstream one — never both.
 
-Done: the catalogues and books moved to `domains/`; the schema and kernel
-registries (`schema/src/domain.ts`, `kernel/src/domain.ts`); the shafts
-moved out of the core, which now compiles without any domain; the
-ownership rule. Remaining:
-1. Editor registry: node views, result views, palette and quick-add
-   entries, tours; sample NodeBooks become files a domain ships. Until
-   then the editor's shaft views import `domains/shafts/` directly.
-2. Composition: domains found by glob (code as well as data) and chosen by
-   name — `JOVEWORKS_DOMAINS=examples,shafts` on Netlify, a school's own
-   list in its fork, dev included; unset meaning every domain but the
-   examples, as `VITE_EXAMPLE_CATALOGUES` does today. The editor and the
-   published-NodeBook viewer register the same list. Until then
-   `packages/editor/src/domains.ts` registers the shafts in every build.
-3. A NodeBook using a kind no domain in the build provides says which
+Done: the catalogues and books moved to `domains/`; the schema, kernel and
+editor registries (`schema/src/domain.ts`, `kernel/src/domain.ts`,
+`editor/src/domain/registry.tsx`); the shafts moved out of the core, which
+now compiles without any domain, their node views, figure and samples
+included (samples are saved NodeBook files a domain ships); the ownership
+rule. Remaining:
+1. Choosing domains by name — `JOVEWORKS_DOMAINS=examples,shafts` on
+   Netlify, a school's own list in its fork, dev and tests included; unset
+   meaning every domain but the examples, as `VITE_EXAMPLE_CATALOGUES` does
+   today. Domains are already found by glob, code (`kernel.ts`,
+   `present.tsx`, `editor.tsx`), catalogues, books and samples alike, for
+   the editor and the viewer; today every folder is included.
+2. A NodeBook using a kind no domain in the build provides says which
    domain it needs, rather than that it came from a newer JoveWorks.

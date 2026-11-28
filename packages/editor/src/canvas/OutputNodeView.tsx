@@ -26,6 +26,7 @@ import { useEffect, type MouseEvent, type ReactElement } from 'react';
 import { Handle, Position, useUpdateNodeInternals, type NodeProps } from '@xyflow/react';
 
 import {
+  kernelOutput,
   parseExpression,
   toLatex,
 } from '@joveworks/kernel';
@@ -50,7 +51,7 @@ import {
 
 import { useGraph } from '../graph-context';
 import { useSettings } from '../settings-context';
-import { OUTPUT_HELP_URLS } from '../help-links';
+import { outputHelpUrl } from '../help-links';
 import { toUnitsFormat } from '../model/numberFormat';
 import {
   changeOutputKind,
@@ -72,16 +73,12 @@ import { display, formatAuthored, parseAuthored, unitLabel } from '../model/quan
 import { checkVerdict, reading, summarise, summariseCheck, type Reading } from '../model/values';
 import { CheckReading } from '../CheckReading';
 import { NodeShell } from './NodeShell';
-import { ShaftFigure } from '../present/ShaftFigure';
+import { domainFigure, editorOutputs } from '../domain/registry';
 import { Sparkline } from './Sparkline';
 import type { CanvasFlowNode } from './node-data';
 import { slotHandleId } from './portSlots';
 import { NumberField, TextField } from './fields';
 import { TitleField, TitleText } from './TitleField';
-import {
-  ACTING_PORT,
-  SHAFT_PORT,
-} from '../../../../domains/shafts/kernel';
 
 type Range = ReturnType<typeof documentAxes>[number];
 
@@ -278,11 +275,17 @@ function Verdict({ nodeId }: { readonly nodeId: string }): ReactElement | null {
 }
 
 /**
- * A shaft view's ports: the shaft, then a slot per load or support — each
- * named after what is wired into it — and a labelled open slot for the next one, the way a shaft calculation's own `acting` port is
- * drawn.
+ * A domain output's ports, as its kernel registration declares them
+ * (`registerKernelOutput`): one row per single port, named after what is
+ * wired into it, and for a variadic port a slot per wire and a labelled open
+ * slot for the next one — the way a formula's own variadic port is drawn. A
+ * shaft view's shaft, and then its loads and supports, for instance.
  */
-function ShaftViewPorts({ nodeId, data }: { readonly nodeId: string; readonly data: CanvasFlowNode['data'] | undefined }): ReactElement {
+function DomainOutputPorts({ nodeId, output, data }: {
+  readonly nodeId: string;
+  readonly output: Output;
+  readonly data: CanvasFlowNode['data'] | undefined;
+}): ReactElement {
   const { document } = useGraph();
   const highlighted = new Set(data?.highlightedPorts ?? []);
   const row = (port: string, slot: number | 'open', name: string | undefined, label: string | undefined, open = false): ReactElement => (
@@ -304,7 +307,6 @@ function ShaftViewPorts({ nodeId, data }: { readonly nodeId: string; readonly da
         const source = document.nodes.find((entry) => entry.id === edge.from.node);
         return source?.label ?? edge.from.node;
       });
-  const shaftSource = sources(SHAFT_PORT)[0];
   const variadic = (port: string): readonly ReactElement[] => {
     const wired = sources(port);
     return [
@@ -312,10 +314,12 @@ function ShaftViewPorts({ nodeId, data }: { readonly nodeId: string; readonly da
       row(port, 'open', port, undefined, wired.length > 0),
     ];
   };
+  const definition = kernelOutput(output.kind);
   return (
     <>
-      {row(SHAFT_PORT, 0, SHAFT_PORT, shaftSource)}
-      {variadic(ACTING_PORT)}
+      {(definition?.ports(output as never) ?? []).flatMap((port) =>
+        definition?.variadic.includes(port) === true ? variadic(port) : [row(port, 0, port, sources(port)[0])],
+      )}
     </>
   );
 }
@@ -391,7 +395,7 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
           ? [OBJECTIVE_PORT]
           : output.kind === 'pareto'
             ? [X_PORT, Y_PORT]
-            : output.kind === 'shaftView'
+            : kernelOutput(output.kind) !== undefined
               ? []
               : [VALUE_PORT];
   const wired = new Set(
@@ -408,7 +412,7 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
   return (
     <NodeShell
       kind="output"
-      helpUrl={OUTPUT_HELP_URLS[output.kind]}
+      helpUrl={outputHelpUrl(output.kind)}
       state={analysis.states.get(id) ?? 'ok'}
       {...(analysis.problems.has(id) ? { problem: analysis.problems.get(id) } : {})}
       selected={selected ?? false}
@@ -447,7 +451,9 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
               <option value="pareto">pareto</option>
               <option value="distribution">distribution</option>
               <option value="reliability">reliability</option>
-              <option value="shaftView">shaft view</option>
+              {editorOutputs().map((definition) => (
+                <option key={definition.kind} value={definition.kind}>{localize(definition.name, locale)}</option>
+              ))}
             </select>
           </label>
 
@@ -782,7 +788,7 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
             </li>
           );
         })}
-        {output.kind === 'shaftView' ? <ShaftViewPorts nodeId={id} data={data} /> : null}
+        {kernelOutput(output.kind) !== undefined ? <DomainOutputPorts nodeId={id} output={output} data={data} /> : null}
         {output.kind === 'table' ? (
           <li
             className={`port port-open${highlightedPorts.has(NEW_COLUMN) ? ' port-highlighted' : ''}`}
@@ -919,8 +925,8 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
       </ul>
 
       <div className="node-value">
-        {output.kind === 'shaftView' ? (
-          result?.kind === 'shaftView' ? <ShaftFigure result={result} compact /> : <span className="reading">—</span>
+        {kernelOutput(output.kind) !== undefined ? (
+          (result?.kind === output.kind ? domainFigure(result, true) : undefined) ?? <span className="reading">—</span>
         ) : output.kind === 'equation' ? (
           equationResult === undefined ? (
             <span className="reading">—</span>

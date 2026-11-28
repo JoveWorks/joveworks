@@ -7,27 +7,12 @@
  */
 
 import type { ReactElement } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
 
 import { dimensionsEqual, formatPlainNumber, parseUnit } from '@joveworks/units';
 import {
   type Quantity,
 } from '@joveworks/schema';
 
-import { useGraph } from '../graph-context';
-import { useSettings } from '../settings-context';
-import { reframe, removeNodes, renameNode, updateNode } from '../model/document';
-import { toUnitsFormat } from '../model/numberFormat';
-import { reading, summarise, axisLabel } from '../model/values';
-import { parseAuthored } from '../model/quantity';
-import { Symbol } from '../Symbol';
-import { ParameterLabel } from '../ParameterLabel';
-import { NodeShell } from './NodeShell';
-import { QuantityPortRow } from './QuantityPortRow';
-import { Sparkline } from './Sparkline';
-import { NumberField, TextField } from './fields';
-import type { CanvasFlowNode } from './node-data';
-import { TitleField, TitleText } from './TitleField';
 import {
   SHAFT_FIELD_UNITS,
   SHAFT_I_PORT,
@@ -38,7 +23,33 @@ import {
   type ShaftNode,
   type ShaftSection,
   type ShaftStep,
-} from '../../../../domains/shafts/kernel';
+} from '../kernel';
+import {
+  axisLabel,
+  type CanvasFlowNode,
+  Handle,
+  type NodeProps,
+  NodeShell,
+  NumberField,
+  ParameterLabel,
+  parseAuthored,
+  Position,
+  QuantityPortRow,
+  reading,
+  reframe,
+  removeNodes,
+  renameNode,
+  Sparkline,
+  summarise,
+  Symbol,
+  TextField,
+  TitleField,
+  TitleText,
+  toUnitsFormat,
+  updateNode,
+  useGraph,
+  useSettings,
+} from '@joveworks/editor/canvas';
 
 const SECTION_LABELS: Readonly<Record<ShaftSection['kind'], string>> = {
   round: 'round',

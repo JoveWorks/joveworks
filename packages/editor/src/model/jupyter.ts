@@ -34,6 +34,7 @@ import {
   REDUCTIONS,
   canonicalUnit,
   endpointKey,
+  isDomainValue,
   parseExpression,
   type Evaluation,
   type Expr,
@@ -51,7 +52,11 @@ import {
   plotMeasures,
   plotThresholdPort,
   renardValues,
+  domainEvaluation,
+  isDomainNode,
+  type AnyDomainNode,
   type Catalogue,
+  type CoreNode,
   type Edge,
   type Formula,
   type GraphDocument,
@@ -236,10 +241,7 @@ NO_UNIT = Unit(1.0)
 COMPARISONS = {'<': operator.lt, '<=': operator.le, '>': operator.gt, '>=': operator.ge,
                '==': operator.eq, '!=': operator.ne}
 `.trim();
-import {
-  loadFieldValue,
-  loadNodeFields,
-} from '../../../../domains/shafts/kernel';
+import { editorNode, editorOutput } from '../domain/registry';
 
 /** A construct the printer has no faithful Python for — the node is carried over instead. */
 class Untranslatable extends Error {}
@@ -507,7 +509,7 @@ function comment(text: string): string[] {
   return text.split(LINE_BREAK).map((line) => `# ${line}`.trimEnd());
 }
 
-const NODE_NAMES: Readonly<Record<GraphNode['kind'], string>> = {
+const NODE_NAMES: Readonly<Record<CoreNode['kind'], string>> = {
   input: 'input',
   range: 'range',
   file: 'file',
@@ -524,10 +526,6 @@ const NODE_NAMES: Readonly<Record<GraphNode['kind'], string>> = {
   pack: 'pack',
   unpack: 'unpack',
   zip: 'zip',
-  load: 'load',
-  distributedLoad: 'distributed load',
-  support: 'support',
-  shaft: 'shaft',
   monteCarloGenerator: 'Monte Carlo generator',
   monteCarloReceiver: 'Monte Carlo receiver',
 };
@@ -589,7 +587,7 @@ export function compileJupyter(
   /** A computed value as a Python literal in `unit`, shaped over its own sweep axes. */
   const literal = (key: string): string | undefined => {
     const value = evaluation?.values.get(key);
-    if (value === undefined || value.kind === 'bundle' || value.kind === 'load' || value.kind === 'shaft') return undefined;
+    if (value === undefined || value.kind === 'bundle' || isDomainValue(value)) return undefined;
     const shape = axisIds.map(() => 1);
     for (const axis of value.axes) {
       const at = axisPosition(axis.id);
@@ -616,7 +614,7 @@ export function compileJupyter(
     for (const port of ports) {
       const key = endpointKey(node.id, port);
       const value = evaluation?.values.get(key);
-      if (value?.kind === 'bundle' || value?.kind === 'load' || value?.kind === 'shaft') continue;
+      if (value === undefined || value.kind === 'bundle' || isDomainValue(value)) continue;
       const name = names.claim(ports.length === 1 ? node.label ?? port : port, 'value');
       variables.set(key, name);
       if (value?.kind === 'categorical') categorical.add(name);
@@ -738,7 +736,8 @@ export function compileJupyter(
       formula === undefined ? 'its formula is not loaded'
       : formula.status === 'quarantined' ? 'a quarantined formula'
       : formula.lookup !== undefined ? 'a catalogue table lookup'
-      : formula.piecewise !== undefined || formula.deflection !== undefined || formula.shaft !== undefined ? 'a beam diagram'
+      : formula.piecewise !== undefined || formula.deflection !== undefined ? 'a beam diagram'
+      : domainEvaluation(formula) !== undefined ? `a ${domainEvaluation(formula)?.key} evaluator`
       : formula.expressions === undefined ? 'a formula without an expression'
       : [...formula.inputs, ...formula.outputs].some((port) => port.kind !== 'numeric') ? 'a formula over named values'
       : undefined;
@@ -1013,13 +1012,25 @@ export function compileJupyter(
         return;
       }
       default:
-        code(comment(`${titleOf(node)} — a ${output.kind === 'shaftView' ? 'shaft view' : output.kind} figure is drawn by JoveWorks itself and is not translated; see the NodeBook.`));
+        code(comment(`${titleOf(node)} — a ${editorOutput(output.kind)?.name['en'] ?? output.kind} figure is drawn by JoveWorks itself and is not translated; see the NodeBook.`));
         return;
     }
     code(comment(`${titleOf(node)} — nothing is wired to this ${output.kind} output yet.`));
   };
 
   const emit = (node: GraphNode): void => {
+    if (isDomainNode(node)) {
+      // A domain's node is not translated: it says what it holds when its
+      // domain writes that down (`jupyter` in `registerEditorNode`), and is
+      // carried over as values otherwise.
+      const domain: AnyDomainNode = node;
+      const definition = editorNode(domain.kind);
+      const wired = (port: string): boolean => document.edges.some((edge) => edge.to.node === domain.id && edge.to.port === port);
+      const note = definition?.jupyter?.(node as never, wired);
+      if (note !== undefined) code(comment(`${titleOf(node)} — ${note}`));
+      else carry(node, `a ${definition?.name['en'] ?? domain.kind} node`);
+      return;
+    }
     switch (node.kind) {
       case 'input':
         emitInput(node);
@@ -1056,26 +1067,6 @@ export function compileJupyter(
       case 'output':
         emitOutput(node);
         return;
-      case 'support':
-        code(comment(`${titleOf(node)} — a ${node.support} support at ${pyNumber(node.at.value)} ${node.at.unit.symbol}. ` +
-          'Not translated: the diagrams it holds are carried over as values.'));
-        return;
-      case 'load':
-      case 'distributedLoad': {
-        // A load feeds only a shaft diagram, which is carried over as values
-        // (a beam diagram), so there is nothing in Python to hand it to —
-        // what it holds is written down instead.
-        const fields = loadNodeFields(node).flatMap((field) => {
-          if (document.edges.some((edge) => edge.to.node === node.id && edge.to.port === field)) {
-            return [`${field} wired`];
-          }
-          const typed = loadFieldValue(node, field);
-          return typed === undefined ? [] : [`${field} = ${pyNumber(typed.value)} ${typed.unit.symbol}`];
-        });
-        code(comment(`${titleOf(node)} — a ${NODE_NAMES[node.kind]}: ${fields.join(', ')}. ` +
-          'Not translated: the diagrams it feeds are carried over as values.'));
-        return;
-      }
       case 'pack':
       case 'monteCarloReceiver':
         return;

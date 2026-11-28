@@ -17,8 +17,11 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 
 import {
   appliesWhenOf,
+  domainEvaluation,
   expressionOf,
+  isDomainPort,
   isGenericPort,
+  type AnyDomainPort,
   localize,
   type FormulaNode,
   type Port,
@@ -45,13 +48,7 @@ import { TitleField, TitleText } from './TitleField';
 import { DisplayUnitPicker } from './DisplayUnitPicker';
 import { PORT_VALUE_HINT, PortValueField, UNCHOSEN } from './PortValueField';
 import { acceptFormulaUpdate, formulaChangeText, FormulaUpdateButton } from './formulaUpdate';
-
-/** The stored plane values stay `x`, `y`, `resultant`; this is how the picker reads them. */
-const PLANE_CHOICES: Readonly<Record<string, string>> = {
-  y: 'y · vertical',
-  x: 'x · horizontal',
-  resultant: 'resultant √(x²+y²)',
-};
+import { editorEvaluator } from '../domain/registry';
 
 export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>): ReactElement | null {
   const { document, analysis, catalogues, edit, expanded, toggleExpanded, hovered } = useGraph();
@@ -136,7 +133,7 @@ export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode
   const edgesAt = (portName: string): number =>
     document.edges.filter((edge) => edge.to.node === id && edge.to.port === portName).length;
 
-  /** What the k-th wire into a port comes from, by name — a load or a support on a shaft diagram. */
+  /** What the k-th wire into a port comes from, by name — a domain's structured value (a load on a shaft diagram) shows this instead of a number. */
   const sourceLabel = (portName: string, k: number): string | undefined => {
     const edge = document.edges.filter((entry) => entry.to.node === id && entry.to.port === portName)[k];
     if (edge === undefined) return undefined;
@@ -151,7 +148,7 @@ export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode
     // A generic port has no unit of its own until something is wired to it
     //, so what it shows is the unit the binding gave it.
     const resolved = analysis.resolution?.targets.get(`${id}.${port.name}`)?.unit;
-    if (port.kind === 'load' || port.kind === 'shaft') return undefined;
+    if (isDomainPort(port)) return undefined;
     return resolved ?? (isGenericPort(port) ? undefined : (port.preferredUnit ?? port.unit) as Unit);
   };
 
@@ -161,31 +158,40 @@ export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode
    * so the red handle and the node's own state always agree.
    */
   /**
-   * A shaft diagram's unwired position, as the shaft it is drawn on gives it:
-   * the shaft's own z, read off the value arriving at the shaft port (a
-   * waypoint in between carries it unchanged).
+   * The domain evaluator this formula carries (`shaft:`, say), with the
+   * editor's hints for it (`registerEditorEvaluator`).
+   */
+  const evaluated = (() => {
+    const formula = analysis.formulas.get(id);
+    const found = formula === undefined ? undefined : domainEvaluation(formula);
+    const hints = found === undefined ? undefined : editorEvaluator(found.key);
+    return formula === undefined || found === undefined || hints === undefined ? undefined : { formula, spec: found.value as never, hints };
+  })();
+
+  /**
+   * What an unwired port the evaluator supplies shows instead of a value — a
+   * shaft diagram's position, taken from the shaft it is drawn on.
    */
   const inferredPosition = (port: Port): ReactElement | undefined => {
-    const spec = analysis.formulas.get(id)?.shaft;
-    if (spec?.axis !== port.name || wired.has(port.name) || node.inputValues?.[port.name] !== undefined) return undefined;
-    const edge = document.edges.find((entry) => entry.to.node === id && entry.to.port === spec.shaft);
-    const shaft = edge === undefined ? undefined : analysis.evaluation?.values.get(`${edge.from.node}.${edge.from.port}`);
+    if (evaluated === undefined || wired.has(port.name) || node.inputValues?.[port.name] !== undefined) return undefined;
     const unit = portUnit(port);
-    const end = (series: { readonly data: readonly number[] }): string => display(series.data[0] as number, unit as Unit, 4, format);
-    const text = shaft?.kind === 'shaft' && unit !== undefined ? `along the shaft (${end(shaft.from)}–${end(shaft.to)})` : 'along the shaft';
-    return (
-      <span className="port-unit port-arriving" title="Taken from the shaft — wire a position here to read the diagram at one place instead.">
-        {text}
-      </span>
-    );
+    const hint = evaluated.hints.unwiredHint?.(evaluated.spec, port, {
+      nodeId: id,
+      document,
+      evaluation: analysis.evaluation,
+      unit,
+      display: (value, shown) => display(value, shown, 4, format),
+    });
+    if (hint === undefined) return undefined;
+    return <span className="port-unit port-arriving" title={hint.title}>{hint.text}</span>;
   };
 
-  /** A picker's option as shown: a shaft's plane says which way its forces point. */
+  /** A picker's option as shown — a shaft's plane says which way its forces point. */
   const choiceLabel = (portName: string, choice: string): string =>
-    analysis.formulas.get(id)?.shaft?.plane === portName ? (PLANE_CHOICES[choice] ?? choice) : choice;
+    evaluated?.hints.choiceLabel?.(evaluated.spec, portName, choice) ?? choice;
 
   const missing = (port: Port): boolean => {
-    if (analysis.formulas.get(id)?.shaft?.axis === port.name) return false;
+    if (evaluated?.hints.optionalPorts(evaluated.spec, evaluated.formula).includes(port.name) === true) return false;
     if (wired.has(port.name)) return false;
     if (node.inputValues?.[port.name] !== undefined) return false;
     if (port.kind === 'numeric') return port.default === undefined || isGenericPort(port);
@@ -343,7 +349,7 @@ export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode
             );
           }
 
-          if (!((port.kind === 'numeric' || port.kind === 'load') && port.variadic === true)) {
+          if (!((port.kind === 'numeric' || isDomainPort(port)) && (port as { readonly variadic?: boolean }).variadic === true)) {
             return (
               <li
                 key={port.name}
@@ -438,9 +444,9 @@ export function FormulaNodeView({ id, selected, data }: NodeProps<CanvasFlowNode
               ) : (
                 <UnitInLabel unit={portUnit(port)} className="port-unit" />
               )}
-              {/* A load port's wires carry no number to show, so each slot
-                  says which load or support it is instead. */}
-              {port.kind === 'load' ? <span className="port-unit port-arriving">{sourceLabel(port.name, i) ?? ''}</span> : null}
+              {/* A structured port's wires carry no number to show, so each
+                  slot says what is wired into it instead — a load or a support. */}
+              {isDomainPort(port) ? <span className="port-unit port-arriving">{sourceLabel((port as AnyDomainPort).name, i) ?? ''}</span> : null}
             </li>
           ));
           return [

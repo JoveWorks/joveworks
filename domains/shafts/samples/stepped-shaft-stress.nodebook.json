@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 1,
+  "id": "stepped-shaft-stress",
+  "title": "Stepped shaft — where the stress peaks",
+  "nodes": [
+    {
+      "kind": "shaft",
+      "id": "shaft",
+      "position": {
+        "x": -880,
+        "y": -715
+      },
+      "frameId": "shaft",
+      "label": "Shaft",
+      "from": {
+        "value": 0,
+        "unit": "mm"
+      },
+      "to": {
+        "value": 200,
+        "unit": "mm"
+      },
+      "count": 41,
+      "E": {
+        "value": 210000,
+        "unit": "N/mm²"
+      },
+      "section": {
+        "kind": "stepped",
+        "unit": "mm",
+        "steps": [
+          {
+            "start": 0,
+            "d": 20
+          },
+          {
+            "start": 50,
+            "d": 40
+          },
+          {
+            "start": 100,
+            "d": 20
+          }
+        ]
+      }
+    },
+    {
+      "kind": "support",
+      "id": "bearing_A",
+      "position": {
+        "x": -880,
+        "y": -165
+      },
+      "frameId": "shaft",
+      "label": "Bearing A",
+      "at": {
+        "value": 0,
+        "unit": "mm"
+      },
+      "support": "locating"
+    },
+    {
+      "kind": "support",
+      "id": "bearing_B",
+      "position": {
+        "x": -880,
+        "y": 0
+      },
+      "frameId": "shaft",
+      "label": "Bearing B",
+      "at": {
+        "value": 150,
+        "unit": "mm"
+      },
+      "support": "floating"
+    },
+    {
+      "kind": "load",
+      "id": "gear",
+      "position": {
+        "x": -880,
+        "y": 165
+      },
+      "frameId": "shaft",
+      "label": "Gear",
+      "at": {
+        "value": 75,
+        "unit": "mm"
+      },
+      "Fy": {
+        "value": -2,
+        "unit": "kN"
+      }
+    },
+    {
+      "kind": "load",
+      "id": "pulley",
+      "position": {
+        "x": -880,
+        "y": 385
+      },
+      "frameId": "shaft",
+      "label": "Pulley",
+      "at": {
+        "value": 200,
+        "unit": "mm"
+      },
+      "Fy": {
+        "value": -1,
+        "unit": "kN"
+      }
+    },
+    {
+      "kind": "pack",
+      "id": "acting",
+      "position": {
+        "x": -495,
+        "y": 110
+      },
+      "frameId": "shaft",
+      "label": "Loads and bearings"
+    },
+    {
+      "kind": "formula",
+      "id": "calc",
+      "position": {
+        "x": -55,
+        "y": -440
+      },
+      "frameId": "stress",
+      "label": "Shaft calculation",
+      "formula": {
+        "id": "mechanics.shaft.calculation",
+        "version": 1,
+        "hash": "7642623a15bf9f02"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c",
+      "position": {
+        "x": 0,
+        "y": 220
+      },
+      "frameId": "stress",
+      "label": "Outer fibre c = d/2",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      },
+      "inputValues": {
+        "b": {
+          "kind": "scalar",
+          "value": 2,
+          "unit": ""
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sigma",
+      "position": {
+        "x": 385,
+        "y": 275
+      },
+      "frameId": "stress",
+      "label": "Bending stress σ = M·c/I",
+      "formula": {
+        "id": "mechanics.beam.bending-stress",
+        "version": 1,
+        "hash": "b4bf773478143cff"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_view",
+      "position": {
+        "x": 825,
+        "y": -220
+      },
+      "frameId": "results",
+      "label": "The shaft and its loads",
+      "output": {
+        "kind": "shaftView"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_M",
+      "position": {
+        "x": 825,
+        "y": 55
+      },
+      "frameId": "results",
+      "label": "Bending moment M",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "M"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_sigma",
+      "position": {
+        "x": 825,
+        "y": 275
+      },
+      "frameId": "results",
+      "label": "Bending stress σ",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "sigma"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_y",
+      "position": {
+        "x": 825,
+        "y": 495
+      },
+      "frameId": "results",
+      "label": "Deflection y",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "y"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "bearing_A.support->acting.in0",
+      "from": {
+        "node": "bearing_A",
+        "port": "support"
+      },
+      "to": {
+        "node": "acting",
+        "port": "in0"
+      }
+    },
+    {
+      "id": "bearing_B.support->acting.in1",
+      "from": {
+        "node": "bearing_B",
+        "port": "support"
+      },
+      "to": {
+        "node": "acting",
+        "port": "in1"
+      }
+    },
+    {
+      "id": "gear.load->acting.in2",
+      "from": {
+        "node": "gear",
+        "port": "load"
+      },
+      "to": {
+        "node": "acting",
+        "port": "in2"
+      }
+    },
+    {
+      "id": "pulley.load->acting.in3",
+      "from": {
+        "node": "pulley",
+        "port": "load"
+      },
+      "to": {
+        "node": "acting",
+        "port": "in3"
+      }
+    },
+    {
+      "id": "shaft.shaft->calc.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "calc",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "acting.bundle->calc.acting",
+      "from": {
+        "node": "acting",
+        "port": "bundle"
+      },
+      "to": {
+        "node": "calc",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "shaft.shaft->out_view.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "acting.bundle->out_view.acting",
+      "from": {
+        "node": "acting",
+        "port": "bundle"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "shaft.profile->c.a",
+      "from": {
+        "node": "shaft",
+        "port": "profile"
+      },
+      "to": {
+        "node": "c",
+        "port": "a"
+      }
+    },
+    {
+      "id": "calc.M->sigma.M",
+      "from": {
+        "node": "calc",
+        "port": "M"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "M"
+      }
+    },
+    {
+      "id": "c.quotient->sigma.c",
+      "from": {
+        "node": "c",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "c"
+      }
+    },
+    {
+      "id": "shaft.I->sigma.I",
+      "from": {
+        "node": "shaft",
+        "port": "I"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "I"
+      }
+    },
+    {
+      "id": "calc.M->out_M.M",
+      "from": {
+        "node": "calc",
+        "port": "M"
+      },
+      "to": {
+        "node": "out_M",
+        "port": "M"
+      }
+    },
+    {
+      "id": "sigma.sigma->out_sigma.sigma",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "out_sigma",
+        "port": "sigma"
+      }
+    },
+    {
+      "id": "calc.y->out_y.y",
+      "from": {
+        "node": "calc",
+        "port": "y"
+      },
+      "to": {
+        "node": "out_y",
+        "port": "y"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "shaft",
+      "title": "1. The shaft and what acts on it",
+      "note": "A shaft 200 mm long: 20 mm thick, with a 40 mm collar from 50 to 100 mm. It runs in a locating bearing at 0 and a floating one at 150 mm. A gear on the collar at 75 mm pushes down with 2 kN, a pulley on the overhang at 200 mm with 1 kN. The pack carries the bearings and the loads as one wire.",
+      "position": {
+        "x": -935,
+        "y": -770
+      },
+      "size": {
+        "width": 715,
+        "height": 1390
+      }
+    },
+    {
+      "id": "stress",
+      "title": "2. Moment and bending stress",
+      "note": "The Shaft calculation solves the bearing reactions and gives the moment and deflection along the shaft. The stress at the outer fibre is σ = M·c/I, with c half the local diameter and I the second moment of area of the step at that point, both from the Shaft node.",
+      "position": {
+        "x": -110,
+        "y": -495
+      },
+      "size": {
+        "width": 770,
+        "height": 1005
+      }
+    },
+    {
+      "id": "results",
+      "title": "3. Where the shaft is loaded hardest",
+      "note": "The moment is as large under the gear as over bearing B: 50 N·m, sagging under one and hogging over the other. Yet the stress over bearing B is eight times higher, because there the shaft is 20 mm instead of 40 mm and σ grows with 1/d³. The stress also jumps at each step. A stepped shaft is checked where it is thin, not only where the moment peaks.",
+      "position": {
+        "x": 770,
+        "y": -275
+      },
+      "size": {
+        "width": 330,
+        "height": 1005
+      }
+    }
+  ]
+}
+

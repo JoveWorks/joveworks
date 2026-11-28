@@ -33,7 +33,8 @@ import { ContextMenu, type MenuItem } from './canvas/ContextMenu';
 import { ConfirmDialog } from './ConfirmDialog';
 import { analytics } from './analytics/analytics';
 import { documentEvents } from './analytics/documentEvents';
-import { exampleIdFromUrl, urlForExample, type ExampleId } from './exampleUrl';
+import { exampleIdFromUrl, isBuiltInExample, urlForExample, type ExampleId } from './exampleUrl';
+import { availableDomainSamples, domainSample, domainSamples, sampleMenuLabel } from './model/domainSamples';
 import { DOCS_HOME_URL } from './help-links';
 import { GraphContext } from './graph-context';
 import { notebookDisplayOf } from './model/notebook';
@@ -121,16 +122,12 @@ import {
   BELT_LAB_FORMULAS,
   PRESSFIT_LAB_FORMULAS,
   CANTILEVER_FORMULAS,
-  SHAFT_SIZING_FORMULAS,
-  STEPPED_SHAFT_FORMULAS,
   MILLING_STUDY_FORMULAS,
   DEPTH_OF_FIELD_FORMULAS,
   APERTURE_DECISION_FORMULAS,
   beltLab,
   pressfitLab,
   cantileverHollowSections,
-  shaftSizing,
-  steppedShaftStress,
   millingPowerEnvelope,
   depthOfField,
   zoomDepthOfField,
@@ -219,8 +216,6 @@ const EXAMPLE_BUILDERS: Readonly<Record<
   'belt-lab': beltLab,
   'pressfit-lab': pressfitLab,
   'cantilever-hollow-sections': cantileverHollowSections,
-  'shaft-sizing': shaftSizing,
-  'stepped-shaft-stress': steppedShaftStress,
   'milling-power-envelope': millingPowerEnvelope,
   'depth-of-field': depthOfField,
   'zoom-depth-of-field': zoomDepthOfField,
@@ -228,12 +223,15 @@ const EXAMPLE_BUILDERS: Readonly<Record<
   'wildlife-camera-comparison': wildlifeCameraComparison,
 };
 
+/** A built-in example, built against the loaded catalogues, or a domain's sample (`model/domainSamples.ts`) while they provide its formulas. */
 function exampleDocument(
-  id: ExampleId,
+  id: string,
   catalogues: readonly Catalogue[],
   locale: AppLocale,
 ): GraphDocument | undefined {
-  return EXAMPLE_BUILDERS[id](catalogues, locale);
+  if (isBuiltInExample(id)) return EXAMPLE_BUILDERS[id](catalogues, locale);
+  const sample = domainSample(id);
+  return sample !== undefined && provides(catalogues, sample.formulas) ? sample.document(locale) : undefined;
 }
 
 /** A linked example takes priority because opening that URL is an explicit
@@ -252,11 +250,11 @@ function startupDocument(
 ): {
   readonly document: GraphDocument;
   readonly restored: boolean;
-  readonly example?: ExampleId;
+  readonly example?: string;
   /** Why the autosave could not be opened, when it was just set aside. */
   readonly unreadable?: string;
 } {
-  const linkedExample = exampleIdFromUrl(new URL(window.location.href));
+  const linkedExample = exampleIdFromUrl(new URL(window.location.href), domainSamples().map((sample) => sample.id));
   if (linkedExample !== undefined) {
     const linkedDocument = exampleDocument(linkedExample, catalogues, locale);
     if (linkedDocument !== undefined) return { document: linkedDocument, restored: false, example: linkedExample };
@@ -490,7 +488,7 @@ function AppShell(): ReactElement {
     setCollapsedGroups(new Set());
     setCloudWorkspaceBinding(undefined);
   };
-  const openExample = (id: ExampleId): void => {
+  const openExample = (id: string): void => {
     const sample = exampleDocument(id, catalogues, locale);
     if (sample === undefined) return;
     resetDocument(sample);
@@ -568,7 +566,7 @@ function AppShell(): ReactElement {
   // `setState` loop with no error boundary to catch it took the whole React
   // root down, `MobileLanding` included.
   const isMobileViewport = window.matchMedia('(max-width: 899px)').matches;
-  const [tutorial, setTutorial] = useState<{ readonly kind: 'introduction' } | { readonly kind: 'example'; readonly id: ExampleId } | undefined>(() =>
+  const [tutorial, setTutorial] = useState<{ readonly kind: 'introduction' } | { readonly kind: 'example'; readonly id: string } | undefined>(() =>
     isMobileViewport
       ? undefined
       : linkedExample === undefined
@@ -1064,8 +1062,6 @@ function AppShell(): ReactElement {
   const beltAvailable = provides(catalogues, BELT_LAB_FORMULAS);
   const pressfitAvailable = provides(catalogues, PRESSFIT_LAB_FORMULAS);
   const cantileverAvailable = provides(catalogues, CANTILEVER_FORMULAS);
-  const shaftSizingAvailable = provides(catalogues, SHAFT_SIZING_FORMULAS);
-  const steppedShaftAvailable = provides(catalogues, STEPPED_SHAFT_FORMULAS);
   const millingAvailable = provides(catalogues, MILLING_STUDY_FORMULAS);
   const depthOfFieldAvailable = provides(catalogues, DEPTH_OF_FIELD_FORMULAS);
   const apertureDecisionAvailable = provides(catalogues, APERTURE_DECISION_FORMULAS);
@@ -1284,7 +1280,7 @@ function AppShell(): ReactElement {
   // something that already works".
   // An example whose catalogue is not loaded is left out of the menu rather
   // than greyed out: there is nothing a student could do from here to enable it.
-  const exampleItem = (id: ExampleId, label: string, available = true): readonly MenuItem[] =>
+  const exampleItem = (id: string, label: string, available = true): readonly MenuItem[] =>
     available
       ? [
           {
@@ -1337,10 +1333,10 @@ function AppShell(): ReactElement {
     ...exampleItem('belt-lab', 'Belt lab', beltAvailable),
     ...exampleItem('pressfit-lab', 'Cylindrical press-fit lab', pressfitAvailable),
     ...exampleItem('cantilever-hollow-sections', 'Cantilever — hollow sections', cantileverAvailable),
-    ...exampleItem('stepped-shaft-stress', 'Shaft stress (simple)', steppedShaftAvailable),
-    ...exampleItem('shaft-sizing', 'Shaft sizing (complex)', shaftSizingAvailable),
     ...exampleItem('milling-power-envelope', 'Pocket milling — power envelope', millingAvailable),
     ...(photographyExamples.length === 0 ? [] : [{ heading: t('Photography') }, ...photographyExamples]),
+    // Every domain's samples whose formulas are loaded, under their own names.
+    ...availableDomainSamples(catalogues).flatMap((sample) => exampleItem(sample.id, sampleMenuLabel(sample, locale))),
   ];
 
   const menuItemsFor = (menu: 'file' | 'cloud' | 'edit' | 'view' | 'help'): readonly MenuItem[] =>
@@ -1572,7 +1568,7 @@ function AppShell(): ReactElement {
 
           <Tutorial
             active={tutorial !== undefined}
-            steps={tutorial?.kind === 'example' ? exampleTutorialSteps(tutorial.id) : TUTORIAL_STEPS}
+            steps={tutorial?.kind === 'example' ? exampleTutorialSteps(tutorial.id, domainSample(tutorial.id)?.tour) : TUTORIAL_STEPS}
             closeLabel={tutorial?.kind === 'example' ? 'Close tutorial' : 'Skip'}
             rememberSeen={tutorial?.kind === 'introduction'}
             onClose={() => setTutorial(undefined)}

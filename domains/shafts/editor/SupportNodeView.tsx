@@ -5,22 +5,29 @@
  */
 
 import type { ReactElement } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
 
-import { useGraph } from '../graph-context';
-import { reframe, removeNodes, renameNode, updateNode } from '../model/document';
-import { Symbol } from '../Symbol';
-import { NodeShell } from './NodeShell';
-import { QuantityPortRow } from './QuantityPortRow';
-import type { CanvasFlowNode } from './node-data';
-import { TitleField } from './TitleField';
 import {
   LOAD_FIELD_UNITS,
   SUPPORT_PORT,
   SUPPORT_TYPES,
   type SupportNode,
   type SupportType,
-} from '../../../../domains/shafts/kernel';
+} from '../kernel';
+import {
+  type CanvasFlowNode,
+  Handle,
+  type NodeProps,
+  NodeShell,
+  Position,
+  QuantityPortRow,
+  reframe,
+  removeNodes,
+  renameNode,
+  Symbol,
+  TitleField,
+  updateNode,
+  useGraph,
+} from '@joveworks/editor/canvas';
 
 export const SUPPORT_LABELS: Readonly<Record<SupportType, string>> = {
   simple: 'simple',

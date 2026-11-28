@@ -17,9 +17,10 @@
 
 import { useMemo, useState, type ReactElement } from 'react';
 
-import { soleExpression, type Catalogue, type Formula, type GraphNode } from '@joveworks/schema';
+import { localize, soleExpression, type Catalogue, type CoreNode, type Formula, type GraphNode } from '@joveworks/schema';
 import { parseExpression, toLatex } from '@joveworks/kernel';
 
+import { editorNodes, editorOutputs } from '../domain/registry';
 import { entries, search } from '../model/catalogues';
 import { fuzzySearch } from '../model/fuzzy';
 import { Equation } from '../Equation';
@@ -52,7 +53,8 @@ type _EveryNodeKindIsQuickAddable = AssertEveryNodeKindIsQuickAddable<
   // column projected off it, a lookup table's columns typed in — so there is
   // never a port for the dragged wire to land on. All three are added from
   // the palette, filled in, and wired after.
-  Exclude<GraphNode['kind'], 'formula' | 'file' | 'table' | 'lut'>
+  // A domain's kinds come from its registration instead (`domainNode`).
+  Exclude<CoreNode['kind'], 'formula' | 'file' | 'table' | 'lut'>
 >;
 
 /** An already-placed node the menu can offer, worked out by Canvas.tsx from the drag's direction. */
@@ -180,10 +182,6 @@ export function QuickAddMenu({
       { label: t('pack'), choice: { kind: 'pack' } },
       { label: t('unpack'), choice: { kind: 'unpack' } },
       { label: t('zip'), choice: { kind: 'zip' } },
-      { label: t('load'), choice: { kind: 'load' } },
-      { label: t('distributed load'), choice: { kind: 'distributedLoad' } },
-      { label: t('support'), choice: { kind: 'support' } },
-      { label: t('shaft'), choice: { kind: 'shaft' } },
       { label: t('compare'), choice: { kind: 'compare' } },
       // Four entries, one node kind — the same one-node-several-entries
       // shape `input` uses for scalar/range/list. Mode is switchable on the
@@ -202,7 +200,6 @@ export function QuickAddMenu({
         disabled: !canPlot,
       },
       { label: t('table output'), choice: { kind: 'output', outputKind: 'table' } },
-      { label: t('shaft view'), choice: { kind: 'output', outputKind: 'shaftView' } },
       { label: t('distribution output'), choice: { kind: 'output', outputKind: 'distribution' } },
       { label: t('Monte Carlo receiver'), choice: { kind: 'monteCarloReceiver' } },
       // `feasibility` is deliberately excluded — it has no port for a
@@ -217,6 +214,15 @@ export function QuickAddMenu({
       // Two wires to complete, but only the first can come from the drag — the
       // second objective is drawn afterwards, which is why `x` is the landing port.
       { label: t('pareto output'), choice: { kind: 'output', outputKind: 'pareto' } },
+      // Every domain's node and output kinds, named in the app's language.
+      ...editorNodes().map((definition) => ({
+        label: localize(definition.name, locale),
+        choice: { kind: 'domainNode' as const, nodeKind: definition.kind },
+      })),
+      ...editorOutputs().map((definition) => ({
+        label: localize(definition.name, locale),
+        choice: { kind: 'domainOutput' as const, outputKind: definition.kind },
+      })),
   ];
   const specials = possibleSpecials.filter(({ choice }) => compatiblePort(choice) !== undefined);
   const matchingSpecials = fuzzySearch(query, specials, (entry) => entry.label);

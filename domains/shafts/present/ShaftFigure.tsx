@@ -20,13 +20,15 @@ import type { ReactElement } from 'react';
 
 import type { Unit } from '@joveworks/units';
 
-import { display } from '../model/quantity';
-import { useDisplay } from './display';
 import {
   type ShaftViewMark,
   type ShaftViewPlane,
   type ShaftViewResult,
-} from '../../../../domains/shafts/kernel';
+} from '../kernel';
+import {
+  display,
+  useDisplay,
+} from '@joveworks/editor/present';
 
 const WIDTH = 640;
 const LEFT = 64;

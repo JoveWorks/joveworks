@@ -10,19 +10,11 @@
  */
 
 import type { ReactElement } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
 
 import {
   type Quantity,
 } from '@joveworks/schema';
 
-import { useGraph } from '../graph-context';
-import { reframe, removeNodes, renameNode, updateNode } from '../model/document';
-import { Symbol } from '../Symbol';
-import { NodeShell } from './NodeShell';
-import { QuantityPortRow } from './QuantityPortRow';
-import type { CanvasFlowNode } from './node-data';
-import { TitleField } from './TitleField';
 import {
   LOAD_FIELD_UNITS,
   LOAD_PORT,
@@ -31,7 +23,22 @@ import {
   type DistributedLoadNode,
   type LoadField,
   type LoadNode,
-} from '../../../../domains/shafts/kernel';
+} from '../kernel';
+import {
+  type CanvasFlowNode,
+  Handle,
+  type NodeProps,
+  NodeShell,
+  Position,
+  QuantityPortRow,
+  reframe,
+  removeNodes,
+  renameNode,
+  Symbol,
+  TitleField,
+  updateNode,
+  useGraph,
+} from '@joveworks/editor/canvas';
 
 interface FieldInfo {
   /** How the field is written on the node: `F_x` typesets as F with a subscript x. */

@@ -18,7 +18,9 @@
  * to the docs home must add its own `/` (DOCS_HOME_URL).
  */
 
-import type { NodeKind } from '@joveworks/schema';
+import type { CoreNode, CoreOutput } from '@joveworks/schema';
+
+import { editorNode, editorOutput } from './domain/registry';
 
 export const DOCS_BASE_URL = import.meta.env.DEV
   ? 'http://localhost:5174/docs'
@@ -28,7 +30,7 @@ export const DOCS_BASE_URL = import.meta.env.DEV
  *  don't redirect `/docs` to `/docs/`. */
 export const DOCS_HOME_URL = `${DOCS_BASE_URL}/`;
 
-export const NODE_HELP_URLS: Readonly<Record<NodeKind, string>> = {
+export const NODE_HELP_URLS: Readonly<Record<CoreNode['kind'], string>> = {
   input: `${DOCS_BASE_URL}/guide/node-reference#input`,
   range: `${DOCS_BASE_URL}/guide/node-reference#range`,
   file: `${DOCS_BASE_URL}/guide/node-reference#file`,
@@ -45,10 +47,6 @@ export const NODE_HELP_URLS: Readonly<Record<NodeKind, string>> = {
   pack: `${DOCS_BASE_URL}/guide/node-reference#pack`,
   unpack: `${DOCS_BASE_URL}/guide/node-reference#unpack`,
   zip: `${DOCS_BASE_URL}/guide/node-reference#zip`,
-  load: `${DOCS_BASE_URL}/guide/node-reference#load`,
-  distributedLoad: `${DOCS_BASE_URL}/guide/node-reference#distributed-load`,
-  support: `${DOCS_BASE_URL}/guide/node-reference#support`,
-  shaft: `${DOCS_BASE_URL}/guide/node-reference#shaft`,
   monteCarloGenerator: `${DOCS_BASE_URL}/guide/node-reference#monte-carlo-generator`,
   monteCarloReceiver: `${DOCS_BASE_URL}/guide/node-reference#monte-carlo-receiver`,
 };
@@ -75,8 +73,7 @@ export const OUTPUT_HELP_URLS: Readonly<
     | 'bestDesign'
     | 'pareto'
     | 'distribution'
-    | 'reliability'
-    | 'shaftView',
+    | 'reliability',
     string
   >
 > = {
@@ -92,5 +89,18 @@ export const OUTPUT_HELP_URLS: Readonly<
   pareto: `${DOCS_BASE_URL}/guide/node-reference#pareto`,
   distribution: `${DOCS_BASE_URL}/guide/node-reference#distribution`,
   reliability: `${DOCS_BASE_URL}/guide/node-reference#reliability`,
-  shaftView: `${DOCS_BASE_URL}/guide/node-reference#shaft-view`,
 };
+
+/** Where a node kind's "?" leads: the core's own page, or the one its domain names. */
+export function nodeHelpUrl(kind: string): string | undefined {
+  const domain = editorNode(kind)?.help;
+  if (domain !== undefined) return `${DOCS_BASE_URL}/${domain}`;
+  return (NODE_HELP_URLS as Readonly<Record<string, string>>)[kind];
+}
+
+/** Where an output kind's "?" leads, the same way — the output section's top for a kind neither knows. */
+export function outputHelpUrl(kind: CoreOutput['kind'] | string): string {
+  const domain = editorOutput(kind)?.help;
+  if (domain !== undefined) return `${DOCS_BASE_URL}/${domain}`;
+  return (OUTPUT_HELP_URLS as Readonly<Record<string, string>>)[kind] ?? NODE_HELP_URLS.output;
+}

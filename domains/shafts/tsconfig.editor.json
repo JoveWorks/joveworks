@@ -1,0 +1,36 @@
+{
+  // The shafts domain's React code: its presentation part (`present.tsx`,
+  // loaded in every route) and its canvas part (`editor.tsx`, the editor
+  // route only). A project of its own, referencing the editor, so the
+  // dependency runs one way — a domain may use the editor's API
+  // (`@joveworks/editor/present`, `/canvas`); the editor finds domains by
+  // glob and never imports one. `paths` stands in for the workspace links a
+  // package would have, React and React Flow included: a domain folder has
+  // no dependencies of its own, and uses the editor's.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/editor.tsbuildinfo",
+    "paths": {
+      "@joveworks/units": ["../../packages/units/src/index.ts"],
+      "@joveworks/schema": ["../../packages/schema/src/index.ts"],
+      "@joveworks/kernel": ["../../packages/kernel/src/index.ts"],
+      "@joveworks/editor/present": ["../../packages/editor/src/domain-present-api.ts"],
+      "@joveworks/editor/canvas": ["../../packages/editor/src/domain-canvas-api.ts"],
+      "react": ["../../packages/editor/node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["../../packages/editor/node_modules/@types/react/jsx-runtime.d.ts"],
+      "@xyflow/react": ["../../packages/editor/node_modules/@xyflow/react"]
+    }
+  },
+  "include": ["present.tsx", "editor.tsx", "present/**/*.tsx", "editor/**/*.tsx"],
+  "exclude": ["**/*.test.tsx"],
+  "references": [
+    { "path": "./tsconfig.json" },
+    { "path": "../../packages/editor" }
+  ]
+}

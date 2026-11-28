@@ -103,9 +103,20 @@ const packageAlias = Object.fromEntries(
   ]),
 );
 
+/*
+ * And the editor's own API for a domain's React code (`domain-present-api.ts`,
+ * `domain-canvas-api.ts`). React and React Flow are deduplicated below for
+ * the same reason: a domain folder has no `node_modules`, and must reach the
+ * editor's copy — two Reacts in one page would break every hook.
+ */
+const editorApiAlias = {
+  '@joveworks/editor/present': fileURLToPath(new URL('./src/domain-present-api.ts', import.meta.url)),
+  '@joveworks/editor/canvas': fileURLToPath(new URL('./src/domain-canvas-api.ts', import.meta.url)),
+};
+
 export default defineConfig({
   plugins: [react(), retiredCatalogueFolderGuard(), viewerBundleGuard()],
-  resolve: { alias: packageAlias },
+  resolve: { alias: { ...editorApiAlias, ...packageAlias }, dedupe: ['react', 'react-dom', '@xyflow/react'] },
   define: {
     __APP_VERSION__: JSON.stringify(version),
     // Lets a bug report read "nightly 0.21.0" instead of an ambiguous

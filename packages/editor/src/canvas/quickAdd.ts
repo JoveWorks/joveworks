@@ -23,14 +23,7 @@ import {
 
 import { defaultOutput, NEW_COLUMN, NEW_PLOT_MEASURE } from '../model/document';
 import { monteCarloSampleCount, monteCarloSampleLimit } from '../model/monteCarlo';
-import {
-  LOAD_PORT,
-  POINT_LOAD_FIELDS,
-  SHAFT_PORT,
-  SHAFT_Z_PORT,
-  SPAN_LOAD_FIELDS,
-  SUPPORT_PORT,
-} from '../../../../domains/shafts/kernel';
+import { editorNode, editorOutput } from '../domain/registry';
 
 export type QuickAddChoice =
   | { readonly kind: 'formula'; readonly formula: Formula; readonly port: string }
@@ -47,9 +40,11 @@ export type QuickAddChoice =
         | 'stress'
         | 'bestDesign'
         | 'pareto'
-        | 'distribution'
-        | 'shaftView';
+        | 'distribution';
     }
+  /** A domain's node or output kind (`registerEditorNode`, `registerEditorOutput`). */
+  | { readonly kind: 'domainNode'; readonly nodeKind: string }
+  | { readonly kind: 'domainOutput'; readonly outputKind: string }
   | { readonly kind: 'compare' }
   | { readonly kind: 'select'; readonly mode: SelectMode }
   | { readonly kind: 'statistic' }
@@ -59,10 +54,6 @@ export type QuickAddChoice =
   | { readonly kind: 'pack' }
   | { readonly kind: 'unpack' }
   | { readonly kind: 'zip' }
-  | { readonly kind: 'load' }
-  | { readonly kind: 'distributedLoad' }
-  | { readonly kind: 'support' }
-  | { readonly kind: 'shaft' }
   | { readonly kind: 'monteCarloGenerator' }
   | { readonly kind: 'monteCarloReceiver' }
   | { readonly kind: 'existing'; readonly nodeId: string; readonly port: string };
@@ -77,43 +68,6 @@ interface QuickAddNodeSpec {
   readonly idPrefix: string;
   readonly ports: Readonly<Record<QuickAddDragType, readonly string[]>>;
   make(id: string, position: Position, label?: string): GraphNode;
-}
-
-/** A fresh Load node: at the shaft's start, applying nothing yet. */
-export function newLoadNode(id: string, position: Position, label?: string): GraphNode {
-  return { kind: 'load', id, position, at: { value: 0, unit: parseUnit('mm') }, ...labelField(label) };
-}
-
-/** A fresh Distributed load node over the first 100 mm, applying nothing yet. */
-export function newDistributedLoadNode(id: string, position: Position, label?: string): GraphNode {
-  return {
-    kind: 'distributedLoad',
-    id,
-    position,
-    from: { value: 0, unit: parseUnit('mm') },
-    to: { value: 100, unit: parseUnit('mm') },
-    ...labelField(label),
-  };
-}
-
-/** A fresh Support node: a simple support at the shaft's start. */
-export function newSupportNode(id: string, position: Position, label?: string): GraphNode {
-  return { kind: 'support', id, position, at: { value: 0, unit: parseUnit('mm') }, support: 'simple', ...labelField(label) };
-}
-
-/** A fresh Shaft node: 200 mm of solid 30 mm steel, drawn at 41 points. */
-export function newShaftNode(id: string, position: Position, label?: string): GraphNode {
-  return {
-    kind: 'shaft',
-    id,
-    position,
-    from: { value: 0, unit: parseUnit('mm') },
-    to: { value: 200, unit: parseUnit('mm') },
-    count: 41,
-    E: { value: 210000, unit: parseUnit('N/mm²') },
-    section: { kind: 'round', d: { value: 30, unit: parseUnit('mm') } },
-    ...labelField(label),
-  };
 }
 
 /** `exactOptionalPropertyTypes` wants `label` absent rather than explicitly undefined. */
@@ -194,9 +148,7 @@ export function quickAddNodeSpec(document: GraphDocument, choice: QuickAddCandid
               // after, once there is something to trade against.
               choice.outputKind === 'pareto'
               ? X_PORT
-              : choice.outputKind === 'shaftView'
-                ? SHAFT_PORT
-                : VALUE_PORT;
+              : VALUE_PORT;
       return {
         idPrefix:
           choice.outputKind === 'print'
@@ -214,32 +166,26 @@ export function quickAddNodeSpec(document: GraphDocument, choice: QuickAddCandid
         }),
       };
     }
-    case 'load':
+    case 'domainNode': {
+      const definition = editorNode(choice.nodeKind);
+      if (definition === undefined) throw new Error(`no domain registers the '${choice.nodeKind}' node kind`);
       return {
-        idPrefix: 'load',
-        // A dragged number lands on whichever field takes its dimension —
-        // a length on `at`, a force on `Fx` — the kernel's own check picks.
-        ports: { source: [...POINT_LOAD_FIELDS], target: [LOAD_PORT] },
-        make: (id, position, label) => newLoadNode(id, position, label),
+        idPrefix: definition.idPrefix,
+        // The reverse mapping every spec here uses: a dragged source lands on
+        // one of the node's inputs, a dragged target on one of its outputs.
+        ports: { source: [...definition.quickAdd.source], target: [...definition.quickAdd.target] },
+        make: (id, position, label) => definition.create(id, position, label),
       };
-    case 'distributedLoad':
+    }
+    case 'domainOutput': {
+      const definition = editorOutput(choice.outputKind);
+      if (definition === undefined) throw new Error(`no domain registers the '${choice.outputKind}' output kind`);
       return {
-        idPrefix: 'span',
-        ports: { source: [...SPAN_LOAD_FIELDS], target: [LOAD_PORT] },
-        make: (id, position, label) => newDistributedLoadNode(id, position, label),
+        idPrefix: choice.outputKind,
+        ports: { source: [definition.quickAddPort], target: [] },
+        make: (id, position, label) => ({ kind: 'output', id, output: definition.create(), position, ...labelField(label) }),
       };
-    case 'support':
-      return {
-        idPrefix: 'support',
-        ports: { source: ['at'], target: [SUPPORT_PORT] },
-        make: (id, position, label) => newSupportNode(id, position, label),
-      };
-    case 'shaft':
-      return {
-        idPrefix: 'shaft',
-        ports: { source: ['from', 'to', 'E', 'd', 'd_i'], target: [SHAFT_PORT, SHAFT_Z_PORT] },
-        make: (id, position, label) => newShaftNode(id, position, label),
-      };
+    }
     case 'compare':
       return {
         idPrefix: 'compare',

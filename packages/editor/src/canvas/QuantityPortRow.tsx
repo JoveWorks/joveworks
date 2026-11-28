@@ -1,6 +1,7 @@
 /**
- * One wireable field of a shaft-modelling node (Load, Distributed load,
- * Support, Shaft): a port, its unit, an optional sign arrow, and the typed
+ * One wireable field of a domain's node (the shafts' Load or Shaft, say —
+ * offered to domains through `domain-canvas-api.ts`): a port, its unit, an
+ * optional sign arrow, and the typed
  * value beside it — `CompareNode.threshold`'s idiom, the wire winning
  * outright once one arrives.
  */

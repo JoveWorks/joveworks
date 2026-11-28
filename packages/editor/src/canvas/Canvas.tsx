@@ -129,9 +129,7 @@ import {
 } from './quickAdd';
 import { UnpackNodeView } from './UnpackNodeView';
 import { ZipNodeView } from './ZipNodeView';
-import { DistributedLoadNodeView, LoadNodeView } from './LoadNodeView';
-import { SupportNodeView } from './SupportNodeView';
-import { ShaftNodeView } from './ShaftNodeView';
+import { editorNodes } from '../domain/registry';
 import { WaypointNodeView } from './WaypointNodeView';
 import { basePortName, slotHandleId } from './portSlots';
 
@@ -662,14 +660,19 @@ const NODE_TYPES = {
   pack: PackNodeView,
   unpack: UnpackNodeView,
   zip: ZipNodeView,
-  load: LoadNodeView,
-  distributedLoad: DistributedLoadNodeView,
-  support: SupportNodeView,
-  shaft: ShaftNodeView,
   monteCarloGenerator: MonteCarloGeneratorNodeView,
   monteCarloReceiver: MonteCarloReceiverNodeView,
   frame: FrameView,
 };
+
+/**
+ * The core views and every domain's (`registerEditorNode`), keyed the way
+ * `flowType` names them. Read once, on the canvas's first render: by then
+ * the editor route has loaded every domain's canvas part.
+ */
+function nodeTypesWithDomains(): Readonly<Record<string, (typeof NODE_TYPES)[keyof typeof NODE_TYPES]>> {
+  return { ...NODE_TYPES, ...Object.fromEntries(editorNodes().map((definition) => [definition.kind, definition.view])) };
+}
 
 const EDGE_TYPES = { bundle: BundleEdge };
 const SNAP_GRID: [number, number] = [CANVAS_GRID_SIZE, CANVAS_GRID_SIZE];
@@ -748,6 +751,8 @@ export function Canvas({
   const { locale, minimapVisible, snapToGrid, setSnapToGrid, themePreference } = useSettings();
   const t = (english: string): string => phrase(locale, english);
   const modifierKey = primaryModifierLabel();
+  // A stable object across renders, as React Flow asks of `nodeTypes`.
+  const [nodeTypes] = useState(nodeTypesWithDomains);
   const [refusal, setRefusal] = useState<string | undefined>(undefined);
   // A rejected unit connection is a momentary interaction state, never part of
   // the graph. Keeping its endpoints here lets the canvas identify *which* two
@@ -1761,7 +1766,7 @@ export function Canvas({
         }}
         nodes={nodes}
         edges={edges}
-        nodeTypes={NODE_TYPES}
+        nodeTypes={nodeTypes}
         edgeTypes={EDGE_TYPES}
         colorMode={themePreference}
         snapToGrid={snapToGrid}

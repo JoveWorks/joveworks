@@ -8,7 +8,7 @@
  */
 
 import { packChannelIndices, waypointChannelIndices } from '@joveworks/kernel';
-import type { Endpoint, GraphDocument } from '@joveworks/schema';
+import { isDomainNode, type Endpoint, type GraphDocument } from '@joveworks/schema';
 
 import { nodeLabel } from '../model/document';
 
@@ -27,7 +27,8 @@ function sourceLabel(document: GraphDocument, source: Endpoint): string {
   // useful name a student assigned to the source instead.
   if (node.kind === 'input') return nodeLabel(node);
   // Likewise a load's or a support's only port is `load`/`support`; the node names it.
-  if (node.kind === 'load' || node.kind === 'distributedLoad' || node.kind === 'support') return nodeLabel(node);
+  // A domain's node (a load, a support) names its channel by its own label.
+  if (isDomainNode(node)) return nodeLabel(node);
 
   // A waypoint does not rename a value, so keep tracing to the real source.
   const match = /^out(\d+)$/u.exec(source.port);

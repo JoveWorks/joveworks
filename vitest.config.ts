@@ -14,6 +14,13 @@ export default defineConfig({
       '@joveworks/schema': src('schema'),
       '@joveworks/kernel': src('kernel'),
       '@joveworks/nodes': src('nodes'),
+      // A domain's React code reaches the editor's API, and the editor's own
+      // React and React Flow — a domain folder has no `node_modules`.
+      '@joveworks/editor/present': fileURLToPath(new URL('./packages/editor/src/domain-present-api.ts', import.meta.url)),
+      '@joveworks/editor/canvas': fileURLToPath(new URL('./packages/editor/src/domain-canvas-api.ts', import.meta.url)),
+      react: fileURLToPath(new URL('./packages/editor/node_modules/react', import.meta.url)),
+      'react-dom': fileURLToPath(new URL('./packages/editor/node_modules/react-dom', import.meta.url)),
+      '@xyflow/react': fileURLToPath(new URL('./packages/editor/node_modules/@xyflow/react', import.meta.url)),
     },
   },
   test: {

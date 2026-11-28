@@ -7,6 +7,7 @@
     { "path": "./domains/shafts" },
     { "path": "./packages/nodes" },
     { "path": "./packages/editor" },
+    { "path": "./domains/shafts/tsconfig.editor.json" },
     { "path": "./packages/catalogue-author" }
   ]
 }

@@ -7,7 +7,7 @@
  * the same way and only the rendering differs.
  */
 
-import { canonicalUnit, numericExtent, type Series } from '@joveworks/kernel';
+import { canonicalUnit, isDomainValue, numericExtent, type Series } from '@joveworks/kernel';
 import { DIMENSIONLESS, PLAIN_NUMBER_FORMAT, type NumberFormat, type Unit } from '@joveworks/units';
 import { AT_PORT, VALUE_PORT, Y_PORT, type GraphNode } from '@joveworks/schema';
 
@@ -42,7 +42,7 @@ export function reading(
 ): Reading | undefined {
   const key = `${nodeId}.${port}`;
   const series = analysis.evaluation?.values.get(key);
-  if (series === undefined || series.kind === 'bundle' || series.kind === 'load' || series.kind === 'shaft') return undefined;
+  if (series === undefined || series.kind === 'bundle' || isDomainValue(series)) return undefined;
   const type = analysis.resolution?.sources.get(key);
   return { series, unit: type?.unit ?? canonicalUnit(type?.dimension ?? DIMENSIONLESS) };
 }

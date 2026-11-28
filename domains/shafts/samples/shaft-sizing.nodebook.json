@@ -1,0 +1,1085 @@
+{
+  "schemaVersion": 1,
+  "id": "shaft-sizing",
+  "title": "Shaft sizing — from loads to a diameter",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "T_in",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "frameId": "loads",
+      "label": "Input torque T",
+      "value": {
+        "kind": "scalar",
+        "value": 60,
+        "unit": "Nm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "r",
+      "position": {
+        "x": 0,
+        "y": 165
+      },
+      "frameId": "loads",
+      "label": "Gear pitch radius r",
+      "value": {
+        "kind": "scalar",
+        "value": 50,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "F_t",
+      "position": {
+        "x": 275,
+        "y": 55
+      },
+      "frameId": "loads",
+      "label": "Tangential force F_t",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "F_t_down",
+      "position": {
+        "x": 550,
+        "y": 55
+      },
+      "frameId": "loads",
+      "label": "acting downward",
+      "formula": {
+        "id": "base.math.negate",
+        "version": 1,
+        "hash": "dd7d924dbbc73baa"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_out",
+      "position": {
+        "x": 550,
+        "y": 220
+      },
+      "frameId": "loads",
+      "label": "taken out at the coupling",
+      "formula": {
+        "id": "base.math.negate",
+        "version": 1,
+        "hash": "dd7d924dbbc73baa"
+      }
+    },
+    {
+      "kind": "load",
+      "id": "gear",
+      "position": {
+        "x": 825,
+        "y": 0
+      },
+      "frameId": "loads",
+      "label": "Gear",
+      "at": {
+        "value": 60,
+        "unit": "mm"
+      },
+      "Fx": {
+        "value": 450,
+        "unit": "N"
+      }
+    },
+    {
+      "kind": "load",
+      "id": "coupling",
+      "position": {
+        "x": 825,
+        "y": 330
+      },
+      "frameId": "loads",
+      "label": "Coupling",
+      "at": {
+        "value": 220,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "support",
+      "id": "bearing_A",
+      "position": {
+        "x": 825,
+        "y": 550
+      },
+      "frameId": "loads",
+      "label": "Bearing A",
+      "at": {
+        "value": 0,
+        "unit": "mm"
+      },
+      "support": "locating"
+    },
+    {
+      "kind": "support",
+      "id": "bearing_B",
+      "position": {
+        "x": 825,
+        "y": 715
+      },
+      "frameId": "loads",
+      "label": "Bearing B",
+      "at": {
+        "value": 160,
+        "unit": "mm"
+      },
+      "support": "floating"
+    },
+    {
+      "kind": "shaft",
+      "id": "shaft",
+      "position": {
+        "x": 275,
+        "y": 495
+      },
+      "frameId": "loads",
+      "label": "Shaft",
+      "from": {
+        "value": 0,
+        "unit": "mm"
+      },
+      "to": {
+        "value": 220,
+        "unit": "mm"
+      },
+      "count": 45,
+      "E": {
+        "value": 210000,
+        "unit": "N/mm²"
+      },
+      "section": {
+        "kind": "stepped",
+        "unit": "mm",
+        "steps": [
+          {
+            "start": 0,
+            "d": 20
+          },
+          {
+            "start": 15,
+            "d": 25
+          },
+          {
+            "start": 45,
+            "d": 32
+          },
+          {
+            "start": 80,
+            "d": 28
+          },
+          {
+            "start": 145,
+            "d": 25
+          },
+          {
+            "start": 175,
+            "d": 24
+          }
+        ]
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "M_x",
+      "position": {
+        "x": 1210,
+        "y": 0
+      },
+      "frameId": "diagrams",
+      "label": "Shaft, x plane",
+      "formula": {
+        "id": "mechanics.shaft.calculation",
+        "version": 1,
+        "hash": "7642623a15bf9f02"
+      },
+      "inputValues": {
+        "plane": {
+          "kind": "categorical",
+          "value": "x"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "M_y",
+      "position": {
+        "x": 1210,
+        "y": 275
+      },
+      "frameId": "diagrams",
+      "label": "Shaft, y plane",
+      "formula": {
+        "id": "mechanics.shaft.calculation",
+        "version": 1,
+        "hash": "7642623a15bf9f02"
+      },
+      "inputValues": {
+        "plane": {
+          "kind": "categorical",
+          "value": "y"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "M_res",
+      "position": {
+        "x": 1210,
+        "y": 550
+      },
+      "frameId": "diagrams",
+      "label": "Shaft, resultant",
+      "formula": {
+        "id": "mechanics.shaft.calculation",
+        "version": 1,
+        "hash": "7642623a15bf9f02"
+      },
+      "inputValues": {
+        "plane": {
+          "kind": "categorical",
+          "value": "resultant"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_moments",
+      "position": {
+        "x": 1485,
+        "y": 110
+      },
+      "frameId": "diagrams",
+      "label": "Bending moment along the shaft",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "Mx"
+          },
+          {
+            "id": "My"
+          },
+          {
+            "id": "M"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_torque",
+      "position": {
+        "x": 1485,
+        "y": 495
+      },
+      "frameId": "diagrams",
+      "label": "Torque along the shaft",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "T"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_view",
+      "position": {
+        "x": 1485,
+        "y": 770
+      },
+      "frameId": "diagrams",
+      "label": "The shaft and its loads",
+      "output": {
+        "kind": "shaftView"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "sigma_allow",
+      "position": {
+        "x": 1815,
+        "y": 0
+      },
+      "frameId": "profile",
+      "label": "Allowable stress σ_allow",
+      "value": {
+        "kind": "scalar",
+        "value": 60,
+        "unit": "N/mm²"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "M_v",
+      "position": {
+        "x": 1815,
+        "y": 165
+      },
+      "frameId": "profile",
+      "label": "Equivalent moment",
+      "formula": {
+        "id": "mechanics.shaft.equivalent-moment",
+        "version": 1,
+        "hash": "c911291c709aa537"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "d_req",
+      "position": {
+        "x": 2145,
+        "y": 55
+      },
+      "frameId": "profile",
+      "label": "Required diameter",
+      "formula": {
+        "id": "mechanics.shaft.required-diameter",
+        "version": 1,
+        "hash": "a498701bf52235fb"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_profile",
+      "position": {
+        "x": 2420,
+        "y": 220
+      },
+      "frameId": "profile",
+      "label": "Required diameter under the stepped profile",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "required"
+          },
+          {
+            "id": "profile"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "select",
+      "id": "governing",
+      "position": {
+        "x": 2750,
+        "y": 0
+      },
+      "frameId": "pick",
+      "label": "Governing section",
+      "mode": "argMax"
+    },
+    {
+      "kind": "input",
+      "id": "d_std",
+      "position": {
+        "x": 2750,
+        "y": 220
+      },
+      "frameId": "pick",
+      "label": "Standard diameters",
+      "value": {
+        "kind": "list",
+        "values": [
+          16,
+          18,
+          20,
+          22,
+          25,
+          28,
+          30
+        ],
+        "unit": "mm"
+      },
+      "axisLabel": "standard d"
+    },
+    {
+      "kind": "formula",
+      "id": "W",
+      "position": {
+        "x": 3025,
+        "y": 220
+      },
+      "frameId": "pick",
+      "label": "Section moduli",
+      "formula": {
+        "id": "mechanics.shaft.section-modulus",
+        "version": 1,
+        "hash": "f35fcfc6ce4314f3"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sigma_v",
+      "position": {
+        "x": 3300,
+        "y": 55
+      },
+      "frameId": "pick",
+      "label": "Equivalent stress there",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "S",
+      "position": {
+        "x": 3575,
+        "y": 0
+      },
+      "frameId": "pick",
+      "label": "Safety factor S",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      }
+    },
+    {
+      "kind": "compare",
+      "id": "S_ok",
+      "position": {
+        "x": 3575,
+        "y": 220
+      },
+      "frameId": "pick",
+      "label": "S ≥ 1",
+      "comparison": ">=",
+      "threshold": {
+        "value": 1,
+        "unit": ""
+      }
+    },
+    {
+      "kind": "select",
+      "id": "size",
+      "position": {
+        "x": 3905,
+        "y": 110
+      },
+      "frameId": "pick",
+      "label": "Smallest standard size",
+      "mode": "firstPassing"
+    },
+    {
+      "kind": "output",
+      "id": "out_size",
+      "position": {
+        "x": 4180,
+        "y": 110
+      },
+      "frameId": "pick",
+      "label": "Shaft diameter to use",
+      "output": {
+        "kind": "print"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "T_in.value->F_t.a",
+      "from": {
+        "node": "T_in",
+        "port": "value"
+      },
+      "to": {
+        "node": "F_t",
+        "port": "a"
+      }
+    },
+    {
+      "id": "r.value->F_t.b",
+      "from": {
+        "node": "r",
+        "port": "value"
+      },
+      "to": {
+        "node": "F_t",
+        "port": "b"
+      }
+    },
+    {
+      "id": "F_t.quotient->F_t_down.a",
+      "from": {
+        "node": "F_t",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "F_t_down",
+        "port": "a"
+      }
+    },
+    {
+      "id": "F_t_down.negated->gear.Fy",
+      "from": {
+        "node": "F_t_down",
+        "port": "negated"
+      },
+      "to": {
+        "node": "gear",
+        "port": "Fy"
+      }
+    },
+    {
+      "id": "T_in.value->gear.torque",
+      "from": {
+        "node": "T_in",
+        "port": "value"
+      },
+      "to": {
+        "node": "gear",
+        "port": "torque"
+      }
+    },
+    {
+      "id": "T_in.value->T_out.a",
+      "from": {
+        "node": "T_in",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_out",
+        "port": "a"
+      }
+    },
+    {
+      "id": "T_out.negated->coupling.torque",
+      "from": {
+        "node": "T_out",
+        "port": "negated"
+      },
+      "to": {
+        "node": "coupling",
+        "port": "torque"
+      }
+    },
+    {
+      "id": "gear.load->M_x.acting",
+      "from": {
+        "node": "gear",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_x",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "coupling.load->M_x.acting",
+      "from": {
+        "node": "coupling",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_x",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_A.support->M_x.acting",
+      "from": {
+        "node": "bearing_A",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_x",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_B.support->M_x.acting",
+      "from": {
+        "node": "bearing_B",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_x",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "shaft.shaft->M_x.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "M_x",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "gear.load->M_y.acting",
+      "from": {
+        "node": "gear",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_y",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "coupling.load->M_y.acting",
+      "from": {
+        "node": "coupling",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_y",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_A.support->M_y.acting",
+      "from": {
+        "node": "bearing_A",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_y",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_B.support->M_y.acting",
+      "from": {
+        "node": "bearing_B",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_y",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "shaft.shaft->M_y.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "M_y",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "gear.load->M_res.acting",
+      "from": {
+        "node": "gear",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_res",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "coupling.load->M_res.acting",
+      "from": {
+        "node": "coupling",
+        "port": "load"
+      },
+      "to": {
+        "node": "M_res",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_A.support->M_res.acting",
+      "from": {
+        "node": "bearing_A",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_res",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_B.support->M_res.acting",
+      "from": {
+        "node": "bearing_B",
+        "port": "support"
+      },
+      "to": {
+        "node": "M_res",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "shaft.shaft->M_res.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "M_res",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "M_x.M->out_moments.Mx",
+      "from": {
+        "node": "M_x",
+        "port": "M"
+      },
+      "to": {
+        "node": "out_moments",
+        "port": "Mx"
+      }
+    },
+    {
+      "id": "M_y.M->out_moments.My",
+      "from": {
+        "node": "M_y",
+        "port": "M"
+      },
+      "to": {
+        "node": "out_moments",
+        "port": "My"
+      }
+    },
+    {
+      "id": "M_res.M->out_moments.M",
+      "from": {
+        "node": "M_res",
+        "port": "M"
+      },
+      "to": {
+        "node": "out_moments",
+        "port": "M"
+      }
+    },
+    {
+      "id": "M_res.T->out_torque.T",
+      "from": {
+        "node": "M_res",
+        "port": "T"
+      },
+      "to": {
+        "node": "out_torque",
+        "port": "T"
+      }
+    },
+    {
+      "id": "shaft.shaft->out_view.shaft",
+      "from": {
+        "node": "shaft",
+        "port": "shaft"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "gear.load->out_view.acting",
+      "from": {
+        "node": "gear",
+        "port": "load"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "coupling.load->out_view.acting",
+      "from": {
+        "node": "coupling",
+        "port": "load"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_A.support->out_view.acting",
+      "from": {
+        "node": "bearing_A",
+        "port": "support"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "bearing_B.support->out_view.acting",
+      "from": {
+        "node": "bearing_B",
+        "port": "support"
+      },
+      "to": {
+        "node": "out_view",
+        "port": "acting"
+      }
+    },
+    {
+      "id": "M_res.M->M_v.M",
+      "from": {
+        "node": "M_res",
+        "port": "M"
+      },
+      "to": {
+        "node": "M_v",
+        "port": "M"
+      }
+    },
+    {
+      "id": "M_res.T->M_v.T",
+      "from": {
+        "node": "M_res",
+        "port": "T"
+      },
+      "to": {
+        "node": "M_v",
+        "port": "T"
+      }
+    },
+    {
+      "id": "M_v.M_v->d_req.M_v",
+      "from": {
+        "node": "M_v",
+        "port": "M_v"
+      },
+      "to": {
+        "node": "d_req",
+        "port": "M_v"
+      }
+    },
+    {
+      "id": "sigma_allow.value->d_req.sigma_allow",
+      "from": {
+        "node": "sigma_allow",
+        "port": "value"
+      },
+      "to": {
+        "node": "d_req",
+        "port": "sigma_allow"
+      }
+    },
+    {
+      "id": "d_req.d->out_profile.required",
+      "from": {
+        "node": "d_req",
+        "port": "d"
+      },
+      "to": {
+        "node": "out_profile",
+        "port": "required"
+      }
+    },
+    {
+      "id": "shaft.profile->out_profile.profile",
+      "from": {
+        "node": "shaft",
+        "port": "profile"
+      },
+      "to": {
+        "node": "out_profile",
+        "port": "profile"
+      }
+    },
+    {
+      "id": "M_v.M_v->governing.value",
+      "from": {
+        "node": "M_v",
+        "port": "M_v"
+      },
+      "to": {
+        "node": "governing",
+        "port": "value"
+      }
+    },
+    {
+      "id": "shaft.z->governing.along",
+      "from": {
+        "node": "shaft",
+        "port": "z"
+      },
+      "to": {
+        "node": "governing",
+        "port": "along"
+      }
+    },
+    {
+      "id": "d_std.value->W.d",
+      "from": {
+        "node": "d_std",
+        "port": "value"
+      },
+      "to": {
+        "node": "W",
+        "port": "d"
+      }
+    },
+    {
+      "id": "governing.best->sigma_v.a",
+      "from": {
+        "node": "governing",
+        "port": "best"
+      },
+      "to": {
+        "node": "sigma_v",
+        "port": "a"
+      }
+    },
+    {
+      "id": "W.W_b->sigma_v.b",
+      "from": {
+        "node": "W",
+        "port": "W_b"
+      },
+      "to": {
+        "node": "sigma_v",
+        "port": "b"
+      }
+    },
+    {
+      "id": "sigma_allow.value->S.a",
+      "from": {
+        "node": "sigma_allow",
+        "port": "value"
+      },
+      "to": {
+        "node": "S",
+        "port": "a"
+      }
+    },
+    {
+      "id": "sigma_v.quotient->S.b",
+      "from": {
+        "node": "sigma_v",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "S",
+        "port": "b"
+      }
+    },
+    {
+      "id": "S.quotient->S_ok.value",
+      "from": {
+        "node": "S",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "S_ok",
+        "port": "value"
+      }
+    },
+    {
+      "id": "S_ok.verdict->size.value",
+      "from": {
+        "node": "S_ok",
+        "port": "verdict"
+      },
+      "to": {
+        "node": "size",
+        "port": "value"
+      }
+    },
+    {
+      "id": "d_std.value->size.along",
+      "from": {
+        "node": "d_std",
+        "port": "value"
+      },
+      "to": {
+        "node": "size",
+        "port": "along"
+      }
+    },
+    {
+      "id": "size.at->out_size.value",
+      "from": {
+        "node": "size",
+        "port": "at"
+      },
+      "to": {
+        "node": "out_size",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "loads",
+      "title": "1. The shaft and what acts on it",
+      "note": "A stepped shaft, 220 mm long, on a locating bearing at 0 and a floating one at 160 mm. A gear at 60 mm passes 60 N·m on to a coupling on the overhang at 220 mm. Its tangential force follows from that torque, F_t = T/r, and is wired into the gear’s y-plane force, pointing down; its radial force of 450 N is typed into the x plane. Forces are positive up in their plane.",
+      "position": {
+        "x": -55,
+        "y": -55
+      },
+      "size": {
+        "width": 1155,
+        "height": 1005
+      }
+    },
+    {
+      "id": "diagrams",
+      "title": "2. Moment and torque",
+      "note": "Each Shaft calculation takes the loads and the bearings on one port and solves the reactions itself, along the shaft’s own z. The moment is drawn in each plane and as their resultant √(M_x² + M_y²), the magnitude the shaft has to carry. The torque runs from the gear to the coupling.",
+      "position": {
+        "x": 1155,
+        "y": -55
+      },
+      "size": {
+        "width": 605,
+        "height": 1060
+      }
+    },
+    {
+      "id": "profile",
+      "title": "3. Required diameter and the stepped profile",
+      "note": "Moment and torque combine into an equivalent moment (von Mises), and from it the smallest solid diameter that keeps the bending stress at the allowable 60 N/mm². The shaft’s own stepped profile has to stay above that curve everywhere.",
+      "position": {
+        "x": 1760,
+        "y": -55
+      },
+      "size": {
+        "width": 935,
+        "height": 510
+      }
+    },
+    {
+      "id": "pick",
+      "title": "4. Picking a standard size",
+      "note": "The largest equivalent moment along the shaft sets the size. Over a list of standard diameters the stress there gives a safety factor against the allowable, and Select returns the first diameter that passes.",
+      "position": {
+        "x": 2695,
+        "y": -55
+      },
+      "size": {
+        "width": 1760,
+        "height": 510
+      }
+    }
+  ]
+}
+

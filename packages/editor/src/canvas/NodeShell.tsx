@@ -10,7 +10,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { useNodeId } from '@xyflow/react';
 import type { Catalogue, Formula, GraphNode, NodeKind } from '@joveworks/schema';
 
-import { NODE_HELP_URLS } from '../help-links';
+import { nodeHelpUrl } from '../help-links';
 import { useGraph } from '../graph-context';
 import type { NodeState } from '../model/analysis';
 import { updateNode } from '../model/document';
@@ -31,7 +31,7 @@ const STATE_LABELS: Readonly<Record<NodeState, string>> = {
 
 interface Props {
   readonly kind: NodeKind;
-  /** Overrides `NODE_HELP_URLS[kind]` — an output node needs a link specific to its own `output.kind`. */
+  /** Overrides `nodeHelpUrl(kind)` — an output node needs a link specific to its own `output.kind`. */
   readonly helpUrl?: string;
   /** Overrides the "?" tooltip — a link into a catalogue's book is not our help page. */
   readonly helpTitle?: string;
@@ -127,7 +127,7 @@ export function NodeShell({
   // grow that box out from under the very rectangle it was fully inside of.
   // Freeze at collapsed-or-pinned for the drag; a pin (`expanded`) still wins.
   const open = forceOpen || expanded || (!marqueeActive && (selected || hovered));
-  const help: string | undefined = helpUrl ?? NODE_HELP_URLS[kind];
+  const help: string | undefined = helpUrl ?? nodeHelpUrl(kind);
   return (
     <div
       className={`node node-${kind} state-${state}${open ? ' open' : ''}${highlighted ? ' highlighted' : ''}${extraClassName === undefined ? '' : ` ${extraClassName}`}`}

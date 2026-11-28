@@ -1,0 +1,25 @@
+/* The shafts domain's node styles, loaded with its canvas part (the editor route only). */
+
+/* A load field's sign convention: ↑ a positive force, ↻ a positive couple. */
+.node .load-sign {
+  color: var(--muted);
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.node .support-type select,
+.node .shaft-setting select {
+  margin-left: auto;
+  font: inherit;
+}
+
+.node .shaft-setting .quantity {
+  margin-left: auto;
+}
+
+.node .load-convention {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
