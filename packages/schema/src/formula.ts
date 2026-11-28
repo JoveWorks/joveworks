@@ -58,7 +58,9 @@ import {
   LENGTH,
   type Dimension,
 } from '@joveworks/units';
-// The fields of a catalogue record, which a domain evaluator's key may not be.
+// The fields of a catalogue record, which a domain evaluator's key may not be —
+// `piecewise` and `deflection` included, though retired, so an old record's
+// field is never read as some domain's.
 reserveCoreNames('formula evaluator', [
   'id', 'version', 'output', 'inputs', 'expression', 'lookup', 'piecewise', 'deflection', 'label', 'description',
   'citation', 'href', 'variantOf', 'appliesWhen', 'status', 'quarantineReason', 'changes',
@@ -118,105 +120,6 @@ export interface FormulaLookup {
   readonly columns: Readonly<Record<string, readonly LookupCell[]>>;
 }
 
-/**
- * `kind`s of piecewise evaluator a formula may declare instead of (never
- * alongside) `lookup`:
- *
- * - `cumulativeStep` — a running total of `values`' entries whose matching
- *   `breakpoints` entry is at or before `axis`'s current value. A shear or
- *   torque diagram directly.
- * - `cumulativeMoment` — the same running total, each entry weighted by its
- *   distance from `axis`'s current value: `Σ value·(axis − breakpoint)` over
- *   breakpoints at or before `axis`. A bending-moment diagram directly —
- *   the closed-form integral of `cumulativeStep`'s result — and, evaluated
- *   at a support position instead of swept, the moment used to solve that
- *   support's reaction (ordinary `divide`/`subtract` base nodes take it
- *   from there; no third kind is needed for reactions).
- * - `cumulativeCubic` — `Σ value·(axis − breakpoint)³` over breakpoints at
- *   or before `axis`. `EI` times a beam's deflection, `y(z)`, is the
- *   second integral of the moment diagram — `cumulativeMoment` integrated
- *   twice more — up to two constants of integration a document composes
- *   from ordinary base nodes, the same way a reaction is: evaluate this
- *   kind at each support's own position (giving two equations in the
- *   constants from that support's `y = 0`), solve, then add
- *   `constant·axis + constant` and divide by `EI` for the swept curve.
- *   Distributed loads are not implemented for this kind — the closed form
- *   for a rectangular load's second-integral-of-moment contribution is
- *   more involved and no shaft feature needs it yet; declaring
- *   `distributedStart`/`End`/`Rate` alongside `cumulativeCubic` is rejected
- *   rather than silently computing the wrong curve.
- *
- * `breakpoints` and `values` each name one or more declared input ports,
- * concatenated in the order listed — not paired by wire order, which a
- * student could wire inconsistently between the two ports. This is what
- * lets a diagram formula take a whole set of applied loads *and* a support's
- * separately-computed reaction as one more, single-valued entry: e.g.
- * `breakpoints: ['position', 'supportA']`, `values: ['force', 'reactionA']`
- * pairs `position`/`force` (a variadic port, many wires) with `supportA`/
- * `reactionA` (plain numeric ports, one value each) by declared position,
- * not by however a student happened to wire them.
- *
- * `distributedStart`/`distributedEnd`/`distributedRate` add a uniform
- * distributed load's contribution to either kind, on top of whatever
- * `breakpoints`/`values` already total — a span of the axis (`start` to
- * `end`) carrying a constant `rate` per unit of axis. Writing
- * `a = clamp(axis − start, 0, end − start)`, `cumulativeStep` adds
- * `rate·a` and `cumulativeMoment` adds `rate·a·(axis − start − a/2)`: the
- * closed-form integral (and its own integral) of a rectangular load,
- * whether the axis sits before, inside, or past the span. A formula may
- * declare either group, or both — a shear diagram with point loads and a
- * distributed load in the same span totals both.
- */
-export const PIECEWISE_KINDS = ['cumulativeStep', 'cumulativeMoment', 'cumulativeCubic'] as const;
-export type PiecewiseKind = (typeof PIECEWISE_KINDS)[number];
-
-export interface FormulaPiecewise {
-  readonly kind: PiecewiseKind;
-  /** Name of the declared numeric input evaluated against each breakpoint. */
-  readonly axis: string;
-  /** Declared numeric input(s) holding each breakpoint's position, in `axis`'s dimension. Paired with `values`. */
-  readonly breakpoints?: readonly string[];
-  /** Declared numeric input(s) holding the value added at each breakpoint. Paired with `breakpoints`. */
-  readonly values?: readonly string[];
-  /** Declared numeric input(s) holding each distributed span's start, in `axis`'s dimension. Paired with `distributedEnd`/`distributedRate`. */
-  readonly distributedStart?: readonly string[];
-  /** Declared numeric input(s) holding each distributed span's end, in `axis`'s dimension. Paired with `distributedStart`/`distributedRate`. */
-  readonly distributedEnd?: readonly string[];
-  /** Declared numeric input(s) holding each distributed span's rate, per unit of `axis`. Paired with `distributedStart`/`distributedEnd`. */
-  readonly distributedRate?: readonly string[];
-}
-
-/**
- * A beam/shaft deflection curve — `cumulativeCubic`'s raw term, but solved
- * and scaled all the way to a swept displacement rather than left as an
- * intermediate a document has to finish by hand.
- *
- * `shaftDeflectionTerm` (the `cumulativeCubic` primitive) is exactly zero
- * at `zeroAt[0]` only by construction — nothing precedes the leftmost
- * support — and generally nonzero at `zeroAt[1]`, which reads as "wrong
- * units, and it isn't even zero at the supports" to anyone who wires it
- * straight to a plot expecting a deflection curve. This kind exists so a
- * document doesn't have to: it evaluates the same running cubic sum at
- * both `zeroAt` positions to get two equations in the two constants of
- * integration a beam's `y = 0` at each support pins down, solves them, and
- * returns `(Σ value·(axis − breakpoint)³ / 6 + C₁·axis + C₂) / (modulus ×
- * secondMomentOfArea)` — a real displacement, zero at both supports.
- */
-export interface FormulaDeflection {
-  /** Name of the declared numeric input the curve is evaluated at. */
-  readonly axis: string;
-  /** Declared numeric input(s) holding each breakpoint's position, in `axis`'s dimension. */
-  readonly breakpoints: readonly string[];
-  /** Declared numeric input(s) holding the value added at each breakpoint. */
-  readonly values: readonly string[];
-  /** The two declared numeric inputs — support positions, in `axis`'s dimension — the curve is pinned to zero at. */
-  readonly zeroAt: readonly [string, string];
-  /** Declared numeric input: Young's modulus. */
-  readonly modulus: string;
-  /** Declared numeric input: the cross-section's second moment of area. */
-  readonly secondMomentOfArea: string;
-}
-
 export interface Formula {
   /** Stable within its catalogue — the migration writes it from the method name. */
   readonly id: string;
@@ -251,10 +154,6 @@ export interface Formula {
   readonly expressions?: Readonly<Record<string, string>>;
   /** Optional table-backed evaluator, one column per output. */
   readonly lookup?: FormulaLookup;
-  /** Optional piecewise evaluator, mutually exclusive with `lookup`/`deflection`. Same role: the expression still declares/checks dimensions. */
-  readonly piecewise?: FormulaPiecewise;
-  /** Optional deflection-curve evaluator, mutually exclusive with `lookup`/`piecewise`. Same role: the expression still declares/checks dimensions. */
-  readonly deflection?: FormulaDeflection;
   /** Short display name. Omit when a citation or id is the natural title. */
   readonly label?: LocalizedText;
   readonly description: LocalizedText;
@@ -453,87 +352,6 @@ function parsePortNameList(value: JsonValue, path: string): readonly string[] {
   return names;
 }
 
-/**
- * Each entry is a declared numeric port, variadic or plain — concatenated in
- * the order listed to build the full breakpoint/value arrays, so a support's
- * separately-computed reaction can join a variadic port's many wires as one
- * more single-valued entry without depending on wire order (see
- * `FormulaPiecewise`'s docstring). Shared by `piecewise` and `deflection`
- * validation, since a deflection curve's breakpoints/values are the exact
- * same shape as a `cumulativeCubic` formula's.
- */
-function checkNamedPorts(
-  inputs: readonly Port[],
-  names: readonly string[] | undefined,
-  namesPath: string,
-  wantDimension: Dimension | undefined,
-  mismatch: string,
-): void {
-  for (const [i, name] of (names ?? []).entries()) {
-    const entryPath = `${namesPath}[${i}]`;
-    const port = inputs.find((candidate) => candidate.name === name);
-    const dimension = port === undefined ? undefined : portDimension(port);
-    if (port === undefined || port.kind !== 'numeric' || dimension === undefined) {
-      fail(entryPath, `'${name}' must be a declared numeric input with a concrete unit`);
-    } else if (wantDimension !== undefined && !dimensionsEqual(wantDimension, dimension)) {
-      fail(entryPath, mismatch);
-    }
-  }
-}
-
-function parsePiecewise(value: JsonValue, path: string): FormulaPiecewise {
-  const object = readObject(value, path);
-  const kind = readEnum(required(object, 'kind', path), join(path, 'kind'), PIECEWISE_KINDS);
-  const list = (name: string) => optional(object, name, path, (v, p) => parsePortNameList(v, p));
-  return {
-    kind,
-    axis: readName(required(object, 'axis', path), join(path, 'axis')),
-    ...put('breakpoints', list('breakpoints')),
-    ...put('values', list('values')),
-    ...put('distributedStart', list('distributedStart')),
-    ...put('distributedEnd', list('distributedEnd')),
-    ...put('distributedRate', list('distributedRate')),
-  };
-}
-
-function serializePiecewise(piecewise: FormulaPiecewise): JsonObject {
-  const list = (names: readonly string[] | undefined) => (names === undefined ? undefined : [...names]);
-  return {
-    kind: piecewise.kind,
-    axis: piecewise.axis,
-    ...put('breakpoints', list(piecewise.breakpoints)),
-    ...put('values', list(piecewise.values)),
-    ...put('distributedStart', list(piecewise.distributedStart)),
-    ...put('distributedEnd', list(piecewise.distributedEnd)),
-    ...put('distributedRate', list(piecewise.distributedRate)),
-  };
-}
-
-function parseDeflection(value: JsonValue, path: string): FormulaDeflection {
-  const object = readObject(value, path);
-  const zeroAt = parsePortNameList(required(object, 'zeroAt', path), join(path, 'zeroAt'));
-  if (zeroAt.length !== 2) fail(join(path, 'zeroAt'), `needs exactly two entries, one per support — has ${zeroAt.length}`);
-  return {
-    axis: readName(required(object, 'axis', path), join(path, 'axis')),
-    breakpoints: parsePortNameList(required(object, 'breakpoints', path), join(path, 'breakpoints')),
-    values: parsePortNameList(required(object, 'values', path), join(path, 'values')),
-    zeroAt: [zeroAt[0] as string, zeroAt[1] as string],
-    modulus: readName(required(object, 'modulus', path), join(path, 'modulus')),
-    secondMomentOfArea: readName(required(object, 'secondMomentOfArea', path), join(path, 'secondMomentOfArea')),
-  };
-}
-
-function serializeDeflection(deflection: FormulaDeflection): JsonObject {
-  return {
-    axis: deflection.axis,
-    breakpoints: [...deflection.breakpoints],
-    values: [...deflection.values],
-    zeroAt: [...deflection.zeroAt],
-    modulus: deflection.modulus,
-    secondMomentOfArea: deflection.secondMomentOfArea,
-  };
-}
-
 /** The quarantine gate: a quarantined formula cannot be evaluated, by anyone, ever. */
 export function isEvaluable(formula: Formula): boolean {
   return formula.status !== 'quarantined';
@@ -638,6 +456,15 @@ export function parseFormula(value: JsonValue, path: string): Formula {
   const expressions = optional(object, 'expression', path, (value_, path_) =>
     parsePerOutput(value_, path_, outputs, 'expression'),
   );
+  // The beam evaluators the 0.33 shaft records used, retired with them: a
+  // record still carrying one is told so, rather than that it lacks an
+  // expression. Both names stay reserved (above), so no domain takes one.
+  for (const retired of ['piecewise', 'deflection'] as const) {
+    if (object[retired] !== undefined) {
+      fail(join(path, retired), `the '${retired}' evaluator is no longer supported — state the curve as an expression, or use a domain's evaluator (the shafts' 'shaft:')`);
+    }
+  }
+
   // A domain's evaluator (`domain.ts`) answers every output by itself, so it
   // stands alone: no expression, no lookup, no second evaluator beside it.
   const domainEvaluated = domainEvaluators().flatMap((evaluator) => {
@@ -700,150 +527,6 @@ export function parseFormula(value: JsonValue, path: string): Formula {
     }
   }
 
-  const piecewise = optional(object, 'piecewise', path, parsePiecewise);
-  if (piecewise !== undefined && domainEvaluation !== undefined) {
-    fail(join(path, domainEvaluation.evaluator.key), 'cannot accompany a piecewise evaluator — a formula is one or the other');
-  }
-  if (piecewise !== undefined) {
-    if (lookup !== undefined) fail(join(path, 'piecewise'), 'cannot accompany a lookup — a formula is one or the other');
-    if (outputs.length !== 1) fail(join(path, 'piecewise'), 'answers with one curve, so its formula declares one output');
-    const output = outputs[0] as OutputPort;
-    const outputDimension = portDimension(output);
-    if (outputDimension === undefined) {
-      fail(join(path, 'output'), 'a piecewise formula needs a concrete numeric output');
-    }
-    const axisPort = inputs.find((candidate) => candidate.name === piecewise.axis);
-    const axisDimension = axisPort === undefined ? undefined : portDimension(axisPort);
-    // The axis is read once per cell (`axisRead` in the kernel), so — unlike
-    // `breakpoints`/`values`/`distributedStart`/`End`/`Rate`, which want
-    // exactly the variadic shape (`checkNamedPorts`) — it must be a plain,
-    // single-valued numeric port.
-    if (
-      axisPort === undefined ||
-      axisPort.kind !== 'numeric' ||
-      axisPort.variadic === true ||
-      axisDimension === undefined
-    ) {
-      fail(join(path, 'piecewise.axis'), `'${piecewise.axis}' must be a declared input with a concrete numeric unit`);
-    }
-    const checkNames = (names: readonly string[] | undefined, namesPath: string, wantDimension: Dimension | undefined, mismatch: string): void =>
-      checkNamedPorts(inputs, names, namesPath, wantDimension, mismatch);
-    if ((piecewise.breakpoints === undefined) !== (piecewise.values === undefined)) {
-      fail(join(path, 'piecewise'), 'breakpoints and values must be declared together, or not at all');
-    }
-    const distributedFields = [piecewise.distributedStart, piecewise.distributedEnd, piecewise.distributedRate];
-    if (distributedFields.some((field) => field !== undefined) && distributedFields.some((field) => field === undefined)) {
-      fail(join(path, 'piecewise'), 'distributedStart, distributedEnd and distributedRate must be declared together, or not at all');
-    }
-    if (piecewise.kind === 'cumulativeCubic' && distributedFields.some((field) => field !== undefined)) {
-      fail(join(path, 'piecewise'), "a distributed load's cumulativeCubic contribution is not implemented — leave distributedStart/End/Rate off");
-    }
-    if (piecewise.breakpoints === undefined && piecewise.distributedStart === undefined) {
-      fail(join(path, 'piecewise'), 'needs breakpoints/values, distributedStart/End/Rate, or both');
-    }
-    checkNames(piecewise.breakpoints, join(path, 'piecewise.breakpoints'), axisDimension, `must share '${piecewise.axis}''s dimension`);
-    // `cumulativeStep`'s output is a plain total of `values`, so they share a
-    // dimension. `cumulativeMoment`'s output is `Σ value·(axis − breakpoint)`,
-    // so `values` carries the output's dimension divided by `axis`'s instead
-    // — force in, force·length out, for a breakpoint measured in length.
-    // `cumulativeCubic`'s output is `Σ value·(axis − breakpoint)³`, so
-    // `values` carries the output's dimension divided by `axis`'s, cubed.
-    const valuesDimension =
-      outputDimension === undefined || axisDimension === undefined
-        ? outputDimension
-        : piecewise.kind === 'cumulativeMoment'
-          ? divideDimensions(outputDimension, axisDimension)
-          : piecewise.kind === 'cumulativeCubic'
-            ? divideDimensions(outputDimension, powerDimension(axisDimension, 3))
-            : outputDimension;
-    const valuesMismatch =
-      piecewise.kind === 'cumulativeMoment'
-        ? `must have the output's dimension divided by '${piecewise.axis}''s`
-        : piecewise.kind === 'cumulativeCubic'
-          ? `must have the output's dimension divided by '${piecewise.axis}''s, cubed`
-          : "must share the output's dimension";
-    checkNames(piecewise.values, join(path, 'piecewise.values'), valuesDimension, valuesMismatch);
-
-    checkNames(piecewise.distributedStart, join(path, 'piecewise.distributedStart'), axisDimension, `must share '${piecewise.axis}''s dimension`);
-    checkNames(piecewise.distributedEnd, join(path, 'piecewise.distributedEnd'), axisDimension, `must share '${piecewise.axis}''s dimension`);
-    // A rate is `values`' dimension per unit of axis, whichever kind this is
-    // — a rectangular load's own rectangle, before either kind integrates it
-    // further (`values`' dimension already carries the kind-specific
-    // adjustment above: force for cumulativeStep, force per axis-unit —
-    // i.e. this same rate dimension — for cumulativeMoment).
-    const rateDimension =
-      valuesDimension !== undefined && axisDimension !== undefined ? divideDimensions(valuesDimension, axisDimension) : undefined;
-    const rateMismatch =
-      piecewise.kind === 'cumulativeMoment'
-        ? `must have the output's dimension divided by '${piecewise.axis}''s, squared`
-        : `must have the output's dimension divided by '${piecewise.axis}''s`;
-    checkNames(piecewise.distributedRate, join(path, 'piecewise.distributedRate'), rateDimension, rateMismatch);
-  }
-
-  const deflection = optional(object, 'deflection', path, parseDeflection);
-  if (deflection !== undefined) {
-    if (domainEvaluation !== undefined) {
-      fail(join(path, domainEvaluation.evaluator.key), 'cannot accompany a deflection evaluator — a formula is one or the other');
-    }
-    if (lookup !== undefined) fail(join(path, 'deflection'), 'cannot accompany a lookup — a formula is one or the other');
-    if (piecewise !== undefined) fail(join(path, 'deflection'), 'cannot accompany a piecewise evaluator — a formula is one or the other');
-    if (outputs.length !== 1) fail(join(path, 'deflection'), 'answers with one curve, so its formula declares one output');
-    const output = outputs[0] as OutputPort;
-    const outputDimension = portDimension(output);
-    if (outputDimension === undefined) {
-      fail(join(path, 'output'), 'a deflection formula needs a concrete numeric output');
-    }
-    const axisPort = inputs.find((candidate) => candidate.name === deflection.axis);
-    const axisDimension = axisPort === undefined ? undefined : portDimension(axisPort);
-    if (
-      axisPort === undefined ||
-      axisPort.kind !== 'numeric' ||
-      axisPort.variadic === true ||
-      axisDimension === undefined
-    ) {
-      fail(join(path, 'deflection.axis'), `'${deflection.axis}' must be a declared input with a concrete numeric unit`);
-    }
-    // Unlike `breakpoints`/`values` (`checkNamedPorts`, which wants exactly
-    // this variadic shape), a `zeroAt` entry, `modulus` and
-    // `secondMomentOfArea` each read one number per cell (`namedScalarReader`
-    // in the kernel) — a variadic port has nothing single-valued to hand it,
-    // so it is refused here rather than left to fail confusingly at
-    // evaluation time.
-    const namedScalar = (name: string, namePath: string): Dimension | undefined => {
-      const port = inputs.find((candidate) => candidate.name === name);
-      const dimension = port === undefined ? undefined : portDimension(port);
-      if (port === undefined || port.kind !== 'numeric' || port.variadic === true || dimension === undefined) {
-        fail(namePath, `'${name}' must be a declared numeric input with a concrete unit`);
-      }
-      return dimension;
-    };
-    const [zeroAtA, zeroAtB] = deflection.zeroAt;
-    if (zeroAtA === zeroAtB) fail(join(path, 'deflection.zeroAt'), 'names the same input twice — two different supports are needed');
-    for (const [i, name] of deflection.zeroAt.entries()) {
-      const dimension = namedScalar(name, `${join(path, 'deflection.zeroAt')}[${i}]`);
-      if (dimension !== undefined && axisDimension !== undefined && !dimensionsEqual(dimension, axisDimension)) {
-        fail(`${join(path, 'deflection.zeroAt')}[${i}]`, `must share '${deflection.axis}''s dimension`);
-      }
-    }
-    const modulusDimension = namedScalar(deflection.modulus, join(path, 'deflection.modulus'));
-    const secondMomentDimension = namedScalar(deflection.secondMomentOfArea, join(path, 'deflection.secondMomentOfArea'));
-
-    checkNamedPorts(inputs, deflection.breakpoints, join(path, 'deflection.breakpoints'), axisDimension, `must share '${deflection.axis}''s dimension`);
-    // `y = (Σ value·(axis − breakpoint)³ / 6 + C₁·axis + C₂) / (modulus ×
-    // secondMomentOfArea)`, so the sum — and so `values` — carries the
-    // output's dimension times modulus's and secondMomentOfArea's, divided
-    // by axis's cubed (the exact `cumulativeCubic` relation, with the
-    // modulus/section product folded into the output side).
-    const valuesDimension =
-      outputDimension === undefined || axisDimension === undefined || modulusDimension === undefined || secondMomentDimension === undefined
-        ? undefined
-        : divideDimensions(multiplyDimensions(outputDimension, multiplyDimensions(modulusDimension, secondMomentDimension)), powerDimension(axisDimension, 3));
-    checkNamedPorts(
-      inputs, deflection.values, join(path, 'deflection.values'), valuesDimension,
-      `must have the output's dimension times '${deflection.modulus}''s and '${deflection.secondMomentOfArea}''s, divided by '${deflection.axis}''s cubed`,
-    );
-  }
-
   const status = readEnum(required(object, 'status', path), join(path, 'status'), FORMULA_STATUSES);
   const quarantineReason = optional(object, 'quarantineReason', path, parseLocalizedText);
   if (status === 'quarantined' && quarantineReason === undefined) {
@@ -857,8 +540,6 @@ export function parseFormula(value: JsonValue, path: string): Formula {
     inputs,
     ...put('expressions', expressions),
     ...put('lookup', lookup),
-    ...put('piecewise', piecewise),
-    ...put('deflection', deflection),
     ...(domainEvaluation === undefined ? {} : { [domainEvaluation.evaluator.key]: domainEvaluation.parsed }),
     description: parseLocalizedText(required(object, 'description', path), join(path, 'description')),
     ...put('label', optional(object, 'label', path, parseLocalizedText)),
@@ -919,8 +600,6 @@ export function serializeFormula(formula: Formula): JsonObject {
     inputs: formula.inputs.map(serializePort),
     ...put('expression', serializePerOutput(formula.outputs, formula.expressions)),
     ...put('lookup', formula.lookup === undefined ? undefined : serializeLookup(formula.lookup)),
-    ...put('piecewise', formula.piecewise === undefined ? undefined : serializePiecewise(formula.piecewise)),
-    ...put('deflection', formula.deflection === undefined ? undefined : serializeDeflection(formula.deflection)),
     ...serializeDomainEvaluators(formula),
     ...(formula.label === undefined ? {} : { label: serializeLocalizedText(formula.label) }),
     description: serializeLocalizedText(formula.description),
@@ -989,8 +668,6 @@ export function formulaHash(formula: Formula): string {
     inputs: formula.inputs.map(withoutText),
     ...put('expression', serializePerOutput(formula.outputs, formula.expressions)),
     ...put('lookup', formula.lookup === undefined ? undefined : serializeLookup(formula.lookup)),
-    ...put('piecewise', formula.piecewise === undefined ? undefined : serializePiecewise(formula.piecewise)),
-    ...put('deflection', formula.deflection === undefined ? undefined : serializeDeflection(formula.deflection)),
     ...serializeDomainEvaluators(formula),
     ...put('citation', formula.citation),
     ...put('variantOf', formula.variantOf),

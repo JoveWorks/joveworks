@@ -189,7 +189,3 @@ NodeBook records its domains and, opened without one, names it. Open:
    moments of area, polar moments, bending, torsional and direct shear
    stress) may belong in the base library or the examples instead — a
    content decision.
-2. The `piecewise` (cumulative step and moment) and `deflection`
-   evaluators were used only by the 0.33 shaft records, now removed. They
-   are still core catalogue features; removing them is a non-additive
-   format change, and waits on whether any private catalogue uses them.

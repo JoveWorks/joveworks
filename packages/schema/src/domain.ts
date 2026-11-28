@@ -101,8 +101,7 @@ export interface DomainPortDefinition extends DomainOwned {
 }
 
 /**
- * A formula evaluator a domain adds beside `lookup`, `piecewise` and
- * `deflection`: a catalogue record's field `key` (`shaft`, say), answering
+ * A formula evaluator a domain adds beside `lookup`: a catalogue record's field `key` (`shaft`, say), answering
  * every output of its formula. A formula carrying one declares no
  * expression and no other evaluator. The parsed value sits on the `Formula`
  * under the same key, which the domain declares by merging into `Formula`.

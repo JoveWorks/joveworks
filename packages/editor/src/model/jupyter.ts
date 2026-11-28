@@ -736,7 +736,6 @@ export function compileJupyter(
       formula === undefined ? 'its formula is not loaded'
       : formula.status === 'quarantined' ? 'a quarantined formula'
       : formula.lookup !== undefined ? 'a catalogue table lookup'
-      : formula.piecewise !== undefined || formula.deflection !== undefined ? 'a beam diagram'
       : domainEvaluation(formula) !== undefined ? `a ${domainEvaluation(formula)?.key} evaluator`
       : formula.expressions === undefined ? 'a formula without an expression'
       : [...formula.inputs, ...formula.outputs].some((port) => port.kind !== 'numeric') ? 'a formula over named values'

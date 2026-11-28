@@ -23,8 +23,7 @@
  * So the argument is an ordinary expression evaluated once per wired value,
  * `index` selecting which; a name holding a single value broadcasts into every
  * position, so `P_ref` and an exponent stay scalars beside the series. Every
- * series it reads must be the same length, since the pairing is by wire order
- * — the same rule a `piecewise` node's breakpoints and values already pair by.
+ * series it reads must be the same length, since the pairing is by wire order.
  */
 
 import {
