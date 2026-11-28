@@ -2,6 +2,55 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.37.0](https://github.com/JoveWorks/joveworks/compare/v0.36.0...v0.37.0) (2026-11-28)
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** a catalogue declaring a `piecewise` or `deflection`
+  evaluator no longer loads. None is known to; one that does needs its
+  curve stated as an expression, or a domain's evaluator.
+* Netlify sets JOVEWORKS_DOMAINS=examples,shafts instead of
+  VITE_EXAMPLE_CATALOGUES=on; a build that set only the flag gets the same
+  domains as before.
+* packages/editor/src/catalogues/ is no longer read. A
+  school's build moves its catalogues to domains/<name>/catalogues/ and its
+  books to domains/<name>/books/; the editor build refuses files left in the
+  old folder rather than leaving them out silently.
+* the 0.33 shaft records (mechanics-legacy) are removed,
+  so a NodeBook referencing them no longer opens; and the Shafts catalogue
+  ships only with VITE_EXAMPLE_CATALOGUES=on, as part of the examples.
+* the Shafts catalogue is no longer gated by
+  VITE_EXAMPLE_CATALOGUES. Like every domain but the examples, it builds
+  everywhere until domains are chosen by name (ROADMAP item 19).
+* **editor:** the shafts' palette favourites change id from
+  builtin:mechanics:<kind> to domain:shafts:<kind>.
+
+### Features
+
+* choose domains by name, and say which domain a NodeBook needs ([02eb530](https://github.com/JoveWorks/joveworks/commit/02eb530e95e9d2d9d15d983f5ddb34a06012580a))
+* **editor:** list catalogue tables in the palette and pick their cells ([e9061e3](https://github.com/JoveWorks/joveworks/commit/e9061e300662294db166c5cedc873b046b16f64c))
+* give the shafts a domain of their own, and every kind one owner ([91a52dc](https://github.com/JoveWorks/joveworks/commit/91a52dc0b8a91379b01d6b8114ee2b60406fb36f))
+* **schema:** declare catalogue tables, and read them in the kernel ([89e93d6](https://github.com/JoveWorks/joveworks/commit/89e93d6bca842179b84f25a5000b8e18a07b0c77))
+* **schema:** retire the piecewise and deflection evaluators ([6f75478](https://github.com/JoveWorks/joveworks/commit/6f754780f0e8e22554a3437613bc1e265d814563))
+
+### Fixes
+
+* **editor:** list domain samples before the Photography examples ([dcefff7](https://github.com/JoveWorks/joveworks/commit/dcefff7506d5f877bbc401016badb4289e521447))
+
+### Refactoring
+
+* **editor:** let a domain show its own kinds, and ship samples as files ([7997477](https://github.com/JoveWorks/joveworks/commit/7997477ada01d863deb8793983a37eb7c5a6e079))
+* **kernel:** let a domain type and evaluate its own kinds ([de153bb](https://github.com/JoveWorks/joveworks/commit/de153bb3b2f2fafd27bea506c7fe976bd3da1b7c))
+* move bundled catalogues and books into domains/ ([f3f3333](https://github.com/JoveWorks/joveworks/commit/f3f3333a7ef9d46db9e04c0c9622809b420367e4))
+* move the shafts out of the core into domains/examples ([fa1486b](https://github.com/JoveWorks/joveworks/commit/fa1486b4358e1e581c7dabe4f657798a17c63293))
+* **nodes:** move the general section formulas into the base library ([be3ecba](https://github.com/JoveWorks/joveworks/commit/be3ecba9b6233a57657d9559f9e34acbfba8ed2b))
+* **schema:** let a domain add node, output and port kinds ([bbec267](https://github.com/JoveWorks/joveworks/commit/bbec26732c86adb8bd8352e49f298c990ebefbf7))
+
+### Documentation
+
+* close the table node design as a build contract ([2da440e](https://github.com/JoveWorks/joveworks/commit/2da440e70f4e82abc132adac963cb4cf1b479fda))
+* document catalogue tables and the table node ([d07589a](https://github.com/JoveWorks/joveworks/commit/d07589a83422994decc9cecee0147dd9b8007680))
+* document how to write a catalogue table, and test the examples ([bd5034f](https://github.com/JoveWorks/joveworks/commit/bd5034f3a804a1e4907040d3744955584644ebe2))
 ## [0.36.0](https://github.com/JoveWorks/joveworks/compare/v0.35.0...v0.36.0) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
