@@ -35,6 +35,7 @@ import { analytics } from './analytics/analytics';
 import { documentEvents } from './analytics/documentEvents';
 import { exampleIdFromUrl, isBuiltInExample, urlForExample, type ExampleId } from './exampleUrl';
 import { domainSample, domainSampleSections, domainSamples, sampleMenuLabel } from './model/domainSamples';
+import { EMBED, EMBED_THEME, embedPanelWidth } from './embed';
 import { DOCS_HOME_URL } from './help-links';
 import { GraphContext } from './graph-context';
 import { notebookDisplayOf } from './model/notebook';
@@ -311,6 +312,17 @@ export function App(): ReactElement {
     return <CloudMaterialViewer />;
   }
 
+  if (EMBED !== undefined) {
+    // A frame sets its own width: no mobile landing, whatever it is (`embed.ts`).
+    return (
+      <div className="desktop-editor embedded">
+        <ReactFlowProvider>
+          <AppShell />
+        </ReactFlowProvider>
+      </div>
+    );
+  }
+
   return (
     <>
       <MobileLanding />
@@ -502,9 +514,9 @@ function AppShell(): ReactElement {
   const [marqueeActive, setMarqueeActive] = useState(false);
   // Panel visibility is session-only: both panels start open on every load,
   // while their close buttons and the View menu make hiding them deliberate.
-  const [showPalette, setShowPalette] = useState(true);
-  const [showNotebook, setShowNotebook] = useState(true);
-  const [showCanvasControls, setShowCanvasControlsState] = useState(loadCanvasControlsVisible);
+  const [showPalette, setShowPalette] = useState(EMBED === undefined);
+  const [showNotebook, setShowNotebook] = useState(EMBED !== 'canvas');
+  const [showCanvasControls, setShowCanvasControlsState] = useState(() => EMBED === undefined && loadCanvasControlsVisible());
   const [numberFormat, setNumberFormatState] = useState<NumberFormatSettings>(loadNumberFormatSettings);
   const [locale, setLocaleState] = useState<AppLocale>(loadAppLocale);
   const copy = ui(locale);
@@ -514,7 +526,7 @@ function AppShell(): ReactElement {
   const [paletteAtBottom, setPaletteAtBottomState] = useState<boolean>(loadPaletteAtBottom);
   const [titleMathRendering, setTitleMathRenderingState] = useState<boolean>(loadTitleMathRendering);
   const [themePreference, setThemePreferenceState] =
-    useState<ThemePreference>(loadThemePreference);
+    useState<ThemePreference>(() => EMBED_THEME ?? loadThemePreference());
   const [contourPalette, setContourPaletteState] = useState<ContourPalette>(loadContourPalette);
   const [advancedNodesEnabled, setAdvancedNodesEnabledState] = useState<boolean>(loadAdvancedNodes);
   const [showSettings, setShowSettings] = useState(false);
@@ -551,7 +563,7 @@ function AppShell(): ReactElement {
   // root down, `MobileLanding` included.
   const isMobileViewport = window.matchMedia('(max-width: 899px)').matches;
   const [tutorial, setTutorial] = useState<{ readonly kind: 'introduction' } | { readonly kind: 'example'; readonly id: string } | undefined>(() =>
-    isMobileViewport
+    isMobileViewport || EMBED !== undefined
       ? undefined
       : linkedExample === undefined
       ? (!restoredAutosave && !loadTutorialSeen() ? { kind: 'introduction' } : undefined)
@@ -587,7 +599,26 @@ function AppShell(): ReactElement {
     savePaletteHeight,
     'y',
   );
-  const [notebookWidth, resizeNotebook] = useResizableWidth(loadNotebookWidth(), 240, 800, -1, saveNotebookWidth);
+  // An embed sizes its panel by the frame rather than the visitor's own
+  // saved width, and never saves a width of its own (`embedPanelWidth`).
+  const notebookDraggedRef = useRef(false);
+  const [notebookWidth, resizeNotebook, setNotebookWidth] = useResizableWidth(
+    EMBED === undefined ? loadNotebookWidth() : embedPanelWidth(window.innerWidth),
+    240,
+    800,
+    -1,
+    EMBED === undefined ? saveNotebookWidth : () => void (notebookDraggedRef.current = true),
+  );
+  useEffect(() => {
+    if (EMBED === undefined) return;
+    const follow = (): void => {
+      if (!notebookDraggedRef.current) setNotebookWidth(embedPanelWidth(window.innerWidth));
+    };
+    follow();
+    window.addEventListener('resize', follow);
+    return () => window.removeEventListener('resize', follow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the setter only writes state
+  }, []);
   const [restoredAutosaveNoticeId] = useState(() =>
     restoredAutosave ? crypto.randomUUID() : undefined,
   );
@@ -791,7 +822,8 @@ function AppShell(): ReactElement {
     // had still never seen. It also resurrected the slot that Save had just
     // cleared, on the way out of a document safely on disk.
     const snapshot = (leaving: boolean): void => {
-      if (!isDirtyRef.current) return;
+      // An embed is a view to play with, never somebody's work (`embed.ts`).
+      if (EMBED !== undefined || !isDirtyRef.current) return;
       saveAutosaveSnapshot(saveDocument(documentRef.current), leaving);
     };
     const tick = (): void => snapshot(false);
@@ -847,7 +879,7 @@ function AppShell(): ReactElement {
 
   const setThemePreference = (next: ThemePreference): void => {
     setThemePreferenceState(next);
-    saveThemePreference(next);
+    if (EMBED === undefined) saveThemePreference(next);
   };
 
   const setContourPalette = (next: ContourPalette): void => {
@@ -1361,6 +1393,7 @@ function AppShell(): ReactElement {
             through to the browser's own menu, which offers nothing useful over
             a canvas. */}
         <div className="app" onContextMenu={(event) => event.preventDefault()}>
+          {EMBED !== undefined ? null : (
           <header className="menubar" onMouseEnter={cancelMenuClose} onMouseLeave={scheduleMenuClose}>
             {menuButton('file', 'File')}
             {CLOUD_ENABLED ? menuButton('cloud', 'Cloud') : null}
@@ -1424,6 +1457,7 @@ function AppShell(): ReactElement {
               </a>
             </div>
           </header>
+          )}
           {openMenu === undefined ? null : (
             <ContextMenu
               x={openMenu.x}

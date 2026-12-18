@@ -154,8 +154,17 @@ body {
   display: none;
 }
 
+/* An embed is a view to read and play with (embed.ts): an empty caption or
+   author field is an editing prompt, left out as the printed report leaves
+   it out. */
+.desktop-editor.embedded .caption:placeholder-shown,
+.desktop-editor.embedded .notebook-author:placeholder-shown {
+  display: none;
+}
+
 @media screen and (max-width: 899px) {
-  .desktop-editor {
+  /* An embed is sized by its frame, not the device (embed.ts). */
+  .desktop-editor:not(.embedded) {
     display: none;
   }
 

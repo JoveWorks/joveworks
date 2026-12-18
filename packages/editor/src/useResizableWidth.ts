@@ -21,7 +21,7 @@ export function useResizableWidth(
   sign: 1 | -1,
   onCommit?: (width: number) => void,
   axis: 'x' | 'y' = 'x',
-): readonly [number, (event: ReactMouseEvent) => void] {
+): readonly [number, (event: ReactMouseEvent) => void, (width: number) => void] {
   const [width, setWidth] = useState(initial);
   const widthRef = useRef(width);
   const start = useRef<{ readonly pos: number; readonly width: number } | null>(null);
@@ -50,5 +50,11 @@ export function useResizableWidth(
     window.addEventListener('mouseup', onUp);
   };
 
-  return [width, onPointerDown];
+  /** Sets the width from outside a drag, as an embed following its frame does. */
+  const set = (next: number): void => {
+    widthRef.current = next;
+    setWidth(next);
+  };
+
+  return [width, onPointerDown, set];
 }

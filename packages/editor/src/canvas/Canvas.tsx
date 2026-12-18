@@ -23,6 +23,7 @@ import {
   Panel,
   ReactFlow,
   useReactFlow,
+  useStoreApi,
   type Connection,
   type Edge as FlowEdge,
   type EdgeChange,
@@ -59,6 +60,7 @@ import {
 import type { Analysis } from '../model/analysis';
 import { axisIdSetSignature } from '../model/plot';
 import { reading, type Reading } from '../model/values';
+import { EMBED } from '../embed';
 import { useGraph } from '../graph-context';
 import { useSettings } from '../settings-context';
 import { phrase, type AppLocale } from '../i18n';
@@ -941,6 +943,21 @@ export function Canvas({
     }));
     return new Set(fuzzySearch(findQuery, searchable, (candidate) => candidate.text).map((candidate) => candidate.id));
   }, [analysis.formulas, document, findQuery, locale]);
+
+  // An embed's frame can be laid out after the canvas mounted — a slide deck
+  // loads the next slide off-screen — so the one fit on mount is not enough:
+  // refit whenever the canvas changes size (embed.ts). The canvas, not the
+  // window: the NodeBook panel beside it follows the frame too, and only
+  // settles after the window's resize event.
+  const flowStore = useStoreApi();
+  useEffect(() => {
+    if (EMBED === undefined) return;
+    const pane = flowStore.getState().domNode;
+    if (pane === null) return;
+    const observer = new ResizeObserver(() => void flow.fitView());
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [flow, flowStore]);
 
   useEffect(() => {
     if (matchedNodeIds.size === 0) return;
