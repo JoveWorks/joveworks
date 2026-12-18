@@ -59,7 +59,7 @@
         "points": 5,
         "unit": "mm"
       },
-      "axisLabel": "focal length f (mm)"
+      "axisLabel": "focal length f"
     },
     {
       "kind": "input",

@@ -18,7 +18,7 @@ import type { GraphDocument } from '@joveworks/schema';
 import { useSettings } from '../settings-context';
 import { inferPlotPanels, plotAxisFor, type PlotPanel, type PlotValueAxis } from '../model/plot';
 import { axisNature, useDisplay } from './display';
-import { chartTip, plotGrid, pointedRow, siAxis, siAxisUnit, typesetChartLabels } from './PlotFigure';
+import { chartTip, plotGrid, pointedRow, siAxis, siAxisUnit, typesetChartLabels, withUnit } from './PlotFigure';
 import { markTipLines, type FigureMarking } from './marks';
 
 export interface SmartRow {
@@ -147,7 +147,7 @@ export function displayedCoordinates(readout: PlotAxis): readonly (number | stri
 
 export function labelOf(axis: PlotAxis, panel: PlotPanel): string {
   const label = panel.measures[0]?.view?.axisLabels?.[axis.axis.id] ?? axis.axis.label;
-  return `${label}${axis.unit.symbol.trim() === '' ? '' : ` (${axis.unit.symbol})`}`;
+  return withUnit(label, axis.unit.symbol);
 }
 
 export function panelGrid(panel: PlotPanel): readonly Axis[] {

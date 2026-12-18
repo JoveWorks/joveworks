@@ -202,7 +202,7 @@ export function padPressure(catalogues: readonly Catalogue[], locale: AppLocale 
     { ...input('L', 'Pad length L', { kind: 'slider', value: 40, min: 20, max: 80, unit: mm }, at(0, 150)), exposeInNotebook: true },
     {
       ...input('w', 'Pad width w', { kind: 'linear', start: 10, stop: 60, points: 26, unit: mm }, at(0, 300)),
-      axisLabel: 'pad width w (mm)',
+      axisLabel: 'pad width w',
     },
 
     formulaNode('area', multiply, at(340, 220)),
@@ -274,11 +274,11 @@ export function platformFootprint(catalogues: readonly Catalogue[], locale: AppL
     { ...input('length', 'Platform length', { kind: 'slider', value: 1000, min: 500, max: 2000, unit: mm }, at(0, 150)), exposeInNotebook: true },
     {
       ...input('width', 'Platform width to compare', { kind: 'linear', start: 200, stop: 1200, points: 26, unit: mm }, at(0, 300)),
-      axisLabel: 'platform width (mm)',
+      axisLabel: 'platform width',
     },
 
     formulaNode('footprint', multiply, at(340, 220)),
-    formulaNode('floor_pressure', divide, at(680, 90)),
+    { ...formulaNode('floor_pressure', divide, at(680, 90)), label: 'floor pressure' },
 
     output('pressure', 'Pressure on the floor', { kind: 'print', unit: stress }, at(1020, 0)),
     output(

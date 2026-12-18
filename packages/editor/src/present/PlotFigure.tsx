@@ -138,9 +138,20 @@ export function siResult(result: PlotResult, format: NumberFormat): PlotResult {
   };
 }
 
+/**
+ * A title with its unit appended: bare when there is no unit, and left alone
+ * when the author already wrote that same unit at its end. A label naming a
+ * *different* unit still gets the drawn one, so the mismatch shows.
+ */
+export function withUnit(label: string, symbol: string): string {
+  const unit = symbol.trim();
+  if (unit.length === 0 || label.trimEnd().endsWith(`(${unit})`)) return label;
+  return `${label} (${unit})`;
+}
+
 /** An axis's title with its unit appended, unitless axes printing bare. */
 export function axisLabel(axis: PlotAxis): string {
-  return `${axis.axis.label}${axis.unit.symbol.trim().length === 0 ? '' : ` (${axis.unit.symbol})`}`;
+  return withUnit(axis.axis.label, axis.unit.symbol);
 }
 
 /** The plotted value's own label — the contour colorbar title, and (outside contour mode) the y axis title. */

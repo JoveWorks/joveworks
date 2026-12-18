@@ -63,7 +63,7 @@
         ],
         "unit": "mm"
       },
-      "axisLabel": "chip load f_z (mm/tooth)"
+      "axisLabel": "chip load f_z"
     },
     {
       "kind": "input",
@@ -110,7 +110,7 @@
         ],
         "unit": "mm"
       },
-      "axisLabel": "radial engagement a_e (mm)"
+      "axisLabel": "radial engagement a_e"
     },
     {
       "kind": "input",

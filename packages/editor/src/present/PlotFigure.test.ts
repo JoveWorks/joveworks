@@ -24,6 +24,7 @@ import {
   siAxisUnit,
   siResult,
   tipTitle,
+  withUnit,
   type Row,
 } from './PlotFigure';
 
@@ -269,5 +270,20 @@ describe('a plot set to contour that has lost its second axis', () => {
         },
       }),
     ).toBe(true);
+  });
+});
+
+describe('an axis title and its unit', () => {
+  it('appends the unit the axis is drawn in', () => {
+    expect(withUnit('platform width', 'mm')).toBe('platform width (mm)');
+    expect(withUnit('aperture (f-number)', '')).toBe('aperture (f-number)');
+  });
+
+  it('does not repeat a unit the author already wrote', () => {
+    expect(withUnit('platform width (mm)', 'mm')).toBe('platform width (mm)');
+  });
+
+  it('still shows the drawn unit when the label names another', () => {
+    expect(withUnit('chip load f_z (mm/tooth)', 'μm')).toBe('chip load f_z (mm/tooth) (μm)');
   });
 });

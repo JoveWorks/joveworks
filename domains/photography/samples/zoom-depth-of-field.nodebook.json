@@ -18,7 +18,7 @@
         "points": 17,
         "unit": "mm"
       },
-      "axisLabel": "focal length f (mm)"
+      "axisLabel": "focal length f"
     },
     {
       "kind": "lut",

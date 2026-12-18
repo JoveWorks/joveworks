@@ -2,7 +2,6 @@
   "Pad load F": "Padbelasting F",
   "Pad length L": "Lengte pad L",
   "Pad width w": "Padbreedte b",
-  "pad width w (mm)": "padbreedte w (mm)",
   "Contact pressure p": "Contactdruk p",
   "Pressure within the bearing limit": "Druk binnen de lagerlimiet",
   "Pressure against pad width": "Druk tegen de padbreedte",
@@ -11,7 +10,6 @@
   "Equipment load": "Apparatuurbelasting",
   "Platform length": "Platformlengte",
   "Platform width to compare": "Platformbreedte om te vergelijken",
-  "platform width (mm)": "platformbreedte (mm)",
   "Pressure on the floor": "Druk op de vloer",
   "Within the agreed floor-load limit": "Binnen de afgesproken vloerbelastingslimiet",
   "How width changes the floor pressure": "Hoe breedte de vloerdruk verandert",
@@ -38,5 +36,8 @@
   "Watch it converge": "Kijk het convergeren",
   "Press play and watch the samples accumulate and the mean converge — a single worst-case subtraction would miss how rarely the extremes actually coincide.": "Druk op afspelen en kijk hoe de steekproeven zich opstapelen en het gemiddelde convergeert — één worstcase-aftrekking zou missen hoe zelden de uitersten elkaar echt treffen.",
   "The authored case starts at a 12 kN load and 40 mm pad length. Use the controls below to test those assumptions while pad width remains the 10 to 60 mm sweep; the pressure limit is 2 MPa.": "De opgestelde situatie begint met een belasting van 12 kN en een padlengte van 40 mm. Gebruik de regelaars hieronder om die aannames te testen; de padbreedte blijft de sweep van 10 tot 60 mm en de druklimiet blijft 2 MPa.",
-  "The authored case starts at a 12 kN equipment load and 1000 mm platform length. Use the controls below to see the value, check, and chart update together; the width sweep and agreed floor-load threshold remain fixed.": "De opgestelde situatie begint met een apparatuurbelasting van 12 kN en een platformlengte van 1000 mm. Gebruik de regelaars hieronder om de waarde, controle en grafiek samen te zien veranderen; de breedtesweep en afgesproken vloerbelastingslimiet blijven vast."
+  "The authored case starts at a 12 kN equipment load and 1000 mm platform length. Use the controls below to see the value, check, and chart update together; the width sweep and agreed floor-load threshold remain fixed.": "De opgestelde situatie begint met een apparatuurbelasting van 12 kN en een platformlengte van 1000 mm. Gebruik de regelaars hieronder om de waarde, controle en grafiek samen te zien veranderen; de breedtesweep en afgesproken vloerbelastingslimiet blijven vast.",
+  "pad width w": "padbreedte w",
+  "platform width": "platformbreedte",
+  "floor pressure": "vloerdruk"
 }
