@@ -42,7 +42,6 @@ export {
 } from './catalogue.js';
 export {
   ISO286_FORMULAS,
-  ISO286_GRADES,
   ISO286_HOLE_LETTERS,
   ISO286_SHAFT_LETTERS,
   iso286Limits,

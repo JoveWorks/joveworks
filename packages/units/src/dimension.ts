@@ -93,10 +93,6 @@ export function powerDimension(a: Dimension, exponent: number): Dimension {
   };
 }
 
-export function invertDimension(a: Dimension): Dimension {
-  return powerDimension(a, -1);
-}
-
 export function dimensionsEqual(a: Dimension, b: Dimension): boolean {
   return BASE_DIMENSIONS.every((d) => a[d] === b[d]);
 }

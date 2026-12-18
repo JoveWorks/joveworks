@@ -281,6 +281,3 @@ export const REDUCTIONS: ReadonlyMap<string, ReductionSpec> = new Map(
   REDUCTION_SPECS.map((spec) => [spec.name, spec] as const),
 );
 
-export function isFunctionName(name: string): boolean {
-  return FUNCTIONS.has(name) || REDUCTIONS.has(name);
-}

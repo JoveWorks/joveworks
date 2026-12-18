@@ -195,11 +195,6 @@ export function namedUnit(dim: Dimension): Unit | undefined {
   return { symbol, dimension: atom.dimension, factor: atom.factor };
 }
 
-/** Every symbol the parser accepts without a prefix. Used by tests and errors. */
-export function knownUnitSymbols(): readonly string[] {
-  return Object.keys(ATOMS);
-}
-
 /**
  * The finite set offered by the editor's display-unit picker.  Unit syntax is
  * intentionally more expressive than this list (a catalogue may declare any

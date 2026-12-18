@@ -536,7 +536,7 @@ export const BELT_LAB_FORMULAS = [
 
 /**
  * The belt lab as a canvas graph: `Lab_belt.ipynb`, whose eleven reproducible
- * golden values are the milestone 1 acceptance criterion.
+ * golden values `test/belt-goldens.test.ts` checks the kernel against.
  *
  * β₁ is absent for the reason it is absent from the test — `rm.16.24A` is
  * quarantined until its wrap-angle unit tag is confirmed. Drag it in from

@@ -395,15 +395,6 @@ function entryOf(
   return perOutput[output];
 }
 
-/** The lookup column answering for `name`, when a table answers for it at all. */
-export function lookupColumn(formula: Formula, name: string): readonly LookupCell[] | undefined {
-  return formula.lookup?.columns[name];
-}
-
-export function findInput(formula: Formula, name: string): Port | undefined {
-  return formula.inputs.find((port) => port.name === name);
-}
-
 export function parseFormula(value: JsonValue, path: string): Formula {
   const object = readObject(value, path);
   const id = readName(required(object, 'id', path), join(path, 'id'));

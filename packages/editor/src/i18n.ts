@@ -3,10 +3,6 @@ import { localize, type LocalizedText } from '@joveworks/schema';
 export const APP_LOCALES = ['en', 'nl'] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
 
-export function browserLocale(): AppLocale {
-  return typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en';
-}
-
 export function text(value: LocalizedText, locale: AppLocale): string {
   return localize(value, locale);
 }

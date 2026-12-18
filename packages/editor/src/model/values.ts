@@ -9,7 +9,6 @@
 
 import { canonicalUnit, isDomainValue, numericExtent, type Series } from '@joveworks/kernel';
 import { DIMENSIONLESS, PLAIN_NUMBER_FORMAT, type NumberFormat, type Unit } from '@joveworks/units';
-import { AT_PORT, VALUE_PORT, Y_PORT, type GraphNode } from '@joveworks/schema';
 
 import type { Analysis } from './analysis';
 import { display } from './quantity';
@@ -17,22 +16,6 @@ import { display } from './quantity';
 export interface Reading {
   readonly series: Series;
   readonly unit: Unit;
-}
-
-/**
- * The output port a node produces on: its formula's first output, or `value`.
- * Callers wanting every port of a node answering with several read
- * `formula.outputs` directly.
- */
-export function outputPort(analysis: Analysis, node: GraphNode): string | undefined {
-  if (node.kind === 'input' || node.kind === 'monteCarloGenerator') return VALUE_PORT;
-  // `at` and not `best`: the coordinate is the headline answer of every
-  // selection mode, and the only output all four of them have.
-  if (node.kind === 'select') return AT_PORT;
-  if (node.kind === 'interpolate') return Y_PORT;
-  if (node.kind === 'lut') return node.columns[0]?.name;
-  if (node.kind === 'output' || node.kind === 'monteCarloReceiver') return undefined;
-  return analysis.formulas.get(node.id)?.outputs[0]?.name;
 }
 
 export function reading(

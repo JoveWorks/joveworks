@@ -14,7 +14,6 @@ import {
   IT_Shaft_NR,
 } from './iso286-data.js';
 
-export const ISO286_GRADES = IT_C_NR;
 export const ISO286_HOLE_LETTERS = [
   'A', 'B', 'C', 'CD', 'D', 'E', 'EF', 'F', 'FG', 'G', 'H', 'JS', 'J', 'K', 'M', 'N',
   'P', 'R', 'S', 'T', 'U', 'V', 'Y', 'Z', 'ZA',

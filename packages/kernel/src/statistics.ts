@@ -211,4 +211,3 @@ export function reduceAlong(request: StatisticRequest): StatisticResult {
   };
 }
 
-export const scanAlong = reduceAlong;
