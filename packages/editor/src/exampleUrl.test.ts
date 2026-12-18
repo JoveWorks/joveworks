@@ -11,9 +11,11 @@ describe('example notebook URLs', () => {
     expect(exampleIdFromUrl(new URL('https://example.test/?example=platform-footprint'))).toBe(
       'platform-footprint',
     );
-    expect(exampleIdFromUrl(new URL('https://example.test/?example=wildlife-camera-comparison'))).toBe(
-      'wildlife-camera-comparison',
-    );
+    // A domain's sample is recognised once the app passes the domains' sample ids.
+    expect(exampleIdFromUrl(new URL('https://example.test/?example=wildlife-camera-comparison'))).toBeUndefined();
+    expect(
+      exampleIdFromUrl(new URL('https://example.test/?example=wildlife-camera-comparison'), ['wildlife-camera-comparison']),
+    ).toBe('wildlife-camera-comparison');
   });
 
   it('ignores unknown example names', () => {

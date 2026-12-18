@@ -1,19 +1,16 @@
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, it } from 'vitest';
-import { CATALOGUE_SCHEMA_VERSION, formulaRef, parseCatalogue, sourceHref, tableFormula } from '@joveworks/schema';
+import { CATALOGUE_SCHEMA_VERSION, formulaRef, parseCatalogue, tableFormula } from '@joveworks/schema';
 
 import { baseCatalogue, builtInCatalogues, bundledCatalogues, checkDomainCatalogues, entries, removeCatalogue, search } from './catalogues';
 import { lookupRef } from './analysis';
 
 describe('bundled public catalogues', () => {
   // The examples domain's sets; any other domain in the build brings its own
-  // (the shafts' is checked in domains/shafts/).
-  it('ships the mechanics, machining, photography, running and example-table sets', () => {
+  // (the shafts' and the photography's are checked in their folders).
+  it('ships the mechanics, machining, running and example-table sets', () => {
     expect(bundledCatalogues().map(({ id }) => id)).toEqual(expect.arrayContaining([
       'public-machining',
       'public-mechanics',
-      'public-photography',
       'public-running',
       'public-tables-demo',
     ]));
@@ -69,29 +66,6 @@ describe('domains sharing data', () => {
   });
 });
 
-describe('the photography book', () => {
-  const catalogue = bundledCatalogues().find(({ id }) => id === 'public-photography');
-  const book = readFileSync(new URL('../../../../domains/examples/books/photography.html', import.meta.url), 'utf-8');
-
-  it('is the book the catalogue cites, in its domain', () => {
-    expect(catalogue?.source?.url).toBe('photography.html');
-  });
-
-  // A renumbered equation in the book must not leave a formula's "?" opening
-  // the top of the page.
-  it('has every anchor a formula links to', () => {
-    const links = (catalogue?.formulas ?? []).flatMap((formula) => {
-      const href = catalogue === undefined ? undefined : sourceHref(catalogue, formula);
-      return href === undefined || !href.includes('#') ? [] : [href];
-    });
-    expect(links.length).toBeGreaterThan(20);
-    const missing = links
-      .map((href) => href.replace(/^photography\.html#/, ''))
-      .filter((anchor) => !book.includes(`id="${anchor}"`));
-    expect(missing).toEqual([]);
-  });
-});
-
 describe('catalogue search', () => {
   const list = entries([baseCatalogue()]);
 
@@ -109,7 +83,7 @@ describe('the built-in libraries', () => {
     const catalogues = builtInCatalogues();
     expect(catalogues.slice(0, 2).map(({ id }) => id)).toEqual(['base', 'array']);
     expect(removeCatalogue(catalogues, 'base')).toHaveLength(catalogues.length);
-    expect(removeCatalogue(catalogues, 'public-photography')).toHaveLength(catalogues.length - 1);
+    expect(removeCatalogue(catalogues, 'public-machining')).toHaveLength(catalogues.length - 1);
   });
 });
 

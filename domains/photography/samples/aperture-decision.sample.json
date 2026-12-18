@@ -1,0 +1,12 @@
+{
+  "tour": {
+    "title": "Choose an aperture — depth versus diffraction",
+    "opening": "This example chooses one real f-stop by balancing the depth gained from stopping down against the diffraction blur that stopping down also introduces.",
+    "inputTarget": "[data-tour=\"input-N\"]",
+    "inputTitle": "Compare settings the lens actually offers",
+    "inputBody": "The aperture input lists seven full-stop settings from f/2.8 to f/22. Each setting produces both a depth-of-field result and a diffraction-blur result.",
+    "studyTitle": "Two requirements define what is usable",
+    "studyBody": "A candidate must provide at least 300 mm of depth of field while keeping diffraction blur within a camera-specific three-pixel blur circle. The checks pull in opposite directions.",
+    "resultBody": "Best Design considers only candidates that pass both checks, then maximises depth of field. It selects f/11—not f/22—because the smaller stops fail the diffraction limit."
+  }
+}

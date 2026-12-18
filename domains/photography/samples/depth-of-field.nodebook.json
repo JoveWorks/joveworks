@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "id": "depth-of-field",
+  "title": "Depth of field — aperture and focal length",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "d",
+      "position": {
+        "x": -165,
+        "y": 495
+      },
+      "label": "Sensor diagonal d",
+      "value": {
+        "kind": "scalar",
+        "value": 43.27,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "coc",
+      "position": {
+        "x": 165,
+        "y": 660
+      },
+      "formula": {
+        "id": "photography.dof.circle-of-confusion",
+        "version": 1,
+        "hash": "6eb37c7d1d279b55"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "s",
+      "position": {
+        "x": -165,
+        "y": 220
+      },
+      "label": "Subject distance s",
+      "value": {
+        "kind": "scalar",
+        "value": 1.5,
+        "unit": "m"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "f",
+      "position": {
+        "x": -165,
+        "y": 330
+      },
+      "label": "Focal length f",
+      "value": {
+        "kind": "linear",
+        "start": 24,
+        "stop": 105,
+        "points": 5,
+        "unit": "mm"
+      },
+      "axisLabel": "focal length f (mm)"
+    },
+    {
+      "kind": "input",
+      "id": "N",
+      "position": {
+        "x": -165,
+        "y": 0
+      },
+      "label": "Aperture N",
+      "value": {
+        "kind": "list",
+        "values": [
+          2.8,
+          4,
+          5.6,
+          8,
+          11
+        ],
+        "unit": ""
+      },
+      "axisLabel": "aperture N (f-stop)"
+    },
+    {
+      "kind": "formula",
+      "id": "hyperfocal",
+      "position": {
+        "x": 495,
+        "y": 605
+      },
+      "formula": {
+        "id": "photography.dof.hyperfocal-distance",
+        "version": 1,
+        "hash": "767f9e7aff6a8390"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "dof",
+      "position": {
+        "x": 880,
+        "y": 385
+      },
+      "formula": {
+        "id": "photography.dof.limits",
+        "version": 1,
+        "hash": "4ece95272a0db1e0"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_table",
+      "position": {
+        "x": 1595,
+        "y": -55
+      },
+      "frameId": "sweep",
+      "label": "Depth of field by lens and aperture",
+      "output": {
+        "kind": "table",
+        "columns": [
+          "f",
+          "N",
+          "DoF"
+        ],
+        "figures": {
+          "f": 0,
+          "N": 1,
+          "DoF": 2
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_dof_plot",
+      "position": {
+        "x": 1595,
+        "y": 275
+      },
+      "frameId": "depth-of-field",
+      "label": "Depth of field across the grid",
+      "output": {
+        "kind": "plot",
+        "x": "N",
+        "series": "f",
+        "contour": true,
+        "unit": "m"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_dof_check",
+      "position": {
+        "x": 1595,
+        "y": 495
+      },
+      "frameId": "depth-of-field",
+      "label": "At least 0.5 m of depth of field",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_feasible",
+      "position": {
+        "x": 1595,
+        "y": 715
+      },
+      "frameId": "depth-of-field",
+      "label": "Usable depth of field across the grid",
+      "output": {
+        "kind": "feasibility",
+        "checks": [
+          "out_dof_check"
+        ],
+        "x": "N",
+        "series": "f"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_sensitivity",
+      "position": {
+        "x": 1595,
+        "y": 990
+      },
+      "frameId": "sensitivity",
+      "label": "What moves depth of field most",
+      "output": {
+        "kind": "sensitivity"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "d.value->coc.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "coc",
+        "port": "d"
+      }
+    },
+    {
+      "id": "f.value->hyperfocal.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "f"
+      }
+    },
+    {
+      "id": "N.value->hyperfocal.N",
+      "from": {
+        "node": "N",
+        "port": "value"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "N"
+      }
+    },
+    {
+      "id": "coc.c->hyperfocal.c",
+      "from": {
+        "node": "coc",
+        "port": "c"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "c"
+      }
+    },
+    {
+      "id": "hyperfocal.H->dof.H",
+      "from": {
+        "node": "hyperfocal",
+        "port": "H"
+      },
+      "to": {
+        "node": "dof",
+        "port": "H"
+      }
+    },
+    {
+      "id": "s.value->dof.s",
+      "from": {
+        "node": "s",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "s"
+      }
+    },
+    {
+      "id": "f.value->dof.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "f"
+      }
+    },
+    {
+      "id": "f.value->out_table.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "f"
+      }
+    },
+    {
+      "id": "N.value->out_table.N",
+      "from": {
+        "node": "N",
+        "port": "value"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "N"
+      }
+    },
+    {
+      "id": "dof.DoF->out_table.DoF",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "DoF"
+      }
+    },
+    {
+      "id": "dof.DoF->out_dof_plot.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_dof_plot",
+        "port": "value"
+      }
+    },
+    {
+      "id": "dof.DoF->out_dof_check.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_dof_check",
+        "port": "value"
+      }
+    },
+    {
+      "id": "dof.DoF->out_sensitivity.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_sensitivity",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "sweep",
+      "title": "1. Aperture × focal length grid",
+      "note": "Focal length sweeps linearly from 24 to 105 mm across five points, crossed with five full-stop apertures, producing a 5×5 grid of hyperfocal distances and depths of field.",
+      "position": {
+        "x": 1540,
+        "y": -110
+      },
+      "size": {
+        "width": 330,
+        "height": 275
+      }
+    },
+    {
+      "id": "depth-of-field",
+      "title": "2. Depth of field across the grid",
+      "note": "Wide focal lengths hold well over half a metre of depth of field even wide open; the 105 mm end never reaches it in this grid, wide open or stopped down to f/11. 0.5 m marks a usable margin for this subject distance, not a universal minimum.",
+      "position": {
+        "x": 1540,
+        "y": 220
+      },
+      "size": {
+        "width": 330,
+        "height": 660
+      }
+    },
+    {
+      "id": "sensitivity",
+      "title": "3. What drives depth of field",
+      "note": "The tornado ranks focal length and aperture by how much each moves total depth of field on its own — useful for deciding which dial to reach for first.",
+      "position": {
+        "x": 1540,
+        "y": 935
+      },
+      "size": {
+        "width": 330,
+        "height": 220
+      }
+    }
+  ]
+}
+

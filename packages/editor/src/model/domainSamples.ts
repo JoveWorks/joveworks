@@ -5,12 +5,17 @@
  * - `<id>.nodebook.json` — the NodeBook, exactly as the app saves one. Its
  *   file name is the sample's id, which `?example=<id>` opens.
  * - `<id>.sample.json`, optional — `menu` (its name in the Examples menu,
- *   per language), `summary`, and `tour`, the example tutorial's copy
- *   (`ExampleTutorialCopy` in `tutorial/steps.ts`). Without it the menu shows
- *   the NodeBook's title and the tutorial is the general one.
+ *   per language), `summary`, `tour`, the example tutorial's copy
+ *   (`ExampleTutorialCopy` in `tutorial/steps.ts`), and `hidden`, which keeps
+ *   it out of the menu while `?example=<id>` still opens it. Without the file
+ *   the menu shows the NodeBook's title and the tutorial is the general one.
  * - `translations.json`, optional — `{ "nl": { "<English>": "<Dutch>" } }`
  *   for the labels, frame titles, notes and captions of the domain's samples,
  *   applied the way the built-in examples are translated.
+ *
+ * The menu lists each domain's samples under the domain's name, from an
+ * optional `domains/<name>/domain.json` (`{ "name": { "en": …, "nl": … } }`),
+ * else the folder name.
  *
  * A sample is offered only while every formula it uses is loaded, so a
  * domain's samples come and go with its catalogues. One domain's sample id
@@ -25,7 +30,7 @@ import type { ExampleTutorialCopy } from '../tutorial/steps';
 import type { AppLocale } from './editorSettings';
 import { localizeExample, provides } from './samples';
 // The chosen domains' samples, as text (`domain-selection.ts`).
-import sampleFiles from 'virtual:joveworks-domains/samples';
+import sampleFiles, { domains as domainFiles } from 'virtual:joveworks-domains/samples';
 
 export interface DomainSample {
   readonly id: string;
@@ -33,6 +38,8 @@ export interface DomainSample {
   readonly menu: LocalizedText | undefined;
   readonly summary: LocalizedText | undefined;
   readonly tour: ExampleTutorialCopy | undefined;
+  /** Left out of the Examples menu; `?example=<id>` still opens it. */
+  readonly hidden: boolean;
   /** Every formula id the sample uses — it is offered only while all of them are loaded. */
   readonly formulas: readonly string[];
   /** The NodeBook in `locale`. */
@@ -58,6 +65,7 @@ function readSamples(): readonly DomainSample[] {
       readonly menu?: LocalizedText;
       readonly summary?: LocalizedText;
       readonly tour?: ExampleTutorialCopy;
+      readonly hidden?: boolean;
     };
     const table = (translations === undefined ? {} : JSON.parse(translations)) as Readonly<
       Partial<Record<AppLocale, Readonly<Record<string, string>>>>
@@ -68,6 +76,7 @@ function readSamples(): readonly DomainSample[] {
       menu: sidecar.menu,
       summary: sidecar.summary,
       tour: sidecar.tour,
+      hidden: sidecar.hidden === true,
       formulas: [...new Set(english.nodes.flatMap((node) => (node.kind === 'formula' ? [node.formula.id] : [])))],
       document: (locale) => localizeExample(english, locale, table[locale] ?? {}),
     };
@@ -90,9 +99,27 @@ function checkSampleIds(found: readonly DomainSample[]): void {
   }
 }
 
-/** The samples whose formulas are all loaded, as the Examples menu offers them. */
+/** The samples whose formulas are all loaded, hidden ones included. */
 export function availableDomainSamples(catalogues: readonly Catalogue[]): readonly DomainSample[] {
   return domainSamples().filter((sample) => provides(catalogues, sample.formulas));
+}
+
+/**
+ * The Examples menu's domain sections: every domain with a sample on offer,
+ * in build order, under its name. Hidden samples are left out.
+ */
+export function domainSampleSections(
+  catalogues: readonly Catalogue[],
+  locale: AppLocale,
+): readonly { readonly domain: string; readonly heading: string; readonly samples: readonly DomainSample[] }[] {
+  const offered = availableDomainSamples(catalogues).filter((sample) => !sample.hidden);
+  return domainFiles.flatMap(({ domain, description }) => {
+    const samples = offered.filter((sample) => sample.domain === domain);
+    if (samples.length === 0) return [];
+    const name = description === undefined ? undefined : (JSON.parse(description) as { readonly name?: LocalizedText }).name;
+    const heading = name === undefined ? domain.charAt(0).toUpperCase() + domain.slice(1) : localize(name, locale);
+    return [{ domain, heading, samples }];
+  });
 }
 
 /** A sample's name in the Examples menu: its own, or its NodeBook's title. */

@@ -16,7 +16,7 @@ catalogue is required. Open **Help → Photography → Choose an aperture — de
 versus diffraction** to explore the finished graph, or follow this page as a
 build-it-yourself walkthrough. Every number below is computed by the editor,
 not estimated: they are asserted in
-`packages/editor/src/model/photographyStudy.test.ts`, so if the catalogue
+`domains/photography/aperture-study.test.ts`, so if the catalogue
 changes under them, that test fails.
 
 ::: tip

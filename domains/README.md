@@ -7,7 +7,8 @@ the whole subject.
 
 | Folder | What it is |
 |---|---|
-| [`examples/`](examples/) | The public example catalogues (photography, machining, running, basic mechanics, a tables demo) and the photography book. Data only |
+| [`examples/`](examples/) | Public example catalogues: machining, running, basic mechanics, a tables demo. Data only |
+| [`photography/`](photography/) | Lens and exposure formulas, the book they cite, and four sample NodeBooks. The worked example of a domain without code |
 | [`shafts/`](shafts/) | Shaft design: load, support and shaft nodes, a beam solver, the shaft drawing. The worked example of a domain with code |
 
 **Restricted content never goes in a domain.** Everything in a domain is
@@ -20,7 +21,7 @@ catalogue belongs in a private fork or a private deployment (see
 `JOVEWORKS_DOMAINS` names the domains a build includes, comma-separated:
 
 ```sh
-JOVEWORKS_DOMAINS=examples,shafts pnpm build:bundle
+JOVEWORKS_DOMAINS=examples,photography,shafts pnpm build:bundle
 ```
 
 Unset, every folder is included except `examples`, which then needs
@@ -37,6 +38,7 @@ Most subjects need nothing but files:
 
 ```
 domains/your-subject/
+  domain.json          its name in the Examples menu (optional)
   catalogues/          formulas and tables, *.json, *.yaml or *.yml
   books/               the HTML book the formulas cite (optional)
   samples/             example NodeBooks offered under Help → Examples (optional)
@@ -50,11 +52,16 @@ domains/your-subject/
   A book is a folder containing `index.html`, or a single `.html` file.
   [HOSTING.md § Adding your course book](../HOSTING.md#adding-your-course-book)
   explains how formulas link into it.
+- **`domain.json`** names the domain where students see it: the Examples
+  menu lists each domain's samples under that name,
+  `{ "name": { "en": "Photography", "nl": "Fotografie" } }`. Without it the
+  heading is the folder name.
 - **Samples** are saved NodeBooks: save one from the editor and rename it
   `<id>.nodebook.json`. A sample is offered only while every formula it uses
   is loaded. Optional files beside it:
-  - `<id>.sample.json`: its menu name, a one-line summary and a guided tour
-    (see [`shafts/samples/`](shafts/samples/));
+  - `<id>.sample.json`: its menu name, a one-line summary, a guided tour,
+    and `"hidden": true` to keep it out of the menu while `?example=<id>`
+    still opens it (see [`photography/samples/`](photography/samples/));
   - `translations.json`, one per domain: `{ "nl": { "English text": "Dutch
     text" } }` for the samples' titles, notes and labels.
 

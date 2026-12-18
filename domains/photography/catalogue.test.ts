@@ -23,6 +23,7 @@ import {
   loadCatalogue,
   parseDocument,
   serializeFormulaRef,
+  sourceHref,
   type Formula,
   type JsonObject,
   type NumericPort,
@@ -30,7 +31,7 @@ import {
 import { fromCanonical } from '@joveworks/units';
 
 const catalogue = loadCatalogue(
-  readFileSync(new URL('../domains/examples/catalogues/photography.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./catalogues/photography.json', import.meta.url), 'utf8'),
 );
 
 function formula(id: string): Formula {
@@ -123,5 +124,27 @@ describe('the bundled photography catalogue', () => {
   it('shows a circle of confusion in µm, the scale the numbers actually live at', () => {
     const coc = formula('photography.dof.circle-of-confusion');
     expect((coc.outputs[0] as NumericPort).unit).toMatchObject({ symbol: 'µm' });
+  });
+});
+
+describe('the photography book', () => {
+  const book = readFileSync(new URL('./books/photography.html', import.meta.url), 'utf-8');
+
+  it('is the book the catalogue cites, in its domain', () => {
+    expect(catalogue.source?.url).toBe('photography.html');
+  });
+
+  // A renumbered equation in the book must not leave a formula's "?" opening
+  // the top of the page.
+  it('has every anchor a formula links to', () => {
+    const links = catalogue.formulas.flatMap((formula) => {
+      const href = sourceHref(catalogue, formula);
+      return href === undefined || !href.includes('#') ? [] : [href];
+    });
+    expect(links.length).toBeGreaterThan(20);
+    const missing = links
+      .map((href) => href.replace(/^photography\.html#/, ''))
+      .filter((anchor) => !book.includes(`id="${anchor}"`));
+    expect(missing).toEqual([]);
   });
 });

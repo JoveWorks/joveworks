@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "id": "aperture-decision",
+  "title": "Choose an aperture — depth versus diffraction",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "f",
+      "position": {
+        "x": 330,
+        "y": -55
+      },
+      "label": "Focal length",
+      "value": {
+        "kind": "scalar",
+        "value": 50,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "N",
+      "position": {
+        "x": 330,
+        "y": 55
+      },
+      "label": "Available apertures",
+      "value": {
+        "kind": "list",
+        "values": [
+          2.8,
+          4,
+          5.6,
+          8,
+          11,
+          16,
+          22
+        ],
+        "unit": ""
+      },
+      "axisLabel": "aperture (f-number)"
+    },
+    {
+      "kind": "input",
+      "id": "s",
+      "position": {
+        "x": 330,
+        "y": -165
+      },
+      "label": "Focus distance",
+      "value": {
+        "kind": "scalar",
+        "value": 2,
+        "unit": "m"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "camera",
+      "position": {
+        "x": 330,
+        "y": 330
+      },
+      "formula": {
+        "id": "photography.camera.properties",
+        "version": 1,
+        "hash": "54036428d23d8606"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "blurPixels",
+      "position": {
+        "x": 330,
+        "y": 770
+      },
+      "label": "Acceptable blur circle",
+      "value": {
+        "kind": "scalar",
+        "value": 3,
+        "unit": ""
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "coc",
+      "position": {
+        "x": 715,
+        "y": 550
+      },
+      "formula": {
+        "id": "photography.dof.circle-of-confusion-pixels",
+        "version": 1,
+        "hash": "de1d61c60247da3e"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "hyperfocal",
+      "position": {
+        "x": 1155,
+        "y": 55
+      },
+      "formula": {
+        "id": "photography.dof.hyperfocal-distance",
+        "version": 1,
+        "hash": "767f9e7aff6a8390"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "diffraction",
+      "position": {
+        "x": 1155,
+        "y": 330
+      },
+      "formula": {
+        "id": "photography.diffraction.blur-diameter",
+        "version": 1,
+        "hash": "ab9d9c835404d1b9"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "dof",
+      "position": {
+        "x": 1540,
+        "y": -55
+      },
+      "formula": {
+        "id": "photography.dof.limits",
+        "version": 1,
+        "hash": "4ece95272a0db1e0"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "dofPlot",
+      "position": {
+        "x": 2145,
+        "y": 110
+      },
+      "frameId": "tradeoff",
+      "label": "Depth of field by aperture",
+      "output": {
+        "kind": "plot",
+        "x": "N",
+        "unit": "mm"
+      },
+      "caption": "Stopping down increases the distance range that appears acceptably sharp."
+    },
+    {
+      "kind": "output",
+      "id": "diffractionPlot",
+      "position": {
+        "x": 2145,
+        "y": 330
+      },
+      "frameId": "tradeoff",
+      "label": "Diffraction blur by aperture",
+      "output": {
+        "kind": "plot",
+        "x": "N",
+        "unit": "µm"
+      },
+      "caption": "The threshold is the camera-specific three-pixel blur circle; lower is sharper."
+    },
+    {
+      "kind": "output",
+      "id": "enoughDepth",
+      "position": {
+        "x": 2145,
+        "y": 715
+      },
+      "frameId": "requirements",
+      "label": "At least 300 mm of depth of field",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 300,
+          "unit": "mm"
+        }
+      },
+      "caption": "Reject apertures that leave less than 300 mm of the scene acceptably sharp."
+    },
+    {
+      "kind": "output",
+      "id": "sharpEnough",
+      "position": {
+        "x": 2145,
+        "y": 935
+      },
+      "frameId": "requirements",
+      "label": "Diffraction stays within the blur limit",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 15,
+          "unit": "µm"
+        }
+      },
+      "caption": "The limit is wired from the selected camera and the three-pixel criterion above."
+    },
+    {
+      "kind": "output",
+      "id": "bestAperture",
+      "position": {
+        "x": 2145,
+        "y": 1265
+      },
+      "frameId": "decision",
+      "label": "Best aperture for maximum usable depth",
+      "output": {
+        "kind": "bestDesign",
+        "checks": [
+          "enoughDepth",
+          "sharpEnough"
+        ],
+        "direction": "maximize"
+      },
+      "caption": "Choose the greatest depth of field among the f-stops that pass both checks."
+    }
+  ],
+  "edges": [
+    {
+      "id": "camera.p->coc.p",
+      "from": {
+        "node": "camera",
+        "port": "p"
+      },
+      "to": {
+        "node": "coc",
+        "port": "p"
+      }
+    },
+    {
+      "id": "blurPixels.value->coc.n",
+      "from": {
+        "node": "blurPixels",
+        "port": "value"
+      },
+      "to": {
+        "node": "coc",
+        "port": "n"
+      }
+    },
+    {
+      "id": "f.value->hyperfocal.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "f"
+      }
+    },
+    {
+      "id": "N.value->hyperfocal.N",
+      "from": {
+        "node": "N",
+        "port": "value"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "N"
+      }
+    },
+    {
+      "id": "coc.c->hyperfocal.c",
+      "from": {
+        "node": "coc",
+        "port": "c"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "c"
+      }
+    },
+    {
+      "id": "hyperfocal.H->dof.H",
+      "from": {
+        "node": "hyperfocal",
+        "port": "H"
+      },
+      "to": {
+        "node": "dof",
+        "port": "H"
+      }
+    },
+    {
+      "id": "f.value->dof.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "f"
+      }
+    },
+    {
+      "id": "s.value->dof.s",
+      "from": {
+        "node": "s",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "s"
+      }
+    },
+    {
+      "id": "N.value->diffraction.N",
+      "from": {
+        "node": "N",
+        "port": "value"
+      },
+      "to": {
+        "node": "diffraction",
+        "port": "N"
+      }
+    },
+    {
+      "id": "dof.DoF->dofPlot.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "dofPlot",
+        "port": "value"
+      }
+    },
+    {
+      "id": "diffraction.b->diffractionPlot.value",
+      "from": {
+        "node": "diffraction",
+        "port": "b"
+      },
+      "to": {
+        "node": "diffractionPlot",
+        "port": "value"
+      }
+    },
+    {
+      "id": "coc.c->diffractionPlot.threshold",
+      "from": {
+        "node": "coc",
+        "port": "c"
+      },
+      "to": {
+        "node": "diffractionPlot",
+        "port": "threshold"
+      }
+    },
+    {
+      "id": "dof.DoF->enoughDepth.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "enoughDepth",
+        "port": "value"
+      }
+    },
+    {
+      "id": "diffraction.b->sharpEnough.value",
+      "from": {
+        "node": "diffraction",
+        "port": "b"
+      },
+      "to": {
+        "node": "sharpEnough",
+        "port": "value"
+      }
+    },
+    {
+      "id": "coc.c->sharpEnough.threshold",
+      "from": {
+        "node": "coc",
+        "port": "c"
+      },
+      "to": {
+        "node": "sharpEnough",
+        "port": "threshold"
+      }
+    },
+    {
+      "id": "dof.DoF->bestAperture.objective",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "bestAperture",
+        "port": "objective"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "tradeoff",
+      "title": "1. The aperture trade-off",
+      "note": "For a 50 mm lens focused at 2 m, stopping down increases depth of field but also increases diffraction blur. The blur threshold comes from three pixels on the selected camera, so it follows the camera choice instead of being copied by hand.",
+      "position": {
+        "x": 2090,
+        "y": 55
+      },
+      "size": {
+        "width": 330,
+        "height": 550
+      }
+    },
+    {
+      "id": "requirements",
+      "title": "2. Which f-stops are usable?",
+      "note": "A candidate must provide at least 300 mm of depth of field and keep diffraction blur within the three-pixel limit. Only f/8 and f/11 satisfy both requirements.",
+      "position": {
+        "x": 2090,
+        "y": 660
+      },
+      "size": {
+        "width": 330,
+        "height": 495
+      }
+    },
+    {
+      "id": "decision",
+      "title": "3. Choose the best feasible aperture",
+      "note": "Best Design maximises depth of field only among candidates that pass both checks. It selects f/11: f/16 and f/22 give more depth, but their diffraction blur is too large.",
+      "position": {
+        "x": 2090,
+        "y": 1210
+      },
+      "size": {
+        "width": 330,
+        "height": 275
+      }
+    }
+  ]
+}
+

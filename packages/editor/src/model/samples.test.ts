@@ -30,12 +30,8 @@ import { DEFAULT_ADVANCED_NODES } from './editorSettings';
 import { availableDomainSamples } from './domainSamples';
 import { GAP } from './layout-constants';
 import {
-  apertureDecision,
   beltLab,
   cantileverHollowSections,
-  depthOfField,
-  zoomDepthOfField,
-  wildlifeCameraComparison,
   millingPowerEnvelope,
   monteCarloClearance,
   padPressure,
@@ -119,19 +115,6 @@ describe('the samples the editor opens with', () => {
     const example = millingPowerEnvelope(PUBLIC_CATALOGUES);
     expect(example?.nodes.some((node) => node.id === 'material' && node.kind === 'formula')).toBe(true);
     expect(example?.edges.some((edge) => edge.from.node === 'material' && edge.from.port === 'k_c' && edge.to.node === 'cutting_power')).toBe(true);
-  });
-
-  it('opens the wildlife camera comparison from the bundled public catalogue', () => {
-    const example = wildlifeCameraComparison(PUBLIC_CATALOGUES);
-    expect(example).toBeDefined();
-    expect(example?.id).toBe('wildlife-camera-comparison');
-    expect(example?.nodes).toHaveLength(35);
-    expect(example?.edges).toHaveLength(54);
-    expect(example?.frames.map((frame) => frame.note)).toHaveLength(2);
-
-    const analysis = analyse(example as GraphDocument, PUBLIC_CATALOGUES);
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
   });
 
   it('exposes a curated set of sliders and evaluates every travel endpoint', () => {
@@ -250,102 +233,6 @@ describe('the milling power-envelope study through the editor', () => {
   });
 });
 
-describe('the depth-of-field study through the editor', () => {
-  it('offers the study from the bundled public catalogue', () => {
-    expect(depthOfField(PUBLIC_CATALOGUES)).toBeDefined();
-  });
-
-  it('evaluates its 5 × 5 grid and crosses the depth-of-field threshold', () => {
-    const document = depthOfField(PUBLIC_CATALOGUES);
-    expect(document).toBeDefined();
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
-
-    const dof = analysis.evaluation?.values.get('dof.DoF');
-    expect(dof?.kind).toBe('numeric');
-    const depths = dof?.kind === 'numeric' ? dof.data.map((value) => fromCanonical(value, parseUnit('m'))) : [];
-    expect(depths).toHaveLength(25);
-    // Every point stays within the near/far-limit formula's own domain
-    // (s < H) — the whole grid is a valid reading, not merely 25 numbers.
-    expect(depths.every((value) => Number.isFinite(value) && value > 0)).toBe(true);
-    expect(Math.min(...depths)).toBeCloseTo(0.031, 3);
-    expect(Math.max(...depths)).toBeCloseTo(6.763, 3);
-
-    const outputs = analysis.evaluation?.outputs ?? [];
-    // A mixed pass/fail, like the milling study above: worth demonstrating
-    // the shaded Feasibility output precisely because it is not uniform.
-    const feasible = outputs.find((entry) => entry.nodeId === 'out_feasible');
-    expect(feasible?.kind).toBe('feasibility');
-    if (feasible?.kind !== 'feasibility') throw new Error('missing feasibility output');
-    expect(feasible.mask).toHaveLength(25);
-    expect(feasible.mask.some(Boolean)).toBe(true);
-    expect(feasible.mask.some((value) => !value)).toBe(true);
-
-    const table = outputs.find((entry) => entry.nodeId === 'out_table');
-    expect(table?.kind).toBe('table');
-    if (table?.kind !== 'table') throw new Error('missing depth-of-field table');
-    expect(table.axes.map((axis) => axis.id)).toEqual(['f', 'N']);
-  });
-});
-
-describe('the zoom-lens depth-of-field study through the editor', () => {
-  it('reads the widest aperture off the lens\'s own bands, one per focal length', () => {
-    const document = zoomDepthOfField(PUBLIC_CATALOGUES);
-    expect(document).toBeDefined();
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
-
-    const aperture = analysis.evaluation?.values.get('aperture.y');
-    const dof = analysis.evaluation?.values.get('dof.DoF');
-    const depths = dof?.kind === 'numeric' ? dof.data.map((value) => fromCanonical(value, parseUnit('m'))) : [];
-    // f = 100, 125, … 500 mm, against the bands in `samples.ts`.
-    expect(aperture?.kind === 'numeric' ? aperture.data : undefined).toEqual([
-      4.5, 4.5, 4.5, 5, 5, 5, 5, 5.6, 5.6, 5.6, 5.6, 6.3, 6.3, 6.3, 6.3, 7.1, 7.1,
-    ]);
-    expect(aperture?.kind === 'numeric' ? aperture.axes.map((axis) => axis.id) : undefined).toEqual(['f']);
-
-    // The numbers `docs/examples/zoom-lens-depth-of-field.md` quotes, at 50 m.
-    const at = (focal: number): number => Number((depths[(focal - 100) / 25] as number).toFixed(2));
-    expect([at(100), at(200), at(300), at(400), at(450), at(475), at(500)]).toEqual([
-      111.25, 18.54, 8.99, 5.65, 4.45, 4.5, 4.06,
-    ]);
-
-    const outputs = analysis.evaluation?.outputs ?? [];
-    const plot = outputs.find((entry) => entry.nodeId === 'out_plot');
-    if (plot?.kind !== 'plot') throw new Error('missing plot');
-    expect(plot.x.axis.id).toBe('f');
-    expect(document?.nodes.find((node) => node.id === 's')).toMatchObject({
-      value: { kind: 'slider', min: 1, max: 75 },
-      exposeInNotebook: true,
-    });
-  });
-});
-
-describe('the aperture decision through the editor', () => {
-  it('selects the deepest f-stop that passes both depth and diffraction checks', () => {
-    const document = apertureDecision(PUBLIC_CATALOGUES);
-    expect(document).toBeDefined();
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
-
-    const result = analysis.evaluation?.outputs.find((entry) => entry.nodeId === 'bestAperture');
-    expect(result?.kind).toBe('bestDesign');
-    if (result?.kind !== 'bestDesign') throw new Error('missing aperture decision');
-
-    expect(result.feasibleCount).toBe(2);
-    expect(result.winner?.at.map((entry) => [entry.axis.label, entry.value])).toEqual([
-      ['aperture (f-number)', 11],
-    ]);
-    expect(result.winner?.governing?.checkId).toBe('sharpEnough');
-  });
-});
-
 describe.runIf(beltPresent)('the belt lab through the editor', () => {
   it('reproduces the golden values of Lab_belt.ipynb', () => {
     const document = beltLab(CATALOGUES);
@@ -446,7 +333,7 @@ describe('the cantilever study, as a trade-off', () => {
 
 describe('the samples under plot inference', () => {
   const builders = [
-    apertureDecision, beltLab, cantileverHollowSections, depthOfField, zoomDepthOfField, wildlifeCameraComparison,
+    beltLab, cantileverHollowSections,
     millingPowerEnvelope, monteCarloClearance, padPressure, platformFootprint, pressfitLab,
   ];
   // Every domain's sample NodeBooks too (`domainSamples.ts`), whose formulas are loaded.

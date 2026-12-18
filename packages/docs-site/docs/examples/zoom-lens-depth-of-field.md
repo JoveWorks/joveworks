@@ -12,7 +12,7 @@ table.
 It uses the public **Photography** catalogue bundled with JoveWorks. Open
 **Help → Photography → Depth of field — a zoom lens wide open** to explore the
 finished graph. The numbers on this page are asserted in
-`packages/editor/src/model/samples.test.ts`, so they fail a test if the
+`domains/photography/samples.test.ts`, so they fail a test if the
 catalogue changes under them.
 
 ## The lens's aperture bands

@@ -30,4 +30,6 @@ declare module 'virtual:joveworks-domains/samples' {
     readonly translations: string | undefined;
   }[];
   export default files;
+  /** Every chosen domain in build order, with its `domain.json` when it has one. */
+  export const domains: readonly { readonly domain: string; readonly description: string | undefined }[];
 }

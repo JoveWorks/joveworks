@@ -92,11 +92,11 @@ Everything specific to one course lives in data you supply, not in the app:
   optionally, code for new node kinds. A deployment chooses which domains it
   includes.
 
-Most of a subject needs no code at all. The photography material in
-[`domains/examples/`](domains/examples/) is one catalogue file of 31 lens and
-exposure formulas plus the HTML book they cite, and with it a student can
-weigh depth of field against diffraction and let a Best Design node pick the
-aperture:
+Most of a subject needs no code at all. The photography domain,
+[`domains/photography/`](domains/photography/), is one catalogue file of 31
+lens and exposure formulas, the HTML book they cite, and four sample
+NodeBooks. With it a student can weigh depth of field against diffraction and
+let a Best Design node pick the aperture:
 
 ![A photography NodeBook choosing an aperture, built only from a catalogue file](docs/images/photography-domain.png)
 

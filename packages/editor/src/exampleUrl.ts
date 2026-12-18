@@ -7,10 +7,6 @@ export const EXAMPLE_IDS = [
   'pressfit-lab',
   'cantilever-hollow-sections',
   'milling-power-envelope',
-  'depth-of-field',
-  'zoom-depth-of-field',
-  'aperture-decision',
-  'wildlife-camera-comparison',
 ] as const;
 
 /** A built-in example's id. A domain's sample has its own (`model/domainSamples.ts`). */

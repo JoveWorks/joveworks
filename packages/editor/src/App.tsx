@@ -34,7 +34,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { analytics } from './analytics/analytics';
 import { documentEvents } from './analytics/documentEvents';
 import { exampleIdFromUrl, isBuiltInExample, urlForExample, type ExampleId } from './exampleUrl';
-import { availableDomainSamples, domainSample, domainSamples, sampleMenuLabel } from './model/domainSamples';
+import { domainSample, domainSampleSections, domainSamples, sampleMenuLabel } from './model/domainSamples';
 import { DOCS_HOME_URL } from './help-links';
 import { GraphContext } from './graph-context';
 import { notebookDisplayOf } from './model/notebook';
@@ -123,16 +123,10 @@ import {
   PRESSFIT_LAB_FORMULAS,
   CANTILEVER_FORMULAS,
   MILLING_STUDY_FORMULAS,
-  DEPTH_OF_FIELD_FORMULAS,
-  APERTURE_DECISION_FORMULAS,
   beltLab,
   pressfitLab,
   cantileverHollowSections,
   millingPowerEnvelope,
-  depthOfField,
-  zoomDepthOfField,
-  apertureDecision,
-  wildlifeCameraComparison,
   monteCarloClearance,
   reliabilityLoadStrength,
   padPressure,
@@ -217,10 +211,6 @@ const EXAMPLE_BUILDERS: Readonly<Record<
   'pressfit-lab': pressfitLab,
   'cantilever-hollow-sections': cantileverHollowSections,
   'milling-power-envelope': millingPowerEnvelope,
-  'depth-of-field': depthOfField,
-  'zoom-depth-of-field': zoomDepthOfField,
-  'aperture-decision': apertureDecision,
-  'wildlife-camera-comparison': wildlifeCameraComparison,
 };
 
 /** A built-in example, built against the loaded catalogues, or a domain's sample (`model/domainSamples.ts`) while they provide its formulas. */
@@ -1063,8 +1053,6 @@ function AppShell(): ReactElement {
   const pressfitAvailable = provides(catalogues, PRESSFIT_LAB_FORMULAS);
   const cantileverAvailable = provides(catalogues, CANTILEVER_FORMULAS);
   const millingAvailable = provides(catalogues, MILLING_STUDY_FORMULAS);
-  const depthOfFieldAvailable = provides(catalogues, DEPTH_OF_FIELD_FORMULAS);
-  const apertureDecisionAvailable = provides(catalogues, APERTURE_DECISION_FORMULAS);
 
   const loadCatalogueFile = async (): Promise<void> => {
     const file = await openTextFile('application/json,.json,application/yaml,text/yaml,.yaml,.yml');
@@ -1294,11 +1282,6 @@ function AppShell(): ReactElement {
           },
         ]
       : [];
-  const photographyExamples = [
-    ...exampleItem('depth-of-field', 'Depth of field — aperture and focal length', depthOfFieldAvailable),
-    ...exampleItem('zoom-depth-of-field', 'Depth of field — a zoom lens wide open', depthOfFieldAvailable),
-    ...exampleItem('aperture-decision', 'Choose an aperture — depth versus diffraction', apertureDecisionAvailable),
-  ];
 
   const helpMenuItems: readonly MenuItem[] = [
     {
@@ -1334,11 +1317,11 @@ function AppShell(): ReactElement {
     ...exampleItem('pressfit-lab', 'Cylindrical press-fit lab', pressfitAvailable),
     ...exampleItem('cantilever-hollow-sections', 'Cantilever — hollow sections', cantileverAvailable),
     ...exampleItem('milling-power-envelope', 'Pocket milling — power envelope', millingAvailable),
-    // Every domain's samples whose formulas are loaded, under their own names —
-    // among the general examples, before the Photography section's heading,
-    // which would otherwise claim them.
-    ...availableDomainSamples(catalogues).flatMap((sample) => exampleItem(sample.id, sampleMenuLabel(sample, locale))),
-    ...(photographyExamples.length === 0 ? [] : [{ heading: t('Photography') }, ...photographyExamples]),
+    // Each domain's samples whose formulas are loaded, under the domain's name.
+    ...domainSampleSections(catalogues, locale).flatMap(({ heading, samples }) => [
+      { heading },
+      ...samples.flatMap((sample) => exampleItem(sample.id, sampleMenuLabel(sample, locale))),
+    ]),
   ];
 
   const menuItemsFor = (menu: 'file' | 'cloud' | 'edit' | 'view' | 'help'): readonly MenuItem[] =>

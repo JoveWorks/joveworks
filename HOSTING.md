@@ -154,7 +154,7 @@ needs source changes:
 | `JOVEWORKS_DOCS_BASE_PATH` | Overrides where the docs are built for; must be absolute. Only needed with a relative `JOVEWORKS_BASE_PATH`, e.g. `JOVEWORKS_BASE_PATH=./ JOVEWORKS_DOCS_BASE_PATH=/joveworks/docs/`. |
 | `VITE_CLOUD` | Leave unset. The Hub client it enables is work in progress; see [Network requests](#network-requests). |
 | `JOVEWORKS_DOMAINS` | Which domains (folders under `domains/`) the build includes, comma-separated, e.g. `your-institution,shafts`. Unset, every folder except `examples` is included. A name that is not there stops the build. See "Choosing domains" below. |
-| `VITE_EXAMPLE_CATALOGUES` | Set to `on` to include the examples domain, `domains/examples/` (photography, running, machining, basic mechanics), and the samples built on them. Leave unset to leave it out. Only consulted when `JOVEWORKS_DOMAINS` is unset. |
+| `VITE_EXAMPLE_CATALOGUES` | Set to `on` to include the examples domain, `domains/examples/` (running, machining, basic mechanics), and the samples built on them. Leave unset to leave it out. Only consulted when `JOVEWORKS_DOMAINS` is unset. |
 
 **The cost to weigh:** you now own a container image, which means patching its
 base images on your usual schedule. That is strictly more ongoing work than a

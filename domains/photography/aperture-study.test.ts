@@ -26,8 +26,8 @@ import { evaluateDocument, type BestDesignResult, type NumericSeries } from '@jo
 import { parseUnit } from '@joveworks/units';
 import { DOCUMENT_SCHEMA_VERSION, formulaRef, type Catalogue, type GraphDocument } from '@joveworks/schema';
 
-import { lookup } from './analysis';
-import { baseCatalogue, bundledCatalogues } from './catalogues';
+import { lookup } from '../../packages/editor/src/model/analysis';
+import { baseCatalogue, bundledCatalogues } from '../../packages/editor/src/model/catalogues';
 
 const CATALOGUES: readonly Catalogue[] = [baseCatalogue(), ...bundledCatalogues()];
 

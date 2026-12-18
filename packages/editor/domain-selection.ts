@@ -4,7 +4,7 @@
  * the tests (`vitest.config.ts`), the docs site (its books) and the
  * catalogue author.
  *
- * `JOVEWORKS_DOMAINS` names them, comma-separated: `examples,shafts` on the
+ * `JOVEWORKS_DOMAINS` names them, comma-separated: `examples,photography,shafts` on the
  * public build, a school's own list in its fork. Unset, every folder under
  * `domains/` is included except `examples`, which follows
  * `VITE_EXAMPLE_CATALOGUES=on` as it always has. Naming a folder that is not
@@ -123,7 +123,18 @@ function moduleSource(id: (typeof MODULES)[number], domains: readonly string[]):
       };
     }),
   );
+  // Each domain's optional `domain.json` (its display name), for the Examples
+  // menu's headings. Listed for every chosen domain, in build order, so the
+  // menu can follow `JOVEWORKS_DOMAINS`.
+  const described = domains.map((domain) => {
+    const path = join(DOMAINS_ROOT, domain, 'domain.json');
+    return { domain, path: existsSync(path) ? path : undefined };
+  });
   return [
+    ...described.flatMap(({ path }, i) => (path === undefined ? [] : [`import d${i} from ${raw(path)};`])),
+    `export const domains = [${described
+      .map(({ domain, path }, i) => `{ domain: ${at(domain)}, description: ${path === undefined ? 'undefined' : `d${i}`} }`)
+      .join(', ')}];`,
     ...samples.flatMap((sample, i) => [
       `import n${i} from ${raw(sample.path)};`,
       ...(sample.sidecar === undefined ? [] : [`import s${i} from ${raw(sample.sidecar)};`]),

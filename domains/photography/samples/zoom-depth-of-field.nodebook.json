@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "zoom-depth-of-field",
+  "title": "Depth of field — a zoom lens wide open",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "f",
+      "position": {
+        "x": -110,
+        "y": 0
+      },
+      "label": "Focal length f",
+      "value": {
+        "kind": "linear",
+        "start": 100,
+        "stop": 500,
+        "points": 17,
+        "unit": "mm"
+      },
+      "axisLabel": "focal length f (mm)"
+    },
+    {
+      "kind": "lut",
+      "id": "lens",
+      "position": {
+        "x": -110,
+        "y": 165
+      },
+      "label": "RF 100–500 mm widest aperture",
+      "columns": [
+        {
+          "name": "f",
+          "unit": "mm",
+          "values": [
+            100,
+            151,
+            254,
+            363,
+            472,
+            500
+          ]
+        },
+        {
+          "name": "N",
+          "unit": "",
+          "values": [
+            4.5,
+            5,
+            5.6,
+            6.3,
+            7.1,
+            7.1
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "interpolate",
+      "id": "aperture",
+      "position": {
+        "x": 275,
+        "y": 165
+      },
+      "label": "Widest aperture N",
+      "mode": "nextDown"
+    },
+    {
+      "kind": "input",
+      "id": "s",
+      "position": {
+        "x": 660,
+        "y": 0
+      },
+      "label": "Subject distance s",
+      "value": {
+        "kind": "slider",
+        "value": 50,
+        "min": 1,
+        "max": 75,
+        "unit": "m"
+      },
+      "exposeInNotebook": true
+    },
+    {
+      "kind": "input",
+      "id": "d",
+      "position": {
+        "x": -110,
+        "y": 550
+      },
+      "label": "Sensor diagonal d",
+      "value": {
+        "kind": "scalar",
+        "value": 43.27,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "coc",
+      "position": {
+        "x": 275,
+        "y": 495
+      },
+      "formula": {
+        "id": "photography.dof.circle-of-confusion",
+        "version": 1,
+        "hash": "6eb37c7d1d279b55"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "hyperfocal",
+      "position": {
+        "x": 660,
+        "y": 275
+      },
+      "formula": {
+        "id": "photography.dof.hyperfocal-distance",
+        "version": 1,
+        "hash": "767f9e7aff6a8390"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "dof",
+      "position": {
+        "x": 1045,
+        "y": 165
+      },
+      "formula": {
+        "id": "photography.dof.limits",
+        "version": 1,
+        "hash": "4ece95272a0db1e0"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_table",
+      "position": {
+        "x": 1540,
+        "y": -55
+      },
+      "frameId": "zoom-settings",
+      "label": "Depth of field at each zoom setting",
+      "displayUnits": {
+        "DoF": "m"
+      },
+      "output": {
+        "kind": "table",
+        "columns": [
+          "f",
+          "N",
+          "DoF"
+        ],
+        "figures": {
+          "f": 0,
+          "N": 1,
+          "DoF": 2
+        }
+      },
+      "caption": "Each focal length with the widest aperture the lens allows there, and the depth of field that leaves at the chosen subject distance."
+    },
+    {
+      "kind": "output",
+      "id": "out_plot",
+      "position": {
+        "x": 1540,
+        "y": 330
+      },
+      "frameId": "depth-across-zoom",
+      "label": "Depth of field across the zoom",
+      "output": {
+        "kind": "plot",
+        "x": "f",
+        "unit": "m"
+      },
+      "caption": "Zooming in narrows the depth of field far faster than the closing aperture can win it back. The small rise at 475 mm is the aperture closing to f/7.1."
+    }
+  ],
+  "edges": [
+    {
+      "id": "lens.f->aperture.xs",
+      "from": {
+        "node": "lens",
+        "port": "f"
+      },
+      "to": {
+        "node": "aperture",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "lens.N->aperture.ys",
+      "from": {
+        "node": "lens",
+        "port": "N"
+      },
+      "to": {
+        "node": "aperture",
+        "port": "ys"
+      }
+    },
+    {
+      "id": "f.value->aperture.x",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "aperture",
+        "port": "x"
+      }
+    },
+    {
+      "id": "d.value->coc.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "coc",
+        "port": "d"
+      }
+    },
+    {
+      "id": "f.value->hyperfocal.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "f"
+      }
+    },
+    {
+      "id": "aperture.y->hyperfocal.N",
+      "from": {
+        "node": "aperture",
+        "port": "y"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "N"
+      }
+    },
+    {
+      "id": "coc.c->hyperfocal.c",
+      "from": {
+        "node": "coc",
+        "port": "c"
+      },
+      "to": {
+        "node": "hyperfocal",
+        "port": "c"
+      }
+    },
+    {
+      "id": "hyperfocal.H->dof.H",
+      "from": {
+        "node": "hyperfocal",
+        "port": "H"
+      },
+      "to": {
+        "node": "dof",
+        "port": "H"
+      }
+    },
+    {
+      "id": "s.value->dof.s",
+      "from": {
+        "node": "s",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "s"
+      }
+    },
+    {
+      "id": "f.value->dof.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "dof",
+        "port": "f"
+      }
+    },
+    {
+      "id": "f.value->out_table.f",
+      "from": {
+        "node": "f",
+        "port": "value"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "f"
+      }
+    },
+    {
+      "id": "aperture.y->out_table.N",
+      "from": {
+        "node": "aperture",
+        "port": "y"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "N"
+      }
+    },
+    {
+      "id": "dof.DoF->out_table.DoF",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "DoF"
+      }
+    },
+    {
+      "id": "dof.DoF->out_plot.value",
+      "from": {
+        "node": "dof",
+        "port": "DoF"
+      },
+      "to": {
+        "node": "out_plot",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "zoom-settings",
+      "title": "1. The widest aperture at each focal length",
+      "note": "The RF 100–500 mm closes its widest aperture in third stops as it zooms: f/4.5 up to 150 mm, f/5 from 151 mm, f/5.6 from 254 mm, f/6.3 from 363 mm and f/7.1 from 472 mm. The lookup table holds those bands, and the interpolate node reads the one each focal length falls in, so the aperture follows the focal-length sweep.",
+      "position": {
+        "x": 1485,
+        "y": -110
+      },
+      "size": {
+        "width": 330,
+        "height": 385
+      }
+    },
+    {
+      "id": "depth-across-zoom",
+      "title": "2. What zooming in costs",
+      "note": "Move the subject distance to see how the trade-off changes. It stops at 75 m, just short of the 77 m hyperfocal distance at 100 mm wide open, beyond which the far limit runs to infinity.",
+      "position": {
+        "x": 1485,
+        "y": 275
+      },
+      "size": {
+        "width": 330,
+        "height": 385
+      }
+    }
+  ]
+}
+

@@ -4,7 +4,7 @@
  *   node tools/screenshots/screenshot.ts [--example <id>] [--out <file.png>]
  *        [--width 1600] [--height 900] [--scale 2] [--split 0.5] [--keep] [--palette]
  *
- * It builds the editor (with the examples and shafts domains) into a
+ * It builds the editor (with the public site's domains) into a
  * temporary folder, serves it on a local port, opens `?example=<id>` once
  * with the browser in light mode and once in dark mode, and joins the two
  * along a diagonal: light on the left, dark on the right. `--split` is where
@@ -63,7 +63,7 @@ const TYPES: Readonly<Record<string, string>> = {
 function build(into: string): void {
   const result = spawnSync(join(ROOT, 'node_modules/.bin/vite'), ['build', '--outDir', into, '--emptyOutDir'], {
     cwd: join(ROOT, 'packages/editor'),
-    env: { ...process.env, JOVEWORKS_DOMAINS: 'examples,shafts', JOVEWORKS_CHANNEL: 'docs' },
+    env: { ...process.env, JOVEWORKS_DOMAINS: 'examples,photography,shafts', JOVEWORKS_CHANNEL: 'docs' },
     encoding: 'utf8',
   });
   if (result.status !== 0) throw new Error(`the editor build failed:\n${result.stdout}${result.stderr}`);

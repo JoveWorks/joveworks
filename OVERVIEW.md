@@ -342,9 +342,9 @@ specific to a subject lives in a **domain**: a folder of catalogues, sample
 NodeBooks, the HTML book the formulas cite, and, only when the subject needs
 new kinds of node, code.
 
-Most subjects need no code. The photography material in the examples domain
-is one catalogue of lens and exposure formulas and its book, and it supports the same sweeps, checks
-and Best Design decisions as machine design. The shafts domain is the
+Most subjects need no code. The photography domain is one catalogue of lens
+and exposure formulas, its book and a few sample NodeBooks, and it supports
+the same sweeps, checks and Best Design decisions as machine design. The shafts domain is the
 example of a domain with code: load and support nodes, a beam solver and a
 drawing of the shaft.
 
