@@ -369,19 +369,6 @@ Public scripts that **parse** the private predecessor Python source with stdlib 
 - `docs/file-guide.md` — this file.
 - `docs/analytics.md` — what the alpha Plausible analytics integration does and doesn't collect; the product-facing complement to `packages/editor/src/analytics/analytics.ts`.
 - `docs/authoring-catalogues.md` — how to hand-write a catalogue JSON file when there's no extraction script to run; the guide behind `packages/schema/src/formula.ts`/`port.ts`.
-- `docs/feature-review.md` — cross-domain feature review and prioritisation source.
-- `docs/selection-and-best-design-plan.md` — implementation plan retained for the landed selection/decision pass.
-- `docs/pareto-and-candidate-marking-plan.md` — plan for Pareto and candidate-marking work.
-- `docs/reliability-reports-plan.md` — implementation contract for swept statistics, distributions, reliability reporting, and additional random distributions.
-- `docs/catalogue-diagrams-plan.md` — plan for catalogue-provided diagrams.
-- `docs/table-input-node-plan.md` — discussion-stage plan for a table input node over catalogue lookup tables (roadmap item 3).
-- `docs/REVIEW-2026-08.md` — dated repository review.
-- `docs/feature-review.md` — exploratory product ideas beyond what is built, with a priority order at the end. A review, not a status file.
-- `docs/selection-and-best-design-plan.md` — the plan behind the selection nodes and the Best Design card (review item 1).
-- `docs/pareto-and-candidate-marking-plan.md` — the plan behind the Pareto output and document-wide candidate marking (review item 2).
-- `docs/reliability-reports-plan.md` — the plan for Monte Carlo histograms, CDFs, percentiles and failure probability (review item 4); not yet built.
-- `docs/table-input-node-plan.md` — discussion-stage plan for selecting rows out of R&M tables on the canvas; closes roadmap item 3 when built.
-- `docs/catalogue-diagrams-plan.md`, `docs/locking-catalogues.md`, `docs/REVIEW-2026-08.md` — further design notes.
 
 ## Not covered here
 

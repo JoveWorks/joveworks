@@ -507,8 +507,21 @@ function settleMeasures(
 }
 
 /**
- * Bring every plot in the document up to date with its wiring (the state
- * table in `docs/plot-inference-plan.md`). `seen` is what the previous call
+ * Bring every plot in the document up to date with its wiring. Each measure
+ * is in one of three states:
+ *
+ * - **legacy**: no `inferred`, and a `view` that is absent or cosmetic only.
+ *   Drawn by the live shape-based rule, as before inference existed.
+ * - **inferred**: `inferred` present, `view` absent or cosmetic only. Drawn
+ *   from `inferred.view` with the cosmetic fields of `view` laid over it.
+ * - **changed**: `view` holds a structural field (`PLOT_STRUCTURAL_FIELDS`).
+ *   Drawn from `view`; inference never touches it again.
+ *
+ * Legacy or inferred becomes inferred when the wiring changes (or Auto is
+ * pressed), and becomes changed when the student changes a structural
+ * setting: the settings as currently drawn are frozen into `view` and
+ * `inferred` is dropped. Auto turns changed back into inferred. The numbered
+ * cases in `settleMeasures` are these transitions. `seen` is what the previous call
  * returned, or undefined for the first call after a document was opened (or
  * an undo or redo), which records the wiring and writes nothing for a plot
  * that predates inference. Returns the same document reference when nothing

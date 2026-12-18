@@ -12,8 +12,8 @@ a newer schema version by name.
 
 **3. Change: What is the {table XX} notation in RM catalogue?** Done in
 the editor: catalogues declare `tables` (catalogue schemaVersion 2), each one a
-palette entry that drops a catalogue table node, picked by clicking cells. See
-[docs/table-input-node-plan.md](docs/table-input-node-plan.md). Left: moving the
+palette entry that drops a catalogue table node, picked by clicking cells. See the
+docs site's catalogue-authoring guide. Left: moving the
 R&M tables in the private catalogue from lookup formulas into `tables`, which
 the catalogue migration step 1 → 2 (`CATALOGUE_MIGRATIONS[1]`) can do once it
 knows which lookups are tables.

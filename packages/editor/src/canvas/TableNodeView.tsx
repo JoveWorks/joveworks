@@ -19,7 +19,7 @@
  * the whole grid. Clicking in the grid never changes which, so the table
  * never vanishes from under the pointer.
  *
- * The click rules (`rowsAfterGesture`, `docs/table-input-node-plan.md` §4):
+ * The click rules (`rowsAfterGesture`):
  *
  * - a plain click on a cell or row key selects **only** that row — one
  *   design is the common case; Ctrl/Cmd-click toggles one row; Shift-click
