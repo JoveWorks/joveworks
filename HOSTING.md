@@ -11,11 +11,9 @@ database, no session store, and no backend to run. The browser loads
 can serve JoveWorks; the differences between the options below are about who
 runs the build and how updates reach students, not about what the app needs.
 
-> One optional component is **not** covered by that statement: JoveWorks Hub, a
-> separate service that turns short course links into editor links and stores
-> student workspaces. Everything in this document assumes Hub is *not* in play
-> — the editor is fully functional without it, and a build can be produced with
-> every cloud feature compiled out. See [Cloud features](#cloud-features).
+> JoveWorks Hub, a companion service for sharing and publishing NodeBooks, is
+> work in progress and not part of any deployment described here. See
+> [Network requests](#network-requests).
 
 ---
 
@@ -118,7 +116,7 @@ your-joveworks/
 
 ```dockerfile
 FROM node:22-alpine AS build
-ARG JOVEWORKS_REF=v0.26.11
+ARG JOVEWORKS_REF=v0.37.0
 RUN corepack enable && apk add --no-cache git
 RUN git clone --depth 1 --branch $JOVEWORKS_REF \
     https://github.com/joveworks/joveworks /src
@@ -154,7 +152,7 @@ needs source changes:
 | `JOVEWORKS_CHANNEL` | The text in the version badge. Distinguishes your deployment from the public nightly and stable builds. |
 | `JOVEWORKS_BASE_PATH` | Where the editor is served. Defaults to `/`. For a subpath, give the absolute path (`/joveworks/`): the docs then build for `/joveworks/docs/` too. `./` makes the editor itself work at any path, but leaves the docs built for `/docs/`. |
 | `JOVEWORKS_DOCS_BASE_PATH` | Overrides where the docs are built for; must be absolute. Only needed with a relative `JOVEWORKS_BASE_PATH`, e.g. `JOVEWORKS_BASE_PATH=./ JOVEWORKS_DOCS_BASE_PATH=/joveworks/docs/`. |
-| `VITE_CLOUD` | Leave unset to compile out all cloud features. See below. |
+| `VITE_CLOUD` | Leave unset. The Hub client it enables is work in progress; see [Network requests](#network-requests). |
 | `JOVEWORKS_DOMAINS` | Which domains (folders under `domains/`) the build includes, comma-separated, e.g. `your-institution,shafts`. Unset, every folder except `examples` is included. A name that is not there stops the build. See "Choosing domains" below. |
 | `VITE_EXAMPLE_CATALOGUES` | Set to `on` to include the examples domain, `domains/examples/` (photography, running, machining, basic mechanics), and the samples built on them. Leave unset to leave it out. Only consulted when `JOVEWORKS_DOMAINS` is unset. |
 
@@ -410,7 +408,7 @@ Things to know:
 
 ```bash
 git fetch upstream --tags
-git merge v0.27.0            # the release you want
+git merge v0.38.0            # the release you want
 git push origin main         # CI rebuilds and deploys
 ```
 
@@ -530,9 +528,8 @@ COPY deploy/your-institution/nginx.conf /etc/nginx/conf.d/default.conf
 
 `nginx.conf` is a `server { }` block that includes the SPA fallback from
 `deploy/stable-bundle/nginx.conf.snippet`. The build settings in the table
-under option 2 (`JOVEWORKS_CHANNEL`, `JOVEWORKS_BASE_PATH`, `VITE_CLOUD`,
-`VITE_EXAMPLE_CATALOGUES`)
-apply here too.
+under option 2 (`JOVEWORKS_CHANNEL`, `JOVEWORKS_BASE_PATH`,
+`JOVEWORKS_DOMAINS`) apply here too.
 
 A container build with Kaniko, which needs no privileged runner:
 
@@ -555,33 +552,17 @@ files upstream doesn't have. That keeps release merges conflict-free.
 
 ---
 
-## Cloud features
+## Network requests
 
-JoveWorks can connect to a **JoveWorks Hub** — an optional service providing
-short course links, published course material, and cloud-saved student
-workspaces. It is a separate deployment with its own requirements and is not
-covered here.
+The app makes **no outbound network requests** beyond loading its own assets
+from your server, which is worth stating plainly if a security review asks.
 
-If you are not running a Hub, build with `VITE_CLOUD` unset. The Cloud menu,
-the connect dialog, the workspace dialogs and the cloud-material viewer are
-then absent from the interface entirely, and a Hub course link pasted into the
-app is inert rather than failing with a network error. Nothing else changes:
-the editor, local save and load, the NodeBook, PDF export and the
-catalogue-author tool all work exactly as they do otherwise.
-
-To be precise for a security review that inspects the JavaScript: this removes
-the cloud *interface*, not the cloud *code*. Strings like "Save to Cloud" are
-still present in the bundle, unreachable. What matters operationally is that
-nothing calls them, so no Hub request is ever made.
-
-The prebuilt stable bundle of option 1 is built **without** `VITE_CLOUD`, so
-it is already this cloud-free deployment.
-
-This also means the app makes **no outbound network requests** beyond loading
-its own assets from your server — worth stating plainly if your security review
-asks. (One other opt-in exists: aggregate, cookieless usage analytics, enabled
-only when `VITE_ANALYTICS` is set at build time. Leave it unset and no tracker
-is loaded and no analytics request is sent. See `docs/analytics.md`.)
+- **JoveWorks Hub** is work in progress. Its client is left out unless a build
+  sets `VITE_CLOUD=hub`; leave it unset. The prebuilt stable bundle of option
+  1 is built without it.
+- **Analytics** are opt-in: aggregate and cookieless, enabled only when
+  `VITE_ANALYTICS` is set at build time. Leave it unset and no tracker is
+  loaded. See [docs/analytics.md](docs/analytics.md).
 
 ---
 
