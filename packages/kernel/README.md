@@ -13,7 +13,9 @@ The path a NodeBook takes, and where to read it:
    node, a topological order, and `canConnect`, the rule the editor asks
    before a wire attaches. The answer to "why can't I wire this?" is here.
 3. `evaluate.ts`, `evaluateDocument`: one forward pass producing an
-   `OutputResult` per output node.
+   `OutputResult` per output node. Input nodes are evaluated in
+   `evaluate-inputs.ts`, output kinds in `evaluate-outputs.ts`, and the
+   result types live in `results.ts`.
 4. `series.ts`: the value model. Every value is a series over labelled axes;
    ranges broadcast into grids by one union rule.
 
