@@ -48,6 +48,16 @@ reads `platform width (mm) (mm)`: the authored axis label already carries the
 unit and `PlotFigure` appends it again. Either the label loses its unit or the
 figure stops appending one; the same choice governs every authored axis label.
 
+**20. A plot axis can name two different units** — the milling power envelope's
+contour x axis reads `chip load f_z (mm/tooth) (μm)`: the authored label says
+mm/tooth while the axis is drawn in μm. Worse than item 8, because the reader
+cannot tell which unit the tick values are in. Settle it together with item 8.
+
+**21. Floating-point residue in printed values** — the shaft-sizing sample's
+bending-moment plot node reads `-16880 Nmm … 0.000000000001819 Nmm` where the
+moment at the free end is zero. A value that is zero up to rounding of the
+sweep's own magnitude should print as `0`, not as a 13-digit remainder.
+
 **9. The convergence plot is unreadable at 2000 trials** — the running
 failure-probability plot in the load-against-strength sample draws as a tangle
 rather than a curve settling. It is a plot of a Monte Carlo running estimate
