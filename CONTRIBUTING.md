@@ -45,6 +45,8 @@ pnpm dev        # the editor, at http://localhost:5173/, with the example domain
 | `pnpm build` | `tsc -b` over every package and domain. Also enforces the dependency direction: importing a package that is not in the importer's `dependencies` fails here |
 | `pnpm test` | Vitest, once. `pnpm test:watch` keeps it running |
 | `pnpm build:bundle` | The complete static site in `packages/editor/build/`, as a release builds it. Its settings are in [HOSTING.md](HOSTING.md) |
+| `pnpm slides:dev` | The seminar deck (Slidev, `docs/slides/`), at http://localhost:3030/. Its live slides embed the public site; `VITE_JOVEWORKS_URL=http://localhost:5173` embeds `pnpm dev` instead |
+| `pnpm build:site` | `build:bundle` plus the deck at `/slidev/`: the public site as Netlify builds it |
 
 Before you push, `pnpm build && pnpm test` must pass; CI runs the same two
 commands on every push and pull request to `main`.

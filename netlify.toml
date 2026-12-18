@@ -2,8 +2,9 @@
   # The full incantation (editor + docs-site + catalogue-author, assembled
   # into packages/editor/build) lives in the root package.json's
   # `build:bundle` script, so this and the release workflow's stable-bundle
-  # step can't drift apart.
-  command = "pnpm install && pnpm build:bundle"
+  # step can't drift apart. `build:site` adds the seminar deck at /slidev/,
+  # which only the public site carries: a school's bundle has no use for it.
+  command = "pnpm install && pnpm build:site"
   publish = "packages/editor/build"
 
 [build.environment]
@@ -11,6 +12,13 @@
   # example catalogues, photography and the shafts. A school's build names
   # its own.
   JOVEWORKS_DOMAINS = "examples,photography,shafts"
+
+# The deck routes by path (/slidev/12); this rule comes first so those
+# paths reach the deck rather than the editor's fallback below.
+[[redirects]]
+  from = "/slidev/*"
+  to = "/slidev/index.html"
+  status = 200
 
 [[redirects]]
   from = "/*"

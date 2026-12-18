@@ -166,7 +166,9 @@ catalogue, and no Node toolchain on any host.
 ## Option 3 — Netlify-like platform
 
 Netlify, Vercel, Cloudflare Pages, GitHub Pages and similar services build from
-a Git repo and serve the result. JoveWorks already ships a `netlify.toml`:
+a Git repo and serve the result. JoveWorks ships a `netlify.toml` for its own
+public site. That one runs `pnpm build:site`, which adds a seminar deck at
+`/slidev/`; a school's site wants only the bundle:
 
 ```toml
 [build]

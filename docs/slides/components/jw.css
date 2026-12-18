@@ -1,0 +1,107 @@
+/*
+ * The editor's look, for drawings in the deck: the tokens and node card of
+ * packages/editor/src/styles.css, reduced to what a static picture needs.
+ * Light only, because the deck is light.
+ */
+.jw {
+  --ink: #1b1f24;
+  --muted: #6b7280;
+  --paper: #ffffff;
+  --line: #d9dde3;
+  --accent: #2563eb;
+  --state-pass: #15803d;
+  --state-fail: #b91c1c;
+  --kind-input: #0e7490;
+  --kind-output: #7c3aed;
+  --verdict-pass: #3ca951;
+  --verdict-fail: #ff725c;
+  --threshold: #c2410c;
+  --wire: #b1b1b7;
+  --accent-wash: rgb(37 99 235 / 3%);
+  font: 12px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+}
+
+.jw-canvas {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: #fafafa;
+  background-image: radial-gradient(#c9ccd2 1px, transparent 1px);
+  background-size: 20px 20px;
+  overflow: hidden;
+}
+
+.jw-node {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  padding: 6px 8px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.jw-node::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 6px 0 0 6px;
+}
+
+.jw-node.input::before { background: var(--kind-input); }
+.jw-node.output::before { background: var(--kind-output); }
+
+.jw-title { font-weight: 600; height: 18px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jw-subtitle { color: var(--muted); font-size: 11px; height: 15px; line-height: 15px; }
+
+.jw-ports { margin-top: 4px; }
+.jw-port { position: relative; display: flex; gap: 6px; height: 18px; line-height: 18px; padding-left: 14px; }
+.jw-port-unit { margin-left: auto; color: var(--muted); font-size: 11px; }
+
+.jw-value {
+  position: relative;
+  margin-top: 4px;
+  padding: 4px 14px 0 0;
+  border-top: 1px solid var(--line);
+  min-height: 18px;
+}
+.jw-reading { font-weight: 600; font-variant-numeric: tabular-nums; height: 18px; line-height: 18px; white-space: nowrap; }
+.jw-reading.pass { color: var(--state-pass); }
+.jw-reading.fail { color: var(--state-fail); }
+.jw-note { color: var(--muted); font-size: 11px; height: 15px; line-height: 15px; white-space: nowrap; }
+.jw-note.partial { color: var(--threshold); }
+.jw-spark { display: block; height: 20px; }
+.jw-spark path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+
+/* Handles: hollow for an input, filled for an output — direction by fill. */
+.jw-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.jw-handle.in { left: -6px; top: 4.5px; }
+.jw-handle.out { right: -6px; top: 8.5px; background: var(--muted); }
+
+.jw-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  background: var(--accent-wash);
+  transition: opacity 0.4s ease;
+}
+.jw-frame-title { position: absolute; top: 4px; left: 8px; font-weight: 600; font-size: 12px; }
+
+.jw-wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.jw-wires path { fill: none; stroke: var(--wire); stroke-width: 1.5; transition: opacity 0.4s ease; }
+
+.jw-hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
