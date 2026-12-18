@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "slide-stress-grid",
+  "title": "Bracket sizing",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "F",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Force F",
+      "value": {
+        "kind": "list",
+        "values": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "unit": "kN"
+      },
+      "axisLabel": "force F"
+    },
+    {
+      "kind": "input",
+      "id": "A",
+      "position": {
+        "x": 0,
+        "y": 200
+      },
+      "label": "Area A",
+      "value": {
+        "kind": "linear",
+        "start": 50,
+        "stop": 400,
+        "points": 8,
+        "unit": "mm²"
+      },
+      "axisLabel": "area A"
+    },
+    {
+      "kind": "formula",
+      "id": "sigma",
+      "position": {
+        "x": 300,
+        "y": 80
+      },
+      "label": "Stress σ",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "strong",
+      "position": {
+        "x": 600,
+        "y": 0
+      },
+      "frameId": "grid",
+      "label": "σ ≤ 120 N/mm²",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 120,
+          "unit": "N/mm²"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "feasible",
+      "position": {
+        "x": 600,
+        "y": 200
+      },
+      "frameId": "grid",
+      "label": "Where it holds",
+      "output": {
+        "kind": "feasibility",
+        "checks": [
+          "strong"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "F.value->sigma.a",
+      "from": {
+        "node": "F",
+        "port": "value"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "a"
+      }
+    },
+    {
+      "id": "A.value->sigma.b",
+      "from": {
+        "node": "A",
+        "port": "value"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "b"
+      }
+    },
+    {
+      "id": "sigma.quotient->strong.value",
+      "from": {
+        "node": "sigma",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "strong",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "grid",
+      "title": "Which bracket for which load?",
+      "note": "Forces from 5 to 20 kN against areas from 50 to 400 mm², at the same 120 N/mm² limit.",
+      "position": {
+        "x": 560,
+        "y": -60
+      },
+      "size": {
+        "width": 300,
+        "height": 480
+      }
+    }
+  ]
+}
+

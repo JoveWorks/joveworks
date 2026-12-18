@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "slide-stress",
+  "title": "Stress in a bracket",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "F",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Force F",
+      "value": {
+        "kind": "scalar",
+        "value": 10,
+        "unit": "kN"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "A",
+      "position": {
+        "x": 0,
+        "y": 200
+      },
+      "label": "Area A",
+      "value": {
+        "kind": "scalar",
+        "value": 200,
+        "unit": "mm²"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sigma",
+      "position": {
+        "x": 300,
+        "y": 80
+      },
+      "label": "Stress σ",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "strong",
+      "position": {
+        "x": 600,
+        "y": 0
+      },
+      "label": "σ ≤ 120 N/mm²",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 120,
+          "unit": "N/mm²"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "F.value->sigma.a",
+      "from": {
+        "node": "F",
+        "port": "value"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "a"
+      }
+    },
+    {
+      "id": "A.value->sigma.b",
+      "from": {
+        "node": "A",
+        "port": "value"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "b"
+      }
+    },
+    {
+      "id": "sigma.quotient->strong.value",
+      "from": {
+        "node": "sigma",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "strong",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": []
+}
+
