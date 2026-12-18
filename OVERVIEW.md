@@ -1,65 +1,66 @@
 # JoveWorks — overview
 
-A node editor for dimensioning machine parts. You wire inputs, equations and
-outputs together on a canvas, and **the graph is the calculation**.
+What JoveWorks is, how a student uses it, and the reasoning behind its
+design. For how the code is built, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Built for a machine-parts course. Formulas come from *Roloff &
-Matek, 6th ed.*, and every one carries a citation back to its equation number.
+A student wires inputs, formulas and outputs together on a canvas, and **the
+graph is the calculation**. It was built for a university course on
+dimensioning machine parts, whose formulas come from *Roloff & Matek*, and
+every formula carries a citation back to its source.
 
-**Learning is free.** The engine and editor are open source and stay that
-way — no paid tier planned, no monetization on the core tool. The project is
-supported by the people who use it becoming better engineers, not by a
-subscription.
-
-The point is not to compute a number once. It is to **sweep a design space** —
+The point is not to compute a number once. It is to **sweep a design space**:
 try every shaft diameter in a standard series, see which ones satisfy every
 constraint at once, and look at the result as a graph.
+
+**Learning is free.** The engine and editor are open source and stay that
+way, with no paid tier planned for the core tool.
 
 ---
 
 ## How a student works with it
 
-1. **Open a link.** It is a static web app — nothing to install, no account.
-2. **Load the catalogue** file handed out through the course LMS. Once loaded it
-   stays in browser storage; this is a first-run step, not a per-session chore.
-3. **Drag in formulas** by equation number or by what they compute. Each arrives
-   as a node with typed ports — inputs on one side, the result on the other.
+1. **Open a link.** It is a static web app: nothing to install, no account.
+2. **Load the course catalogue**, a file handed out through the course LMS,
+   unless the deployment already includes it. A loaded catalogue stays in
+   the browser; this is a first-run step, not a per-session chore.
+3. **Drag in formulas** by equation number or by what they compute. Each
+   arrives as a node with typed ports: inputs on one side, the result on the
+   other.
 4. **Wire them up.** Bad connections do not attach: a force output will not
-   enter a length input, and neither will a link that would create a cycle.
-5. **Set the knowns.** Type `250 kW`, `1450 rpm` — units are explicit and
-   converted at the boundary. An undeclared unit is an error, never a guess.
-6. **Turn an input into a range** and the whole graph becomes a study. See
-   below — this is the part that matters.
-7. **Group related nodes into titled frames.** Section frames become the
-   sections of your report; lighter grouping frames annotate and organise the
-   canvas without adding a heading, can nest inside sections or each other,
-   and collapse into a compact view of their incoming and outgoing wires.
-8. **Export the notebook** — prose, values, checks and plots in reading order —
-   as the thing you hand in. The graph itself saves separately, and autosaves.
-
-Work is never lost to a closed tab, and the notebook is the submitted artefact.
+   enter a length input, and neither will a wire that would create a cycle.
+5. **Set the knowns.** Type `250 kW` or `1450 rpm`. Units are explicit and
+   converted at the boundary; an undeclared unit is an error, never a guess.
+6. **Turn an input into a range** and the whole graph becomes a study. This
+   is the part that matters; see below.
+7. **Frame related nodes into sections.** Section frames become the sections
+   of the report. Lighter group frames organise the canvas without adding a
+   heading; they nest, and collapse to show only their incoming and outgoing
+   wires.
+8. **Export the NodeBook**: prose, values, checks and plots in reading order,
+   as a PDF to hand in. The graph itself saves as a `.jove.json` file, and
+   autosaves in the browser.
 
 ---
 
 ## Sweeps: the part that matters
 
-The old course notebooks all do the same thing. They compute a chain of
-formulas, then ask *what happens if this input changes?* — plotting safety
-factor against key length, surface pressure against diameter, and so on. One
-notebook sweeps 14 key lengths × 8 diameters and draws a contour.
+The course's earlier Python notebooks all do the same thing. They compute a
+chain of formulas, then ask *what happens if this input changes?*, plotting
+safety factor against key length or surface pressure against diameter. One
+sweeps 14 key lengths × 8 diameters and draws a contour.
 
 That is the primary use, not an add-on.
 
 ### How it works
 
-**Set any input to a range instead of a value.** Everything downstream of it
-becomes a series automatically — you do not rewire anything, and there is no
-loop to write. The graph you already built is the study.
+**Set any input to a range instead of a value.** Everything downstream
+becomes a series automatically: no rewiring, no loop to write. The graph you
+already built is the study.
 
 ```
   ┌──────────────┐
-  │ d = linspace │──┐          ┌───────────────┐      ┌─────────────┐
-  │  (20,60,21)  │  ├─────────▶│  R&M 11.14    │─────▶│   S  (—)    │
+  │ d = 20…60 mm │──┐          ┌───────────────┐      ┌─────────────┐
+  │   21 points  │  ├─────────▶│  R&M 11.14    │─────▶│   S  (—)    │
   └──────────────┘  │          │  τ_t = …      │      │ safety fact.│
                     │          └───────────────┘      └──────┬──────┘
   ┌──────────────┐  │                                        │
@@ -70,122 +71,135 @@ loop to write. The graph you already built is the study.
                                                       └─────────────┘
 ```
 
-**Sweep two inputs and you get a grid** — a surface over the design space,
-drawn as a contour or heatmap. This is the key-design notebook, reproduced
-without writing a nested loop.
+**Sweep two inputs and you get a grid**: a surface over the design space,
+drawn as a contour or heatmap. The key-design notebook, without the nested
+loop.
 
-**Overlay the acceptance threshold.** A line at `S = 1.5` turns a curve into an
-answer: everything to the right of where it crosses is a size that works. This
-is the step the notebooks did by eye, and it is what makes the graph a design
-tool rather than a plot.
+**Overlay the acceptance threshold.** A line at `S = 1.5` turns a curve into
+an answer: every size past the crossing works. This is the step the
+notebooks did by eye, and it is what makes the graph a design tool rather
+than a plot.
 
 ### Range kinds
 
-A range is not just `start..stop..step`. Five kinds, each earning its place:
-
 | Range kind | Use |
 |---|---|
-| **Linear** — `linspace(20, 60, 21)` | The default. Fixed **number of points**, both endpoints included |
-| **Logarithmic** — `logspace(1e4, 1e8, 40)` | Power laws and anything spanning decades |
-| **Explicit list** — `{25, 30, 35, 40}` | **Standard sizes** — the realistic design case |
-| **Catalogue table** | Rows picked out of a catalogue table — a node of its own, not an input kind |
-| **Categorical list** — `{H7, H8, K7}` | Fit classes and other named values, on an ordinal axis |
+| **Linear**: 20 to 60 mm, 21 points | The default. A fixed **number of points**, both ends included |
+| **Logarithmic**: 10⁴ to 10⁸, 40 points | Power laws and anything spanning decades |
+| **List**: 25, 30, 35, 40 | **Standard sizes**, the realistic design case |
+| **Renard series**: R10 from 10 to 100 | Preferred numbers, the steps stock parts come in |
+| **Catalogue table** | Rows picked from a catalogue table, through a node of its own |
+| **Categorical list**: H7, H8, K7 | Fit classes and other named values, on an ordinal axis |
 
-**Logarithmic ranges are not optional for this course.** Fatigue and Wöhler S–N
-curves are log–log by construction; bearing life is a power law
-(`L₁₀ ∝ (C/P)^p`, with p = 3 or 10/3). Sampling a decade-spanning quantity
-linearly puts nearly every point at one end and leaves the interesting knee
-unresolved. A log-spaced sweep also defaults its plot axis to log, so the
-straight line a student is meant to recognise actually looks straight.
+**Logarithmic ranges are not optional for this course.** Fatigue S–N curves
+are log–log by construction, and bearing life is a power law
+(`L₁₀ ∝ (C/P)^p`). Sampling a decade-spanning quantity linearly puts nearly
+every point at one end and leaves the knee unresolved. A logarithmic sweep
+also defaults its plot axis to log, so the straight line a student is meant
+to recognise looks straight.
 
-**Point count, not step size, is the primary control.** `linspace(20, 60, 21)`
-says what you mean; `20..60 step 2` invites the classic floating-point question
-of whether 60 is included. Step form stays available, but the number of points
-is the canonical way to say it — it makes a sweep's cost predictable, and a
-two-input grid is simply `n × m`.
+**Point count, not step size, is the primary control.** "21 points from 20
+to 60" says what is meant; "20 to 60 in steps of 2" invites the question of
+whether 60 is included. A point count makes a sweep's cost predictable, and
+a two-input grid is simply `n × m`.
 
-Sweeping the sizes you can actually buy — the explicit list — is usually the
-question worth asking. Linear and log spacing are for understanding *behaviour*;
-the list is for choosing a *part*.
+**Sweeping the sizes you can buy is usually the question worth asking.**
+Linear and logarithmic ranges are for understanding behaviour; lists and
+standard series are for choosing a part.
 
-**Not everything swept is a number.** Fit classes (`H7`, `K7`) are categorical
-values with a declared set of allowed entries, so a typo is rejected rather than
-computed. They sweep as lists on an ordinal axis — and the study worth having
-mixes the two: sweep diameter numerically *and* fit class categorically, and you
-get one curve per fit class on a shared numeric axis.
+**Not everything swept is a number.** Fit classes are categorical values with
+a declared set of allowed entries, so a typo is rejected rather than
+computed. Sweep diameter numerically and fit class categorically, and you get
+one curve per fit class on a shared axis.
+
+### From a study to a decision
+
+A sweep shows the design space; the analysis nodes read it.
+
+| Question | Nodes |
+|---|---|
+| Does it pass? | **Check** (`S ≥ 1.5`, pass or fail at every point), **Compare** for a verdict to wire onward |
+| Where is the limit? | **Threshold crossing**, **first passing size**, **smallest / largest at** |
+| Where does everything pass at once? | **Feasibility**: the region of a grid where every referenced check passes |
+| Which design is best, and why? | **Best Design**: the feasible point that wins an objective, the check that governs it, and the runners-up |
+| What is the trade-off? | **Pareto**: the candidates no other candidate beats on both objectives |
+| Which input matters? | **Sensitivity** (a tornado of one-at-a-time swings), **Assumption Stress** (how far an assumption can move before a marked design fails) |
+| How often does it fail? | **Monte Carlo** generators, **Distribution**, **Reliability**: failure probability with a confidence interval and reliability index |
+
+**A study can name the design you chose.** Click a design on any figure and
+it is marked across the whole NodeBook: the same lettered candidate on the
+plot, the table row, the feasibility map and the Pareto front. A mark is
+stored as a coordinate (`d = 40 mm`), not a row number, so it survives
+resampling the range and reads correctly in the report: *candidate A:
+d = 40 mm, 2.47 kg*.
 
 ### Why this replaces solving for an input
 
-The kernel only evaluates **forwards**; it never rearranges a formula to solve
-for an unknown. This isn't a gap left by scope pressure — it was measured. The
-old course notebooks' SymPy-based equation reordering, the one function doing
-genuine symbolic algebra, had **zero calls** across all 23 notebooks, and
-the function itself was broken: it raised on every invocation and nobody had
-noticed. The CAS was inherited habit, not a requirement
-anyone was exercising.
+The kernel only evaluates **forwards**; it never rearranges a formula to
+solve for an unknown. That was measured, not assumed. In the course's 23
+earlier notebooks, the one function doing genuine symbolic algebra, equation
+reordering, had **zero calls**, and it raised an error on every invocation
+without anyone noticing. Computer algebra was a habit, not a requirement
+anyone exercised.
 
-That sounds like a limitation and mostly is not, for three reasons:
+That sounds like a limitation and mostly is not:
 
-- R&M already numbers its own rearranged forms (`17.1A`/`B`/`C` are one relation
-  in three arrangements), so the "solved for" versions are catalogue content.
-  The editor offers them as *same equation, solved for…*.
-- Where no rearrangement exists, **sweep and read off**. "What diameter gives me
-  a safety factor of 1.5" is answered by a curve crossing a threshold — and the
-  curve shows the sensitivity around the answer, which a single returned number
-  hides.
-- Where several inputs are open at once, that is a **design study**, not a
-  solve: check nodes over the swept grid, a feasibility map for the shape of the
-  region, and a decision card that names the governing constraint. The question
-  behind "solve for the input" is nearly always this one.
+- **Rearranged forms are catalogue content.** R&M numbers its own
+  (`17.1A`/`B`/`C` are one relation in three arrangements); the catalogue
+  links them with `variantOf` and the editor offers *same equation, solved
+  for…*.
+- **Where no rearrangement exists, sweep and read off.** "What diameter gives
+  a safety factor of 1.5?" is answered by a curve crossing a threshold, and
+  the curve shows the sensitivity around the answer that a single returned
+  number hides.
+- **Where several inputs are open, it is a design study, not a solve**:
+  checks over a swept grid, a feasibility map, and a Best Design card naming
+  the governing constraint. The question behind "solve for the input" is
+  nearly always this one.
 
 ### Why inversion would answer worse
 
-The request keeps coming back, so the reasoning is worth stating in full rather
-than as scope.
+The request keeps coming back, so the reasoning is worth stating in full.
 
-- **The inverse is not a function.** Catalogue lookups, fit tables, categorical
-  ports and `appliesWhen` variants make the graph piecewise and partly discrete.
-  The preimage of a target is a set — sometimes an interval, sometimes empty. A
-  solver returns one number and hides which of those it was. It would also
-  silently pick one root of a formula that has two; the graph shows you both.
-- **A target underdetermines the inputs.** A real graph has many free inputs, so
-  a target picks out a region, not a point. Goal seek only becomes well-posed
-  once every input but one is pinned — and by then the engineering decisions are
-  already made, and the remaining one-dimensional question is exactly what a
-  sweep answers, with its neighbourhood attached.
-- **Valid ranges are load-bearing data.** A root-finder converges happily to a
-  design outside the formula's declared range, or into a region where a
-  different `variantOf` applies. Forward evaluation re-checks applicability at
-  every sample of the grid; an inverter would have to re-derive it, which is the
-  hard half of the problem.
+- **The inverse is not a function.** Catalogue lookups, fit tables,
+  categorical ports and `appliesWhen` variants make the graph piecewise and
+  partly discrete. The preimage of a target is a set, sometimes an interval,
+  sometimes empty. A solver returns one number and hides which it was, and
+  silently picks one root of a formula that has two; the graph shows both.
+- **A target underdetermines the inputs.** A real graph has many free
+  inputs, so a target picks out a region, not a point. Goal seek becomes
+  well-posed only once every input but one is pinned, and by then the
+  remaining one-dimensional question is exactly what a sweep answers, with
+  its neighbourhood attached.
+- **Valid ranges are load-bearing data.** A root-finder converges happily to
+  a design outside a formula's declared range, or into a region where a
+  different variant applies. Forward evaluation re-checks `appliesWhen` at
+  every point of the grid.
 - **It would dissolve the invariants underneath everything else.** Dimensions
-  are connection-time port types, so inversion makes port direction dynamic and
-  dimension checking stops being a static property of the graph. Acyclicity plus
-  determinism is why evaluation is one topological pass; a solver adds initial
-  guesses, tolerances, non-convergence as a value state, and cost multiplied by
-  every sweep cell. Candidates, document hashing and the notebook-as-a-view all
+  are checked when a wire is made because port direction is fixed. One
+  topological pass works because the graph is acyclic and deterministic. A
+  solver adds initial guesses, tolerances, non-convergence as a value state,
+  and cost multiplied by every sweep cell; candidates and the notebook
   assume one deterministic value per node.
-- **It teaches the wrong thing.** This is a course tool. Handing a student
-  `d = 37.4` from a black box is the opposite of showing them the constraint
-  that governs the design, which the decision card already does.
+- **It teaches the wrong thing.** Handing a student `d = 37.4` from a black
+  box is the opposite of showing them the constraint that governs the
+  design, which the Best Design card already does.
 
-If a genuine need ever survives all of that, the only form that fits the
-architecture is an explicit **solver node** — one declared free input, a
-declared bracket, bisection over the existing forward pass, contained in its own
-subgraph — never a reversal of the graph's direction. That is a milestone
-decision with schema and reproducibility consequences, and nothing has argued
-for it yet.
+If a genuine need ever survives all of that, the only form that fits is an
+explicit **solver node**: one declared free input, a declared bracket,
+bisection over the existing forward pass, contained in its own subgraph,
+never a reversal of the graph's direction. Nothing has argued for it yet.
 
 ---
 
 ## What it looks like
 
-Three columns; the canvas is always the middle and always dominant. Both side
-panels collapse.
+Three columns: palette, canvas, NodeBook. The canvas is always in the middle
+and always dominant; both side panels collapse.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  ▸ palette   [ belt-drive.jove.json ]                notebook  ◂   │
+│ File Edit View Help                                          │
 ├────────────┬──────────────────────────────┬──────────────────┤
 │ ┌────────┐ │  ┌─ Belt forces ──────────┐  │ ## Belt forces   │
 │ │search  │ │  │  ┌──────────────────┐  │  │ Sizing for the   │
@@ -195,39 +209,44 @@ panels collapse.
 │ 16.7 power │  │  ┌──────────────────┐  │  │ ✓ S = 1.8 ≥ 1.5  │
 │ 16.9 …     │  │  │ S      R&M 16.9  │  │  │                  │
 │            │  │  │ ▁▂▃▅▆█  d        │  │  │ ▁▂▃▅▆█           │
-│            │  │  └──────────────────┘  │  │ Fig 2 — S rises  │
+│            │  │  └──────────────────┘  │  │ Fig 2: S rises   │
 │            │  └────────────────────────┘  │ past 1.5 at 38mm │
 └────────────┴──────────────────────────────┴──────────────────┘
 ```
 
-**There is no properties panel.** Values, units and ranges are edited directly
-on the node — otherwise the canvas would show a diagram while the real work
+**There is no properties panel.** Values, units and ranges are edited on the
+node itself. Otherwise the canvas would show a diagram while the real work
 happened beside it, and the graph would stop being the calculation.
 
-**Nodes are compact by default** — name, citation, result — and open on
-selection or hover. You can pin one open while working elsewhere, and a node
-missing a required input says so even while compact.
+**Nodes are compact by default**: name, citation, result. They open on
+selection or hover, can be pinned open, and a node missing a required input
+says so even while compact.
 
-**A swept value shows a sparkline** where a scalar shows a number, labelled with
-the axis it varies along, so you can watch a sweep propagate through the graph.
+**A swept value shows a sparkline** where a scalar shows a number, labelled
+with the axis it varies along, so a sweep can be watched propagating through
+the graph.
 
-**Units are text on the port; colour means state.** With `N`, `mm`, `N/mm²`,
-`W`, `Nm`, `m/s`, `rpm`, `%` and more in a single chapter, colour-coding
-dimensions would produce a palette nobody could learn. Colour is spent where it
-earns its keep: quarantined, out of applicability, failing check, error.
+**Units are text on the port; colour means state.** One chapter alone uses
+`N`, `mm`, `N/mm²`, `W`, `Nm`, `m/s`, `rpm` and `%`, so colour-coding
+dimensions would produce a palette nobody could learn. Colour is spent where
+it earns its keep: quarantined, outside its `appliesWhen` condition, failing
+check, error.
 
-## Outputs and the notebook
+---
 
-The graph replaces the *calculation*. It does not replace the *document* — what
-a student hands in is still prose, results and plots in reading order. So the
-notebook comes back, not as a second tool but as a **view over the graph**.
+## The NodeBook
 
-**Group frames are the notebook's sections.** Put a title and a note on a frame,
-drop output nodes inside it, and that frame renders as a section: prose first,
+The graph replaces the *calculation*. It does not replace the *document*:
+what a student hands in is still prose, results and plots in reading order.
+So the notebook comes back, not as a second tool but as a **view over the
+graph**.
+
+**Section frames are the NodeBook's sections.** Give a frame a title and a
+note, put output nodes inside it, and it renders as a section: prose first,
 then its results. Arranging the canvas arranges the report.
 
 ```
-canvas                              notebook panel
+canvas                              NodeBook panel
 ┌─ Establish gear ratio ──────┐     ## Establish gear ratio
 │  "We need an initial…"      │     We need an initial estimate…
 │   [n₁]→[R&M 17.1A]→[i]      │     i = 2.478  (—)
@@ -239,176 +258,141 @@ canvas                              notebook panel
 └─────────────────────────────┘
 ```
 
-It lives in a **collapsible side panel and updates live**, so the document takes
-shape while the graph is built rather than being discovered at export time.
+The panel **updates live**, so the document takes shape while the graph is
+built rather than being discovered at export time.
 
-**Important slider inputs can be exposed in the NodeBook.** Turn on `Expose in
-NodeBook` in a slider node's expanded controls and every section holding a
-result that depends on it gets a compact slider and exact-value field, placed
-once between the section's prose and its results rather than repeated under
-each result. These are synchronized views of the original input, not copied
-nodes: changing any one updates the canvas slider, every other occurrence, and
-all downstream results immediately.
-The separate course viewer keeps changes for the current visit and offers a
-reset to the authored values. PDF export records the current value as text and
-omits the interactive control.
+**Important inputs can be exposed in the NodeBook.** Turn on *Expose in
+NodeBook* on a slider, and every section holding a result that depends on it
+gets a compact slider of its own, placed once between the section's prose
+and its results. These are views of the one input, not copies: moving any of
+them updates the canvas and every result downstream.
 
-**A study can also name the design you chose.** Click a design on any figure and
-it is marked across the whole NodeBook — the same lettered candidate on the
-plot, the table row, the feasibility map and the Pareto front. A mark is stored
-as a coordinate (`d = 40 mm`), not a row number, so it survives re-sampling the
-range and reads correctly in the report: *candidate A: d = 40 mm, 2.47 kg*.
+### Output nodes
 
-### Kinds of output node
-
-| Kind | What it does |
+| Kind | What it shows |
 |---|---|
-| **Value** | A scalar with unit, label and significant figures |
-| **Check** | An assertion — `S ≥ 1.5` → pass or fail |
-| **Plot** | One intelligent figure: lines, scalar/category dots, heatmaps, contours, facets and compatible multi-value dashboards, inferred from its inputs with per-value threshold overlays |
-| **Table** | A swept series as rows — standard sizes against results |
-| **Equation** | Shows a wired formula's own expression, typeset — the opt-in escape hatch |
-| **Feasibility** | Shades where every referenced Check node's verdict passes at once — the multi-constraint counterpart of a single check |
-| **Sensitivity** | A tornado diagram: every candidate input swept alone across its own bounds, ranked by how much a wired output moves |
+| **Print** | A value with its unit, label and significant figures |
+| **Check** | An assertion, `S ≥ 1.5`, as pass or fail at every point |
+| **Plot** | One figure inferred from what is wired in: lines, dots, heatmaps, contours, facets, with threshold overlays |
+| **Table** | A swept series as rows: standard sizes against results, exportable as CSV |
+| **Equation** | A wired formula's own expression, typeset; the opt-in way to show one |
 
-The **check** node is what makes the notebook a *dimensioning report* rather
-than a list of numbers: it is the scalar counterpart of the threshold line on a
-swept curve, and a section full of green checks is the actual deliverable.
-With Monte Carlo inputs, the NodeBook can also report how often a design fails,
-with a confidence interval and reliability index, rather than only whether one
-sample passed.
+The analysis nodes above draw their own figures and cards in the same panel.
+The **check** is what makes the NodeBook a *dimensioning report* rather than
+a list of numbers: it is the scalar counterpart of the threshold line on a
+curve, and a section full of green checks is the actual deliverable.
 
 ### Exporting
 
-Export produces the submittable artefact. By default it carries **the citation
-and the numbers, not the expressions** — `R&M 17.1A` and `i = 2.478`, not the
-equation itself.
+Export produces the submittable artefact, a PDF through the browser's print
+dialog. It carries **the citation and the numbers, not the expressions**:
+`R&M 17.1A` and `i = 2.478`, not the equation itself.
 
 That is deliberate. Saved graphs never embed formulas, but an exported PDF
-showing `τ_t = T/W_t` would put textbook content straight back into a file that
-circulates. The default export is safe to hand in. Expressions can be revealed
-for personal use, and doing so is explicitly marked as restricted content.
+showing `τ_t = T/W_t` would put textbook content back into a file that
+circulates. The only way an expression reaches the NodeBook is an Equation
+output that the student places on purpose.
 
-The **Jupyter export** is that personal-use path taken all the way: the graph
-compiled to a notebook — or the same thing as a plain Python script — in the
-working style of the old course notebooks, for a
-student who wants to carry a calculation further than the editor goes. It
-recomputes, so it has to contain the expressions — which is why it asks first
-when a restricted catalogue is involved, and says so on its first page.
+The **Jupyter export** goes the other way: the graph compiled to a notebook,
+or a plain Python script, for a student who wants to take a calculation
+further than the editor goes. It recomputes, so it must contain the
+expressions. When a restricted catalogue is involved, the editor says so
+before saving and the notebook states on its first page that it is for
+personal study and may not be shared.
 
 ---
 
-## How formulas and data are handled
+## Formulas are data
 
-**Formulas are data, not code.** A formula is a record — expression, ports,
-units, citation — that the kernel reads. Nothing is hand-written as source.
-
-Each formula carries:
+A formula is a record (expression, ports, units, citation) that the kernel
+reads. None is written as code.
 
 | Field | Purpose |
 |---|---|
-| Expression | The equation itself |
+| Expression | The equation itself, as text the kernel parses |
 | Ports | Each with a **dimension** and a display unit |
-| Citation | `R&M 17.1B` — traceable to the textbook |
+| Citation | `R&M 17.1B`, traceable to the source |
 | Description | What it computes, and when it applies |
-| Default & valid range | Sensible starting values; the range also bounds sweeps |
-| `variantOf` | Links the rearranged forms of one relation together |
+| Valid range | Where the formula holds; Sensitivity sweeps an input across it |
+| `appliesWhen` | The condition under which this formula is the right one |
+| `variantOf` | Links the rearranged forms of one relation |
 | Status | Verified, unverified, or **quarantined** |
 
-**The editor is the authoring tool.** You create and edit formulas in the same
-interface you use to compute with them. If catalogue files are ever being
-hand-edited at scale, something is missing from the authoring path.
+Formulas are written in the **catalogue-author app** that ships with
+JoveWorks, or by hand in YAML. A student can also type an equation of their
+own into a custom-equation node, save it, and reuse it.
 
-**Units are canonical internally** — mm, N, s, rad, K — and converted at the
-boundary. Angles are radians inside, degrees on screen. Dimensions are enforced
-as port types at connection time, so an error is caught when you wire it, not
-when you read a wrong answer.
+**Units are canonical inside**: mm, N, s, rad, K, converted at the
+boundary. Angles are radians inside and degrees on screen. Dimensions are
+port types, so an error is caught when the wire is made, not when someone
+reads a wrong answer.
 
-**Quarantine is how correctness is protected.** The old formula library silently
-computed wrong answers — around 12 confirmed defective formulas, and no tests at
-all. Here, a formula whose correctness is not signed off, or whose unit tag
-could not be resolved, is marked and **cannot be evaluated**. It is visible, it
-is not silently usable, and it is not silently dropped either.
+**Quarantine protects correctness.** The course's earlier formula library
+silently computed wrong answers: about a dozen confirmed defective formulas,
+and no tests. Here, a formula whose correctness is not signed off, or whose
+unit could not be resolved, is marked and **cannot be evaluated**. It stays
+visible, neither silently usable nor silently dropped.
+
+---
+
+## One tool, many subjects
+
+Nothing in the kernel or editor knows about machine parts. Everything
+specific to a subject lives in a **domain**: a folder of catalogues, sample
+NodeBooks, the HTML book the formulas cite, and, only when the subject needs
+new kinds of node, code.
+
+Most subjects need no code. The photography material in the examples domain
+is one catalogue of lens and exposure formulas and its book, and it supports the same sweeps, checks
+and Best Design decisions as machine design. The shafts domain is the
+example of a domain with code: load and support nodes, a beam solver and a
+drawing of the shaft.
+
+A deployment chooses which domains it includes, so a school builds
+JoveWorks with its own course content and nothing else.
 
 ---
 
 ## How catalogues are shared
 
-This is shaped by a hard constraint: **the Roloff & Matek expressions may not be
-redistributed.**
+This is shaped by a hard constraint: **the Roloff & Matek expressions may not
+be redistributed.**
 
 | Piece | Distribution |
 |---|---|
-| Editor and kernel | Public. Ship with **no textbook content whatsoever** |
-| R&M catalogue | **Restricted.** Reaches students as a file through the course LMS |
+| Editor and kernel | Public. They contain **no textbook content** |
+| R&M catalogue | **Restricted.** Reaches students as a file through the course LMS, or is built into a deployment the school controls |
 | Other sources, own formulas | Unrestricted; a catalogue is just a file |
 
-The app supports multiple catalogues at once, so a course pack, a standards set
-and your own formulas coexist and are told apart by their citation field.
+Several catalogues can be loaded at once, so a course pack, a standards set
+and a student's own formulas coexist, told apart by their citations.
 
-**Saved graphs never embed formulas.** A graph references them by ID, version
-and content hash. Three consequences:
+**Saved graphs never embed formulas.** A graph references each formula by
+ID, version and content hash. Three consequences:
 
 - A graph file can be shared, submitted or committed **without carrying
   restricted content**.
-- Opening a graph against a different catalogue version **warns you** instead of
-  quietly recomputing different numbers.
+- Opening a graph against a changed formula **says so** and offers to update
+  the node, instead of quietly recomputing different numbers.
 - A graph needs its catalogue present to open. That is the deliberate trade.
 
----
-
-## How to contribute
-
-**Right now, the useful contributions are not code.** Nothing is built yet, and
-two content tasks gate formulas reaching students — both need the textbook in
-hand:
-
-- **Defect sign-off.** Confirm the known-wrong formulas against R&M. Triage
-  first: the dimensional checker catches misplaced operators unaided, and the
-  `BallBearing` `is list` bugs are Python type errors with no textbook question
-  attached. Only the remainder needs the book.
-- **Unit-tag sign-off.** About 30 tags could not be machine-parsed. Most have a
-  plausible reading already proposed in ROADMAP.md's content sign-off section
-  and need confirming, not reconstructing.
-
-**The code that exists** followed a deliberate build order: units and
-schema, the base node library, then the kernel — and the UI last. The core is
-testable without any interface, and that is where correctness is won.
-
-**Ground rules that are settled — please do not relitigate them in code:**
-
-- TypeScript throughout, except the one-off Python migration tool.
-- No computer algebra at runtime. Forward evaluation only.
-- Canonical units mm-N-s-rad-K; undeclared units are a hard error.
-- Never surface R&M formula content outside the repository.
-- A defect is reported and signed off — never fixed silently, never carried
-  across silently.
-
-Adding formulas does not mean writing code: author them in the editor.
-
-**Licence:** engine and editor are **MIT**. The R&M catalogue is restricted and
-lives in a **separate private repository** — a repository boundary rather than a
-`.gitignore`, so the restriction cannot be lost to a stray `git add -A`.
-
-**Where to start:** milestone 1 is deliberately narrow — the base node library
-plus the belt chapter's 55 formulas, end to end. Not all 539. If the schema is
-wrong, finding out after 55 formulas costs a morning.
+The restricted catalogue lives in a separate private repository: a
+repository boundary rather than a `.gitignore`, so the restriction cannot be
+lost to a stray `git add -A`.
 
 ---
 
 ## Where the numbers come from
 
-Correctness is checked against the old course notebooks, whose results are
-frozen as fixtures — the belt lab's `i = 4.444`, `v = 7.069 m/s`,
-`F_t = 435.7 N`, or the chain drive's `i = 2.478`, `a = 1007 mm`. The belt set
-is reproduced today, end to end through the kernel. The formulas
-themselves are transcribed by hand from the textbook; the old Python source is
-a reference to read, never a system to run.
+Correctness is checked against the course's earlier notebooks, whose results
+are frozen as test fixtures: the belt lab's `i = 4.444`, `v = 7.069 m/s` and
+`F_t = 435.7 N`, or the chain drive's `i = 2.478` and `a = 1007 mm`. The
+formulas themselves are transcribed by hand from the textbook.
 
 Reproducing those numbers proves the transcription is *faithful*. It does not
-prove a formula is *correct* — the known defects would survive it, because the
-error is in the source. Hence sign-off, hence quarantine, and hence formulas no
-golden exercises stay marked unverified rather than assumed sound.
+prove a formula is *correct*: a defect in the source survives it. Hence
+sign-off, hence quarantine, and hence formulas without a reference result
+stay marked unverified rather than assumed sound.
 
 ---
 
@@ -416,8 +400,7 @@ golden exercises stay marked unverified rather than assumed sound.
 
 | Document | For |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | What's actually still open — content sign-off, milestone 2, the backlog |
-| [CLAUDE.md](CLAUDE.md) | Conventions and the distribution restriction |
-
-Design rationale beyond what's in these documents lives as comments at the
-code site it explains, not in a separate decisions log.
+| [README.md](README.md) | Running JoveWorks for a course |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is organised |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing and changing it |
+| [ROADMAP.md](ROADMAP.md) | Open questions and planned work |
