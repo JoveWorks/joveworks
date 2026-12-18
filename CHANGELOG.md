@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.39.0](https://github.com/JoveWorks/joveworks/compare/v0.38.1...v0.39.0) (2026-12-18)
+
+### Features
+
+* **domains:** add a tolerances domain ([b225d4a](https://github.com/JoveWorks/joveworks/commit/b225d4af52677e1da86cbaaec176e7b86ab757aa))
 ## [0.38.1](https://github.com/JoveWorks/joveworks/compare/v0.38.0...v0.38.1) (2026-12-18)
 
 ### Features
