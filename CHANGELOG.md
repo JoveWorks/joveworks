@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.38.0](https://github.com/JoveWorks/joveworks/compare/v0.37.0...v0.38.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* a build that names its domains in JOVEWORKS_DOMAINS gets
+  photography only by naming `photography`; `examples` no longer includes
+  it. The public site's list is updated.
+
+### Fixes
+
+* **editor:** open the catalogue table's own help from its node ([4670e88](https://github.com/JoveWorks/joveworks/commit/4670e888bc3915cc2ff0bfd3add457503fcddaf4)), references [#table](https://github.com/JoveWorks/joveworks/issues/table) [#catalogue-table](https://github.com/JoveWorks/joveworks/issues/catalogue-table)
+* **editor:** read a rounding remainder at the end of a range as zero ([819ce3a](https://github.com/JoveWorks/joveworks/commit/819ce3a57a1cb50fe90e66cd3e415205b7199fe9))
+* **editor:** stop plot axes printing a unit twice or two units at once ([e48efb4](https://github.com/JoveWorks/joveworks/commit/e48efb4962f05bf5a12ac21592595e8d8772f7e3))
+
+### Refactoring
+
+* **editor:** ship the milling and cantilever examples as domain samples ([4f9cbdc](https://github.com/JoveWorks/joveworks/commit/4f9cbdc6cf49a9c61f0a0081972b83226e8eb2ff))
+* give photography a domain of its own ([a6fc546](https://github.com/JoveWorks/joveworks/commit/a6fc5464638720988494290f652e94abf0ec853e))
+* **kernel:** split evaluate.ts into the pass, its inputs, outputs and result types ([17b7d14](https://github.com/JoveWorks/joveworks/commit/17b7d14e9c65dba955ca3c0eade932ab1be32100))
+* remove exports nothing uses ([92402e9](https://github.com/JoveWorks/joveworks/commit/92402e9e17c254520b8d6c82ca16cdd10bb7088e))
+
+### Documentation
+
+* add ARCHITECTURE.md in place of the per-file guide ([7656e5f](https://github.com/JoveWorks/joveworks/commit/7656e5f35dacb398ff785d231fbed9792995467e))
+* add CONTRIBUTING.md for people changing JoveWorks ([6eb45ff](https://github.com/JoveWorks/joveworks/commit/6eb45ff14330e78fda4fa6433ea8bdfeb1d8c59f))
+* add READMEs for every package and domain, and a domain guide ([df045a8](https://github.com/JoveWorks/joveworks/commit/df045a877799ec0a7fa58aa1d25f40d75e194d89))
+* ask agents not to cite roadmap item numbers in code ([2deae6d](https://github.com/JoveWorks/joveworks/commit/2deae6d261edfd3bbd9d809f527e1c73da9b0514))
+* bring OVERVIEW.md up to date with the tool as built ([84dee78](https://github.com/JoveWorks/joveworks/commit/84dee78b2b59c26ccc22257edd3bd59a0988d749))
+* delete finished plans, reviews and session notes ([922ed68](https://github.com/JoveWorks/joveworks/commit/922ed689d4e3aa4703b390c7857064ea047b0259))
+* drop roadmap item numbers from code comments ([11d818d](https://github.com/JoveWorks/joveworks/commit/11d818d0b8af10b5d344da4cded6ccb27f435de4))
+* **guide:** bring the user guide in line with the editor ([d9df948](https://github.com/JoveWorks/joveworks/commit/d9df948fbe96b93c4a8c3e190ac2b07e141bf189))
+* **guide:** finish checking the user guide against the editor ([066104f](https://github.com/JoveWorks/joveworks/commit/066104fdee73a8c861cea0380e8c86e33f7871b9))
+* **hosting:** describe the Hub only as work in progress ([5027bf8](https://github.com/JoveWorks/joveworks/commit/5027bf8b4bc659d2b723b0852a4a58e2cd6b7b3e))
+* link the domain guide from ARCHITECTURE.md ([1140c3c](https://github.com/JoveWorks/joveworks/commit/1140c3c29276847e61e02b9422172e719406b1cc))
+* move the field-by-field catalogue guide into the docs site ([de7d756](https://github.com/JoveWorks/joveworks/commit/de7d756453befe9a68b74995fc713edfd2c7a157))
+* reduce AGENTS.md to the rules agents need beyond CONTRIBUTING.md ([d74b58a](https://github.com/JoveWorks/joveworks/commit/d74b58adaad80c0bf8b2899150b3a2d866ff405a))
+* rewrite the README for course staff, with new screenshots ([f125910](https://github.com/JoveWorks/joveworks/commit/f12591030428649661c8e6e83c674236c3e4eb95))
+* rewrite the roadmap as open items only ([a9b870d](https://github.com/JoveWorks/joveworks/commit/a9b870d9fad9cdc0e48f850358e98da68401ce74))
+* say what actually enforces the package layering ([7bd0a5a](https://github.com/JoveWorks/joveworks/commit/7bd0a5a823f0326dd92b8dd16790cc695eede31e))
 ## [0.37.0](https://github.com/JoveWorks/joveworks/compare/v0.36.0...v0.37.0) (2026-11-28)
 
 ### ⚠ BREAKING CHANGES
