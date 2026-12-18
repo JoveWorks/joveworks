@@ -102,7 +102,8 @@ for them. Follow [ARCHITECTURE.md § Compatibility](ARCHITECTURE.md#compatibilit
 - Validate with `pnpm build && pnpm test`. Tests that need the private
   catalogue skip without `JOVEWORKS_CATALOGUE`; that is expected.
 - Keep rationale in a comment at the code it explains. Do not add plan,
-  decision or process documents.
+  decision or process documents, and do not cite ROADMAP item numbers in
+  code: items are renumbered and removed when they are done.
 - JoveWorks Hub (the `cloud/`, `hub/` and `viewer/` code) is work in
   progress and not working. Do not extend it or document it beyond saying
   so unless asked.
