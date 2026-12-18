@@ -30,11 +30,24 @@ export function reading(
   return { series, unit: type?.unit ?? canonicalUnit(type?.dimension ?? DIMENSIONLESS) };
 }
 
-/** The extent of a series, in canonical units — `display` converts on the way out. */
+/**
+ * How small an end of a range may be, relative to the range's larger end,
+ * and still be a rounding remainder rather than a value: a moment that is
+ * zero at a free end arrives as 1.8e-12 N·mm beside 16880 N·mm.
+ */
+const RESIDUE = 1e-9;
+
+/**
+ * The extent of a series, in canonical units — `display` converts on the way
+ * out. An end that is zero up to rounding of the series' own magnitude reads
+ * as 0 rather than as a thirteen-digit remainder.
+ */
 export function extent(reading: Reading): readonly [number, number] | undefined {
   if (reading.series.kind !== 'numeric' || reading.series.data.length === 0) return undefined;
-  const { data } = reading.series;
-  return numericExtent(data);
+  const range = numericExtent(reading.series.data);
+  const scale = Math.max(Math.abs(range[0]), Math.abs(range[1]));
+  const snap = (value: number): number => (Math.abs(value) <= scale * RESIDUE ? 0 : value);
+  return [snap(range[0]), snap(range[1])];
 }
 
 /** One line for a node body or a notebook entry. */

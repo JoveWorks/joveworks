@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Axis, NumericSeries } from '@joveworks/kernel';
 import { parseUnit } from '@joveworks/units';
 
-import { summariseCheck } from './values';
+import { summarise, summariseCheck } from './values';
 
 const axis: Axis = { id: 'x', label: 'x', length: 3, order: 0 };
 const mpa = parseUnit('MPa');
@@ -95,5 +95,18 @@ describe('summariseCheck', () => {
   it('returns nothing for an empty series', () => {
     const reading = { series: series([], []), unit: mpa };
     expect(summariseCheck(reading, [])).toEqual([]);
+  });
+});
+
+describe('summarise', () => {
+  const moment = parseUnit('N*mm');
+
+  it('reads a rounding remainder at one end of a range as zero', () => {
+    // The shaft-sizing sample's moment: zero at the free end, up to rounding.
+    expect(summarise({ series: series([-16880, -8000, 1.819e-12]), unit: moment })).toBe(`-16880 ${moment.symbol} … 0 ${moment.symbol}`);
+  });
+
+  it('keeps a small value that is not small against the range', () => {
+    expect(summarise({ series: series([0.002, 0.5, 1]), unit: moment })).toBe(`0.002 ${moment.symbol} … 1 ${moment.symbol}`);
   });
 });
