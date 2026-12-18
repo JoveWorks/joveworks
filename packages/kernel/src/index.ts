@@ -181,7 +181,7 @@ export { toLatex } from './toLatex.js';
 export { WARNING_KINDS } from './warnings.js';
 export type { Warning, WarningKind } from './warnings.js';
 
-// What a domain adds to the kernel (ROADMAP item 19).
+// What a domain adds to the kernel.
 export {
   registerKernelPortKind,
   registerKernelNode,

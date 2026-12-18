@@ -1,6 +1,6 @@
 /*
  * Which domains a build includes, and the Vite plugin that brings in only
- * those (ROADMAP item 19). Runs under Node at config time, for the editor,
+ * those. Runs under Node at config time, for the editor,
  * the tests (`vitest.config.ts`), the docs site (its books) and the
  * catalogue author.
  *

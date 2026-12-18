@@ -1,5 +1,5 @@
 /**
- * What a domain adds to the document and catalogue formats (ROADMAP item 19).
+ * What a domain adds to the document and catalogue formats.
  *
  * The core knows its own node, output and port kinds and nothing else; a
  * domain — the shafts, say — brings more, and this is where it says how they

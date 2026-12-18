@@ -935,7 +935,7 @@ function AppShell(): ReactElement {
 
   // Resolved once for the whole app: the canvas typesets titles by the same
   // rule the NodeBook does, and every figure below `present/` reads its
-  // drawing facts from here rather than from the document (ROADMAP item 38).
+  // drawing facts from here rather than from the document.
   const display = useMemo(
     () => notebookDisplayOf(document, { numberFormat, contourPalette, titleMathRendering, locale }),
     [document, numberFormat, contourPalette, titleMathRendering, locale],

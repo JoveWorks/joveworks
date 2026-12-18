@@ -18,9 +18,6 @@
  * modes plus the decision card — and it is what the docs example
  * (`docs/examples/choosing-an-aperture.md`) walks through, so the numbers
  * asserted here are the numbers documented there.
- *
- * Photography is also simply where this editor's public content is finished:
- * the shaft/beam nodes are still ROADMAP item 48.
  */
 
 import { describe, expect, it } from 'vitest';

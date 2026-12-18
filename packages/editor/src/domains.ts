@@ -1,5 +1,5 @@
 /**
- * The domains this build includes (ROADMAP item 19), registered before
+ * The domains this build includes, registered before
  * anything opens a document or a catalogue — `main.tsx` imports this first,
  * ahead of both routes, so the editor and the published-NodeBook viewer see
  * the same kinds.

@@ -1,5 +1,5 @@
 /**
- * The sample NodeBooks the domains ship (ROADMAP item 19): saved NodeBook
+ * The sample NodeBooks the domains ship: saved NodeBook
  * files a teacher drops into `domains/<name>/samples/` rather than code.
  *
  * - `<id>.nodebook.json` — the NodeBook, exactly as the app saves one. Its

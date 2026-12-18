@@ -1,5 +1,5 @@
 /**
- * What a domain adds to the editor (ROADMAP item 19) — the counterpart of
+ * What a domain adds to the editor — the counterpart of
  * the schema's and kernel's `domain.ts`. The editor knows its own node and
  * output kinds; a domain registers, per kind, how the editor shows it: a
  * canvas view, a fresh node, quick-add and palette entries, help, the

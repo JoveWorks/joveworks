@@ -1,5 +1,5 @@
 /**
- * The shafts domain's presentation part (ROADMAP item 19): the Shaft view
+ * The shafts domain's presentation part: the Shaft view
  * output's name and figure. Registered in every route — the published-
  * NodeBook viewer draws shaft views too — so it imports nothing of the
  * canvas, only `@joveworks/editor/present`.

@@ -141,7 +141,7 @@ function ExampleReport({
   return (
     // `notebook` is what makes this the NodeBook's own typography rather than
     // a lookalike: every result rule in styles.css is scoped to it, and this
-    // viewer draws the same components inside it (ROADMAP item 38).
+    // viewer draws the same components inside it.
     <DisplayProvider value={display}>
     <article className="notebook cloud-report">
       <header className="cloud-report-header">

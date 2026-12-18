@@ -1428,7 +1428,7 @@ describe('range nodes — bounds and count from wired ports', () => {
   });
 });
 
-describe('the Monte Carlo generator and receiver (roadmap #27)', () => {
+describe('the Monte Carlo generator and receiver', () => {
   it('behaves like any other range: an axis, one value per draw, a formula wired downstream', () => {
     const document = documentOf(
       [

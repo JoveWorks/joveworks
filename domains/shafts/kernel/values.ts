@@ -1,5 +1,5 @@
 /**
- * What the shafts domain's structured ports carry (ROADMAP item 19): a load
+ * What the shafts domain's structured ports carry: a load
  * or support on the `load` kind, a whole shaft on the `shaft` kind. Both are
  * registered as structured kinds in `./index.ts`, so the core carries them
  * whole and never broadcasts one into an expression.

@@ -1,5 +1,5 @@
 /**
- * The shafts domain's canvas part (ROADMAP item 19): the Shaft, Support,
+ * The shafts domain's canvas part: the Shaft, Support,
  * Load and Distributed load nodes on the canvas, their palette and quick-add
  * entries, and how a formula node carrying the `shaft:` evaluator shows its
  * ports. Loaded with the editor route only, through

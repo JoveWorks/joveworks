@@ -7,7 +7,7 @@
  * by `present/ResultView` — the same component the editor's NodeBook panel
  * draws through. So a plot here is the author's plot, not a second renderer's
  * impression of it, and the typography is the NodeBook's because the markup
- * and the stylesheet are the NodeBook's (ROADMAP item 38).
+ * and the stylesheet are the NodeBook's.
  *
  * What differs is only what a reader has no business doing: nothing is
  * renamed, no caption is written, no plot is reconfigured, and the marks draw

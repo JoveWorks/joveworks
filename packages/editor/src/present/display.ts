@@ -4,7 +4,7 @@
  * The figures below this file are presentation-only: they draw an evaluated
  * result and nothing else. That is what lets the editor's NodeBook panel and
  * a published NodeBook share them rather than keeping two renderers in sync
- * (ROADMAP item 38). But a figure does need a few facts that live outside its
+ *. But a figure does need a few facts that live outside its
  * result — whether an axis was a logarithmic sweep, what a referenced Check
  * node is called, how this reader writes numbers — and every one of those is
  * a *fact about the display*, not a handle on the graph.

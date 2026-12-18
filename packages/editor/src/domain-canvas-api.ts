@@ -1,5 +1,5 @@
 /**
- * The editor's canvas API for a domain (ROADMAP item 19): what a domain's
+ * The editor's canvas API for a domain: what a domain's
  * `editor.tsx` — its node views, palette and quick-add entries, evaluator
  * hints — may use. Loaded with the editor route only, never in the
  * published-NodeBook viewer. A domain imports it as `@joveworks/editor/canvas`;

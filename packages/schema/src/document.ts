@@ -2346,7 +2346,7 @@ export function serializeDocument(document: GraphDocument): JsonObject {
 }
 
 /**
- * The domains whose node or output kinds a document uses (ROADMAP item 19),
+ * The domains whose node or output kinds a document uses,
  * by name — written beside the nodes when it is saved, so a build without one
  * of them can say which domain the NodeBook needs rather than only that a
  * kind is unknown. Derived on every save, never kept on the document itself.

@@ -1,5 +1,5 @@
 /**
- * The editor's presentation API for a domain (ROADMAP item 19): what a
+ * The editor's presentation API for a domain: what a
  * domain's `present.tsx` — its output figures and names — may use. Safe for
  * the published-NodeBook viewer: nothing here reaches the canvas or React
  * Flow (the bundle guard in `vite.config.ts` checks). A domain imports it as

@@ -1,5 +1,5 @@
 /**
- * Evaluating the shafts domain (ROADMAP item 19): the Load, Distributed
+ * Evaluating the shafts domain: the Load, Distributed
  * load, Support and Shaft nodes, the `shaft:` formula evaluator that draws
  * diagrams and reports reactions, and the Shaft view output. Moved verbatim
  * from the core's `evaluate.ts`; `./index.ts` registers these with the

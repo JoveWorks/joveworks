@@ -1,5 +1,5 @@
 /**
- * The shafts domain's kernel entry (ROADMAP item 19): everything in it that
+ * The shafts domain's kernel entry: everything in it that
  * runs without React — the Shaft, Support, Load and Distributed load nodes,
  * the `load` and `shaft` port kinds, the `shaft:` evaluator and the Shaft
  * view, for the formats and the kernel — registered as this module loads.

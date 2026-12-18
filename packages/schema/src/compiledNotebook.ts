@@ -5,7 +5,7 @@ import type { JsonObject, JsonValue } from './json.js';
  * documents.
  *
  * Carries everything the shared presentation components need to draw a
- * NodeBook exactly as its author saw it (ROADMAP item 38): the display
+ * NodeBook exactly as its author saw it: the display
  * settings it was written under, how each swept axis was authored, and the
  * titles of the Check nodes composite results reference.
  */

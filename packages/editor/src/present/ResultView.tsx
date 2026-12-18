@@ -5,7 +5,7 @@
  * used to draw results themselves, and the three drifted: the same check read
  * three ways, and a published plot arrived as a hand-rolled SVG that shared
  * nothing with the chart the author had signed off on. This is that renderer,
- * once (ROADMAP item 38).
+ * once.
  *
  * It is presentation-only. It takes an evaluated `OutputResult`, a title
  * already decided by its caller, and the display facts a figure cannot read

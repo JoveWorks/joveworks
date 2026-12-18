@@ -20,7 +20,7 @@ const { version } = JSON.parse(readFileSync(rootPackageJson, 'utf-8')) as { vers
  *
  * It was 250 KiB when the viewer drew its own results — a hand-rolled SVG
  * line plot and some markup that resembled the NodeBook. A published NodeBook
- * now draws through the NodeBook's own components (ROADMAP item 38), so it
+ * now draws through the NodeBook's own components, so it
  * carries what drawing a real figure costs: Observable Plot and its d3
  * modules, KaTeX for typeset titles, and the kernel's indexing and
  * mark-matching helpers. That is the price of the report being the author's
@@ -31,7 +31,7 @@ const VIEWER_BUDGET = 360 * 1024;
 
 /*
  * Catalogues and books used to be dropped into `packages/editor/src/catalogues/`;
- * they now live in a domain folder, `domains/<name>/` (ROADMAP item 19). A
+ * they now live in a domain folder, `domains/<name>/`. A
  * school's build that still copies files to the old place would otherwise
  * build without its catalogue and say nothing, so refuse it instead.
  */

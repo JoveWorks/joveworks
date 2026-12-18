@@ -1,5 +1,5 @@
 /**
- * What a domain adds to the kernel (ROADMAP item 19) — the counterpart of
+ * What a domain adds to the kernel — the counterpart of
  * the schema's `domain.ts`, which adds the same kinds to the formats.
  *
  * The kernel knows its own node and output kinds and nothing else. A domain

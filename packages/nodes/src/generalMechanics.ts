@@ -4,7 +4,7 @@
  * yield; and the strength-of-materials steps of any round section — second
  * moments of area, polar moments, and the bending, torsional and direct
  * shear stresses. They shipped in the Shafts catalogue until the shafts
- * became a domain of their own (ROADMAP item 19), and both the shafts and
+ * became a domain of their own, and both the shafts and
  * the examples' cantilever use them, so they belong to neither. Their ids,
  * versions and hashes are unchanged (pinned in `catalogue.test.ts`), so a
  * NodeBook saved against them still resolves exactly.

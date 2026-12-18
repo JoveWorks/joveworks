@@ -305,7 +305,7 @@ export type {
   EncodedNumber,
 } from './compiledNotebook.js';
 
-// What a domain adds to the formats (ROADMAP item 19).
+// What a domain adds to the formats.
 export {
   registerDomainNode,
   registerDomainOutput,

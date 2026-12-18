@@ -4769,7 +4769,7 @@ aside.bottom .palette-list section {
 
   /* A wide sweep can render its plot or heatmap wider than one printed page
      (a many-facet Feasibility figure, an unbounded-by-design width per
-     897e2f6/ROADMAP #46) — the screen copes by scrolling the figure
+     897e2f6) — the screen copes by scrolling the figure
      sideways (`overflow-x: auto`, styles.css above), which a printed page
      cannot do. Scale the chart's own SVG down to the page width instead;
      every chart keeps a `viewBox` matching its pixel size (Observable Plot's

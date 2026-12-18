@@ -1,7 +1,7 @@
 /**
  * What a hovered port or wire reaches across the whole graph, not just one
  * wire away — the canvas rings these nodes more quietly than the direct
- * neighbours (ROADMAP item 17).
+ * neighbours.
  *
  * The first hop is port-exact: it follows only the wires on the hovered port.
  * Every hop after that is node-level: a node reached downstream counts all of

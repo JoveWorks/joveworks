@@ -15,7 +15,7 @@
  * The chain is keyed by the version a step upgrades *from*. Every version
  * that has ever shipped and been superseded must have an entry — including a
  * version that needed no transformation, because the schema was *widened*
- * rather than replaced (ROADMAP item 17's multi-output lesson: a one-output
+ * rather than replaced (the multi-output lesson: a one-output
  * formula record still parsed, serialized and **hashed** unchanged when
  * `output` grew from an object to `object | object[]`). Recording that as an
  * explicit no-op step (with a comment saying why) is what turns "we got

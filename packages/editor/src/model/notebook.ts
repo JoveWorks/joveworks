@@ -129,7 +129,7 @@ export function withSliderValue(
  * This is the *only* place a figure's drawing decisions are traced back to
  * the graph. Beyond it the presentation layer sees resolved values, which is
  * what lets the same components draw a published NodeBook that carries no
- * graph at all (`present/display.ts`, ROADMAP item 38).
+ * graph at all (`present/display.ts`).
  */
 export function notebookDisplayOf(
   document: GraphDocument,

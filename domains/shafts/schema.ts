@@ -1,5 +1,5 @@
 /**
- * The shafts domain's part of the formats (ROADMAP item 19): Shaft, Support,
+ * The shafts domain's part of the formats: Shaft, Support,
  * Load and Distributed load nodes, the Shaft view output, the `load` and
  * `shaft` port kinds and the `shaft:` formula evaluator — everything the
  * formats know about shafts. It adds its

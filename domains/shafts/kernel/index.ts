@@ -1,5 +1,5 @@
 /**
- * The shafts domain's part of the kernel (ROADMAP item 19): typing and
+ * The shafts domain's part of the kernel: typing and
  * evaluating the Load, Distributed load, Support and Shaft nodes, the
  * `shaft:` formula evaluator, and the Shaft view output, registered through
  * the kernel's `domain.ts`. Part of the shafts domain; `../kernel.ts`

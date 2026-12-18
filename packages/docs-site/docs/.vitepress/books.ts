@@ -2,7 +2,7 @@
  * The books the bundled catalogues cite, published under /docs/books/.
  *
  * A catalogue's book lives in its domain's `books/` folder
- * (`domains/<name>/books/`, ROADMAP item 19): an `.html` file —
+ * (`domains/<name>/books/`): an `.html` file —
  * `photography.html` for `photography.json` — or, for a book of several
  * pages with its own stylesheet and figures, a folder with an `index.html`. Each is published under its own name, so several catalogue
  * files can share one book: the chapters of a textbook all citing `rm/`.

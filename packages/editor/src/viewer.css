@@ -3,7 +3,7 @@
  *
  * Everything about how a NodeBook *reads* — its type, its results, its
  * figures, its print rules — comes from `styles.css`, which this page loads
- * and whose `.notebook` scope its markup carries (ROADMAP item 38). What is
+ * and whose `.notebook` scope its markup carries. What is
  * left here is the frame around that: a sheet of paper centred in a window,
  * a masthead, and the states of a control that has to fetch its calculation
  * before it can move.
