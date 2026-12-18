@@ -117,10 +117,9 @@ browser at one address, so decide your deployment's URL before announcing it.
 
 ### Optional services
 
-- **JoveWorks Hub** is a separate service for short course links, published
-  NodeBooks (with interactive sliders) and cloud-saved workspaces. Without it
-  the cloud features are compiled out and the app makes no outbound requests.
-  See [HOSTING.md § Cloud features](HOSTING.md#cloud-features).
+- **JoveWorks Hub**, a companion service for sharing and publishing
+  NodeBooks, is work in progress and not available yet. Builds leave it out,
+  and the app makes no outbound requests.
 - **Analytics** are off unless enabled at build time; they are aggregate and
   cookieless. See [docs/analytics.md](docs/analytics.md).
 
