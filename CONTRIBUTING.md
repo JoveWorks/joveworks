@@ -42,7 +42,7 @@ pnpm dev        # the editor, at http://localhost:5173/, with the example domain
 | `pnpm docs:dev` | The documentation site (VitePress) |
 | `pnpm author:dev` | The catalogue-author app |
 | `pnpm dev:all` | All three at once |
-| `pnpm build` | `tsc -b` over every package. Also enforces the package dependency direction: an import the project references do not allow fails here |
+| `pnpm build` | `tsc -b` over every package and domain. Also enforces the dependency direction: importing a package that is not in the importer's `dependencies` fails here |
 | `pnpm test` | Vitest, once. `pnpm test:watch` keeps it running |
 | `pnpm build:bundle` | The complete static site in `packages/editor/build/`, as a release builds it. Its settings are in [HOSTING.md](HOSTING.md) |
 

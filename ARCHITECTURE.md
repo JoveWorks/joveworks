@@ -25,9 +25,12 @@ particular choice lives in a comment at that file, not here.
                          editor part: also the editor's domain API)
 ```
 
-Each package is a TypeScript project, and `tsconfig.json` references are the
-only dependencies it may have, so `pnpm build` (`tsc -b`) fails on an import
-that goes the wrong way. The rule the layering protects: **nothing below the
+A package can import only the workspace packages its `package.json` lists
+as dependencies: pnpm installs each package's dependencies in isolation, so
+any other import fails to resolve and `pnpm build` (`tsc -b`) reports it.
+`test/project-references.test.ts` checks that this enforcement still holds.
+A domain is a folder rather than a package, and the `paths` in its
+`tsconfig.json` are the only packages it can reach. The rule the layering protects: **nothing below the
 editor knows about React, the browser, or any domain.** The kernel can be
 tested, and a NodeBook evaluated, with no interface at all.
 
