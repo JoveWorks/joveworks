@@ -5,9 +5,7 @@ import { exampleIdFromUrl, urlForExample } from './exampleUrl';
 describe('example notebook URLs', () => {
   it('recognises a known example', () => {
     expect(exampleIdFromUrl(new URL('https://example.test/app/?example=belt-lab'))).toBe('belt-lab');
-    expect(exampleIdFromUrl(new URL('https://example.test/?example=milling-power-envelope'))).toBe(
-      'milling-power-envelope',
-    );
+    expect(exampleIdFromUrl(new URL('https://example.test/?example=pad-pressure'))).toBe('pad-pressure');
     expect(exampleIdFromUrl(new URL('https://example.test/?example=platform-footprint'))).toBe(
       'platform-footprint',
     );

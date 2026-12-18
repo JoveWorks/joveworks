@@ -1,0 +1,12 @@
+{
+  "tour": {
+    "title": "Cantilever — hollow sections",
+    "opening": "This example compares five standard hollow-section diameters for the deflection of a loaded steel cantilever.",
+    "inputTarget": "[data-tour=\"input-d_o\"]",
+    "inputTitle": "Sweep sizes you can select",
+    "inputBody": "Outer diameter is an explicit list of standard sizes. The inner diameter is derived from it and the wall thickness, so the geometry stays consistent.",
+    "studyTitle": "One sweep, several views",
+    "studyBody": "The varying diameter propagates through section inertia and beam deflection. Table, plot and check nodes all read that same evaluated sweep.",
+    "resultBody": "The plot shows sensitivity and the limit crossing; the table preserves the exact candidates. Together they show why only the largest listed section passes."
+  }
+}

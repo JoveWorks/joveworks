@@ -6,7 +6,7 @@ condition:
 > How quickly can a pocket be rough-milled without exceeding the spindle's
 > power or torque limit?
 
-Open it from **Help → Examples → Pocket milling — power envelope**. It uses the
+Open it from **Help → More examples → Pocket milling — power envelope**. It uses the
 public Machining catalogue bundled with JoveWorks; no course catalogue is
 required.
 

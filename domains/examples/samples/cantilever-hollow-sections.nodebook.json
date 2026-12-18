@@ -1,0 +1,611 @@
+{
+  "schemaVersion": 1,
+  "id": "cantilever-hollow-sections",
+  "title": "Cantilever — hollow sections",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "d_o",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Outer diameter d_o",
+      "value": {
+        "kind": "list",
+        "values": [
+          30,
+          40,
+          50,
+          60,
+          80
+        ],
+        "unit": "mm"
+      },
+      "axisLabel": "d_o"
+    },
+    {
+      "kind": "input",
+      "id": "t",
+      "position": {
+        "x": 0,
+        "y": 165
+      },
+      "label": "Wall thickness t",
+      "value": {
+        "kind": "list",
+        "values": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "unit": "mm"
+      },
+      "axisLabel": "t"
+    },
+    {
+      "kind": "input",
+      "id": "two",
+      "position": {
+        "x": 0,
+        "y": 330
+      },
+      "label": "2 (wall thickness on both sides)",
+      "value": {
+        "kind": "scalar",
+        "value": 2,
+        "unit": ""
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "twice_t",
+      "position": {
+        "x": 275,
+        "y": 165
+      },
+      "formula": {
+        "id": "base.math.multiply",
+        "version": 1,
+        "hash": "3cebf8417280416e"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "d_i",
+      "position": {
+        "x": 495,
+        "y": 110
+      },
+      "formula": {
+        "id": "base.math.subtract",
+        "version": 1,
+        "hash": "cf2397ba83fc150a"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "I",
+      "position": {
+        "x": 770,
+        "y": 0
+      },
+      "formula": {
+        "id": "mechanics.beam.moment-of-inertia-hollow-circle",
+        "version": 1,
+        "hash": "ea8f90077578aa6e"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "quarter_pi",
+      "position": {
+        "x": 275,
+        "y": 1155
+      },
+      "label": "π/4",
+      "value": {
+        "kind": "scalar",
+        "value": 0.7853981633974483,
+        "unit": ""
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "do_sq",
+      "position": {
+        "x": 495,
+        "y": 880
+      },
+      "formula": {
+        "id": "base.math.multiply",
+        "version": 1,
+        "hash": "3cebf8417280416e"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "di_sq",
+      "position": {
+        "x": 495,
+        "y": 1045
+      },
+      "formula": {
+        "id": "base.math.multiply",
+        "version": 1,
+        "hash": "3cebf8417280416e"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sq_diff",
+      "position": {
+        "x": 770,
+        "y": 935
+      },
+      "formula": {
+        "id": "base.math.subtract",
+        "version": 1,
+        "hash": "cf2397ba83fc150a"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "area",
+      "position": {
+        "x": 990,
+        "y": 1045
+      },
+      "formula": {
+        "id": "base.math.multiply",
+        "version": 1,
+        "hash": "3cebf8417280416e"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "F",
+      "position": {
+        "x": 0,
+        "y": 440
+      },
+      "label": "Tip load F",
+      "value": {
+        "kind": "slider",
+        "value": 500,
+        "min": 100,
+        "max": 1000,
+        "unit": "N"
+      },
+      "exposeInNotebook": true
+    },
+    {
+      "kind": "input",
+      "id": "L",
+      "position": {
+        "x": 0,
+        "y": 605
+      },
+      "label": "Beam length L",
+      "value": {
+        "kind": "scalar",
+        "value": 1000,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "E",
+      "position": {
+        "x": 0,
+        "y": 715
+      },
+      "label": "Young's modulus E (steel)",
+      "value": {
+        "kind": "scalar",
+        "value": 210000,
+        "unit": "MPa"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "delta",
+      "position": {
+        "x": 990,
+        "y": 385
+      },
+      "formula": {
+        "id": "mechanics.beam.cantilever-deflection",
+        "version": 1,
+        "hash": "5186bfb87223e57a"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_table",
+      "position": {
+        "x": 1265,
+        "y": 0
+      },
+      "frameId": "sections",
+      "label": "Section results",
+      "output": {
+        "kind": "table",
+        "columns": [
+          "d_o",
+          "t",
+          "A",
+          "delta"
+        ]
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_plot",
+      "position": {
+        "x": 1265,
+        "y": 220
+      },
+      "frameId": "sections",
+      "label": "Deflection against outer diameter",
+      "output": {
+        "kind": "plot",
+        "x": "d_o",
+        "threshold": {
+          "value": 3.333,
+          "unit": "mm"
+        },
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_check",
+      "position": {
+        "x": 1265,
+        "y": 385
+      },
+      "frameId": "sections",
+      "label": "Within the L/300 deflection limit",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 3.333,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_pareto",
+      "position": {
+        "x": 1265,
+        "y": 605
+      },
+      "frameId": "sections",
+      "label": "Material against deflection",
+      "output": {
+        "kind": "pareto",
+        "checks": [
+          "out_check"
+        ],
+        "xDirection": "minimize",
+        "yDirection": "minimize"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "t.value->twice_t.a",
+      "from": {
+        "node": "t",
+        "port": "value"
+      },
+      "to": {
+        "node": "twice_t",
+        "port": "a"
+      }
+    },
+    {
+      "id": "two.value->twice_t.b",
+      "from": {
+        "node": "two",
+        "port": "value"
+      },
+      "to": {
+        "node": "twice_t",
+        "port": "b"
+      }
+    },
+    {
+      "id": "d_o.value->d_i.a",
+      "from": {
+        "node": "d_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "d_i",
+        "port": "a"
+      }
+    },
+    {
+      "id": "twice_t.product->d_i.b",
+      "from": {
+        "node": "twice_t",
+        "port": "product"
+      },
+      "to": {
+        "node": "d_i",
+        "port": "b"
+      }
+    },
+    {
+      "id": "d_o.value->I.d_o",
+      "from": {
+        "node": "d_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "I",
+        "port": "d_o"
+      }
+    },
+    {
+      "id": "d_i.difference->I.d_i",
+      "from": {
+        "node": "d_i",
+        "port": "difference"
+      },
+      "to": {
+        "node": "I",
+        "port": "d_i"
+      }
+    },
+    {
+      "id": "F.value->delta.F",
+      "from": {
+        "node": "F",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "F"
+      }
+    },
+    {
+      "id": "L.value->delta.L",
+      "from": {
+        "node": "L",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "L"
+      }
+    },
+    {
+      "id": "E.value->delta.E",
+      "from": {
+        "node": "E",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "E"
+      }
+    },
+    {
+      "id": "I.I->delta.I",
+      "from": {
+        "node": "I",
+        "port": "I"
+      },
+      "to": {
+        "node": "delta",
+        "port": "I"
+      }
+    },
+    {
+      "id": "d_o.value->do_sq.a",
+      "from": {
+        "node": "d_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "do_sq",
+        "port": "a"
+      }
+    },
+    {
+      "id": "d_o.value->do_sq.b",
+      "from": {
+        "node": "d_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "do_sq",
+        "port": "b"
+      }
+    },
+    {
+      "id": "d_i.difference->di_sq.a",
+      "from": {
+        "node": "d_i",
+        "port": "difference"
+      },
+      "to": {
+        "node": "di_sq",
+        "port": "a"
+      }
+    },
+    {
+      "id": "d_i.difference->di_sq.b",
+      "from": {
+        "node": "d_i",
+        "port": "difference"
+      },
+      "to": {
+        "node": "di_sq",
+        "port": "b"
+      }
+    },
+    {
+      "id": "do_sq.product->sq_diff.a",
+      "from": {
+        "node": "do_sq",
+        "port": "product"
+      },
+      "to": {
+        "node": "sq_diff",
+        "port": "a"
+      }
+    },
+    {
+      "id": "di_sq.product->sq_diff.b",
+      "from": {
+        "node": "di_sq",
+        "port": "product"
+      },
+      "to": {
+        "node": "sq_diff",
+        "port": "b"
+      }
+    },
+    {
+      "id": "sq_diff.difference->area.a",
+      "from": {
+        "node": "sq_diff",
+        "port": "difference"
+      },
+      "to": {
+        "node": "area",
+        "port": "a"
+      }
+    },
+    {
+      "id": "quarter_pi.value->area.b",
+      "from": {
+        "node": "quarter_pi",
+        "port": "value"
+      },
+      "to": {
+        "node": "area",
+        "port": "b"
+      }
+    },
+    {
+      "id": "area.product->out_pareto.x",
+      "from": {
+        "node": "area",
+        "port": "product"
+      },
+      "to": {
+        "node": "out_pareto",
+        "port": "x"
+      }
+    },
+    {
+      "id": "delta.delta->out_pareto.y",
+      "from": {
+        "node": "delta",
+        "port": "delta"
+      },
+      "to": {
+        "node": "out_pareto",
+        "port": "y"
+      }
+    },
+    {
+      "id": "d_o.value->out_table.d_o",
+      "from": {
+        "node": "d_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "d_o"
+      }
+    },
+    {
+      "id": "t.value->out_table.t",
+      "from": {
+        "node": "t",
+        "port": "value"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "t"
+      }
+    },
+    {
+      "id": "area.product->out_table.A",
+      "from": {
+        "node": "area",
+        "port": "product"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "A"
+      }
+    },
+    {
+      "id": "delta.delta->out_table.delta",
+      "from": {
+        "node": "delta",
+        "port": "delta"
+      },
+      "to": {
+        "node": "out_table",
+        "port": "delta"
+      }
+    },
+    {
+      "id": "delta.delta->out_plot.value",
+      "from": {
+        "node": "delta",
+        "port": "delta"
+      },
+      "to": {
+        "node": "out_plot",
+        "port": "value"
+      }
+    },
+    {
+      "id": "delta.delta->out_check.value",
+      "from": {
+        "node": "delta",
+        "port": "delta"
+      },
+      "to": {
+        "node": "out_check",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "sections",
+      "title": "Cantilever beam — hollow circular sections",
+      "note": "Tip deflection of a steel cantilever over five outer diameters and four wall thicknesses. Cross-section area stands in for mass: one material, one length, so the section that uses less metal is the lighter beam. Only six of the twenty sections meet the L/300 = 3.33 mm serviceability limit at the authored 500 N tip load; the rest are drawn hollow on the front and never compete. Of the six, four are worth arguing about and two are simply beaten — an 80 mm tube with a 2 mm wall (candidate A) is both lighter and stiffer than a 60 mm tube with a 4 mm wall, which is the reason bicycles and aircraft are built from large thin tubes rather than small thick ones. Along the front itself there is no such free lunch: past candidate A every millimetre of deflection costs metal. Drag the tip load to test that assumption — the front moves with it, and the marked candidate can stop passing. Beam length stays fixed at 1000 mm, so the displayed limit remains consistent.",
+      "position": {
+        "x": 1155,
+        "y": -55
+      },
+      "size": {
+        "width": 420,
+        "height": 980
+      }
+    }
+  ],
+  "marks": [
+    {
+      "at": {
+        "d_o": 80,
+        "t": 2
+      }
+    }
+  ]
+}
+

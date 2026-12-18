@@ -16,9 +16,8 @@ import type { GraphDocument, OutputNode } from '@joveworks/schema';
 import { analyse } from '../model/analysis';
 import { builtInCatalogues } from '../model/catalogues';
 import { DEFAULT_NUMBER_FORMAT_SETTINGS, toUnitsFormat } from '../model/numberFormat';
+import { domainSample } from '../model/domainSamples';
 import {
-  cantileverHollowSections,
-  millingPowerEnvelope,
   padPressure,
   platformFootprint,
   reliabilityLoadStrength,
@@ -207,11 +206,13 @@ export function CloudMaterialViewer(): ReactElement {
   };
   const examples = useMemo<readonly CloudExample[]>(() => {
     const catalogues = builtInCatalogues();
+    // A domain's sample, when the build includes its domain.
+    const fromDomain = (id: string) => (_catalogues: unknown, locale: 'en') => domainSample(id)?.document(locale);
     const candidates = [
       ['platform', 'Choose a safe platform size', 'A decision-focused sweep and threshold.', platformFootprint],
       ['pad', 'Pad pressure sweep', 'See a range propagate to a design limit.', padPressure],
-      ['cantilever', 'Cantilever — hollow sections', 'Compare a public mechanics catalogue study.', cantileverHollowSections],
-      ['milling', 'Pocket milling — power envelope', 'A multi-output machining study.', millingPowerEnvelope],
+      ['cantilever', 'Cantilever — hollow sections', 'Compare a public mechanics catalogue study.', fromDomain('cantilever-hollow-sections')],
+      ['milling', 'Pocket milling — power envelope', 'A multi-output machining study.', fromDomain('milling-power-envelope')],
       ['reliability', 'Load against strength', 'Pf, interval, beta, distribution, and convergence.', reliabilityLoadStrength],
     ] as const;
     return candidates.flatMap(([id, title, summary, make]) => {

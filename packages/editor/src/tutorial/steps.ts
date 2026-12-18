@@ -130,26 +130,6 @@ const EXAMPLE_COPY = {
     studyBody: 'The graph derives contact pressure and compliance, then compares the minimum required fit against the maximum the hub permits.',
     resultBody: 'The notebook gathers the design force, contact pressure, interference limits and tolerance split into the values needed to select a fit.',
   },
-  'cantilever-hollow-sections': {
-    title: 'Cantilever — hollow sections',
-    opening: 'This example compares five standard hollow-section diameters for the deflection of a loaded steel cantilever.',
-    inputTarget: '[data-tour="input-d_o"]',
-    inputTitle: 'Sweep sizes you can select',
-    inputBody: 'Outer diameter is an explicit list of standard sizes. The inner diameter is derived from it and the wall thickness, so the geometry stays consistent.',
-    studyTitle: 'One sweep, several views',
-    studyBody: 'The varying diameter propagates through section inertia and beam deflection. Table, plot and check nodes all read that same evaluated sweep.',
-    resultBody: 'The plot shows sensitivity and the limit crossing; the table preserves the exact candidates. Together they show why only the largest listed section passes.',
-  },
-  'milling-power-envelope': {
-    title: 'Pocket milling — power envelope',
-    opening: 'This example studies productivity against a milling machine’s power and torque limits over a two-dimensional parameter grid.',
-    inputTarget: '[data-tour="input-f_z"]',
-    inputTitle: 'The first study axis',
-    inputBody: 'Chip load is an explicit list of candidate values. Radial engagement is a second list, so downstream values broadcast over every pair.',
-    studyTitle: 'Two sweeps form a design grid',
-    studyBody: 'Feed, removal rate, power, torque and cutting time are evaluated for the full chip-load × engagement grid without duplicating the graph.',
-    resultBody: 'Read the power and torque contours together: their thresholds carve out the feasible region, while the productivity plot shows what is gained inside it.',
-  },
 } as const satisfies Readonly<Record<string, ExampleTutorialCopy>>;
 
 export type TutorialExampleId = keyof typeof EXAMPLE_COPY;

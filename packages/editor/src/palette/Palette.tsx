@@ -435,7 +435,7 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
         distribution: 'uniform',
         min: 0,
         max: 1,
-        // Matches whatever count is already in use (ROADMAP.md #31) so a
+        // Matches whatever count is already in use so a
         // freshly dropped generator never disagrees with one already on the
         // canvas.
         count: monteCarloSampleCount(current),
@@ -451,7 +451,7 @@ export function Palette({ onClose }: { readonly onClose: () => void }): ReactEle
         kind: 'monteCarloReceiver',
         id,
         label: id,
-        // Matches whatever limit is already in use (ROADMAP.md #31), the
+        // Matches whatever limit is already in use, the
         // same treatment a freshly dropped generator's count gets.
         sampleLimit: monteCarloSampleLimit(current),
         position: position(),

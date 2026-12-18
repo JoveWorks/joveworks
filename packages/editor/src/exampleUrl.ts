@@ -5,8 +5,6 @@ export const EXAMPLE_IDS = [
   'reliability-load-strength',
   'belt-lab',
   'pressfit-lab',
-  'cantilever-hollow-sections',
-  'milling-power-envelope',
 ] as const;
 
 /** A built-in example's id. A domain's sample has its own (`model/domainSamples.ts`). */

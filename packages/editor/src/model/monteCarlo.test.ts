@@ -246,7 +246,7 @@ describe('batchSizeAt', () => {
   });
 });
 
-describe('monteCarloSampleCount (ROADMAP.md #31)', () => {
+describe('monteCarloSampleCount', () => {
   it('reads the count off the first generator in document order', () => {
     const document = doc([generator('g1', 100), generator('g2', 50)], []);
     expect(monteCarloSampleCount(document)).toBe(100);
@@ -257,7 +257,7 @@ describe('monteCarloSampleCount (ROADMAP.md #31)', () => {
   });
 });
 
-describe('setMonteCarloSampleCount (ROADMAP.md #31)', () => {
+describe('setMonteCarloSampleCount', () => {
   it('sets every generator to the same count, leaving other nodes alone', () => {
     const document = doc([generator('g1', 100), generator('g2', 50), receiver('r')], []);
     const next = setMonteCarloSampleCount(document, 40);
@@ -267,7 +267,7 @@ describe('setMonteCarloSampleCount (ROADMAP.md #31)', () => {
   });
 });
 
-describe('monteCarloSampleLimit (ROADMAP.md #31)', () => {
+describe('monteCarloSampleLimit', () => {
   it('reads the limit off the first receiver in document order', () => {
     const document = doc([receiver('r1', 200), receiver('r2', 500)], []);
     expect(monteCarloSampleLimit(document)).toBe(200);
@@ -278,7 +278,7 @@ describe('monteCarloSampleLimit (ROADMAP.md #31)', () => {
   });
 });
 
-describe('setMonteCarloSampleLimit (ROADMAP.md #31)', () => {
+describe('setMonteCarloSampleLimit', () => {
   it('sets every receiver to the same limit, leaving other nodes alone', () => {
     const document = doc([generator('g', 100), receiver('r1', 200), receiver('r2', 500)], []);
     const next = setMonteCarloSampleLimit(document, 40);

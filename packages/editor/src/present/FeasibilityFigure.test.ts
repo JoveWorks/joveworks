@@ -63,7 +63,7 @@ describe('feasibilityPlotWidth', () => {
   // `feasibilityPlotWidth`'s own comment). A facet panel's floor is
   // unchanged.
   it('grows the single-panel width with the tick count once ticks exceed its floor', () => {
-    // ROADMAP.md #46: a flat 360px plot crowded 10+ tick labels from a
+    // A flat 360px plot crowded 10+ tick labels from a
     // two-input sweep into collision with each other and the axis title.
     expect(feasibilityPlotWidth(20, undefined)).toBeGreaterThan(feasibilityPlotWidth(3, undefined));
     // Same 22px-per-tick rate a facet panel uses past its own floor, not a

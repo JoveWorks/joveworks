@@ -1,0 +1,12 @@
+{
+  "tour": {
+    "title": "Pocket milling — power envelope",
+    "opening": "This example studies productivity against a milling machine’s power and torque limits over a two-dimensional parameter grid.",
+    "inputTarget": "[data-tour=\"input-f_z\"]",
+    "inputTitle": "The first study axis",
+    "inputBody": "Chip load is an explicit list of candidate values. Radial engagement is a second list, so downstream values broadcast over every pair.",
+    "studyTitle": "Two sweeps form a design grid",
+    "studyBody": "Feed, removal rate, power, torque and cutting time are evaluated for the full chip-load × engagement grid without duplicating the graph.",
+    "resultBody": "Read the power and torque contours together: their thresholds carve out the feasible region, while the productivity plot shows what is gained inside it."
+  }
+}

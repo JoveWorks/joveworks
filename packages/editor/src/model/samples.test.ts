@@ -31,8 +31,6 @@ import { availableDomainSamples } from './domainSamples';
 import { GAP } from './layout-constants';
 import {
   beltLab,
-  cantileverHollowSections,
-  millingPowerEnvelope,
   monteCarloClearance,
   padPressure,
   platformFootprint,
@@ -107,31 +105,14 @@ describe('the samples the editor opens with', () => {
     expect(analysis.states.get('watch') ?? 'ok').toBe('ok');
   });
 
-  it('offers the milling power-envelope study from the bundled public catalogue', () => {
-    expect(millingPowerEnvelope(PUBLIC_CATALOGUES)).toBeDefined();
-  });
-
-  it('uses the machining-material library for its cutting-force estimate', () => {
-    const example = millingPowerEnvelope(PUBLIC_CATALOGUES);
-    expect(example?.nodes.some((node) => node.id === 'material' && node.kind === 'formula')).toBe(true);
-    expect(example?.edges.some((edge) => edge.from.node === 'material' && edge.from.port === 'k_c' && edge.to.node === 'cutting_power')).toBe(true);
-  });
-
   it('exposes a curated set of sliders and evaluates every travel endpoint', () => {
     const examples = [
       padPressure(PUBLIC_CATALOGUES),
       platformFootprint(PUBLIC_CATALOGUES),
-      cantileverHollowSections(PUBLIC_CATALOGUES),
-      millingPowerEnvelope(PUBLIC_CATALOGUES),
     ];
     const expected = [
       ['F', 'L'],
       ['load', 'length'],
-      // The cantilever's wall thickness became a swept axis, so the tip load is
-      // its one exposed control — and the better one to drag: it moves the whole
-      // Pareto front rather than walking along it.
-      ['F'],
-      ['a_p', 'eta'],
     ];
 
     examples.forEach((example, exampleIndex) => {
@@ -158,7 +139,7 @@ describe('the samples the editor opens with', () => {
   });
 
   it('snaps example nodes and sections to the canvas grid', () => {
-    const example = millingPowerEnvelope(PUBLIC_CATALOGUES);
+    const example = platformFootprint(PUBLIC_CATALOGUES);
     expect(example).toBeDefined();
     const aligned = (value: number): boolean => Number.isInteger(value / GAP);
     for (const node of example?.nodes ?? []) {
@@ -169,67 +150,6 @@ describe('the samples the editor opens with', () => {
       expect(aligned(frame.position.x)).toBe(true);
       expect(aligned(frame.position.y)).toBe(true);
     }
-  });
-});
-
-describe('the milling power-envelope study through the editor', () => {
-  it('evaluates its 5 × 4 grid and crosses both spindle constraints', () => {
-    const document = millingPowerEnvelope(PUBLIC_CATALOGUES);
-    expect(document).toBeDefined();
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
-
-    const removalRate = analysis.evaluation?.values.get('removal_rate.Q');
-    expect(removalRate?.kind).toBe('numeric');
-    expect(removalRate?.kind === 'numeric' && removalRate.data).toHaveLength(20);
-    const rates =
-      removalRate?.kind === 'numeric'
-        ? removalRate.data.map((value) => fromCanonical(value, parseUnit('cm³/min')))
-        : [];
-    expect(Math.max(...rates)).toBeCloseTo(176.013, 3);
-    expect(rates.some((value) => Math.abs(value - 132.009) < 0.01)).toBe(true);
-
-    const outputs = analysis.evaluation?.outputs ?? [];
-    const powerCheck = outputs.find((entry) => entry.nodeId === 'out_P_check');
-    const torqueCheck = outputs.find((entry) => entry.nodeId === 'out_M_check');
-    expect(powerCheck?.kind === 'check' && powerCheck.passed).toBe(false);
-    expect(torqueCheck?.kind === 'check' && torqueCheck.passed).toBe(false);
-
-    const productivity = outputs.find((entry) => entry.nodeId === 'out_Q_plot');
-    expect(productivity?.kind).toBe('plot');
-    expect(productivity?.kind === 'plot' && productivity.x.axis.id).toBe('f_z');
-    expect(productivity?.kind === 'plot' && productivity.series2?.axis.id).toBe('a_e');
-
-    const table = outputs.find((entry) => entry.nodeId === 'out_table');
-    expect(table?.kind).toBe('table');
-    if (table?.kind !== 'table') throw new Error('missing machining table');
-    expect(table.axes.map((axis) => axis.id)).toEqual(['f_z', 'a_e']);
-    expect(table.columns.map((column) => column.series.data)).toEqual([
-      [0.08, 0.08, 0.08, 0.08, 0.12, 0.12, 0.12, 0.12, 0.16, 0.16, 0.16, 0.16, 0.2, 0.2, 0.2, 0.2, 0.24, 0.24, 0.24, 0.24],
-      [10, 20, 30, 40, 10, 20, 30, 40, 10, 20, 30, 40, 10, 20, 30, 40, 10, 20, 30, 40],
-      expect.any(Array),
-      expect.any(Array),
-      expect.any(Array),
-      expect.any(Array),
-      expect.any(Array),
-    ]);
-    expect(table.columns.every((column) => column.series.data.length === 20)).toBe(true);
-    expect(document?.nodes.find((node) => node.id === 'out_table')).toMatchObject({
-      output: { figures: { f_z: 2, a_e: 2, v_f: 2, Q: 2, P_m: 2, M_c: 2, t_c: 2 } },
-    });
-
-    // Both spindle limits are crossed by some, but not all, of the grid
-    // (the checks above are 'passed: false' each) — a genuinely mixed
-    // feasible region, which is exactly what makes this study a good
-    // demonstration of the shaded Feasibility output.
-    const feasible = outputs.find((entry) => entry.nodeId === 'out_feasible');
-    expect(feasible?.kind).toBe('feasibility');
-    if (feasible?.kind !== 'feasibility') throw new Error('missing feasibility output');
-    expect(feasible.mask).toHaveLength(20);
-    expect(feasible.mask.some(Boolean)).toBe(true);
-    expect(feasible.mask.some((value) => !value)).toBe(true);
   });
 });
 
@@ -290,51 +210,9 @@ describe.runIf(pressfitPresent)('the press-fit lab through the editor', () => {
   });
 });
 
-describe('the cantilever study, as a trade-off', () => {
-  it('offers a real front: four candidates worth arguing about, two simply beaten', () => {
-    const document = cantileverHollowSections(PUBLIC_CATALOGUES);
-    expect(document).toBeDefined();
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-    expect(analysis.message).toBeUndefined();
-    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
-
-    const front = (analysis.evaluation?.outputs ?? []).find((entry) => entry.nodeId === 'out_pareto');
-    if (front?.kind !== 'pareto') throw new Error('missing pareto output');
-    expect(front.axes.map((axis) => axis.id)).toEqual(['d_o', 't']);
-    expect(front.points).toHaveLength(20);
-
-    // The point of this sample. Fourteen sections miss the L/300 limit and
-    // never compete; of the six that pass, two are beaten outright — which is
-    // what makes the chart worth drawing rather than a straight line.
-    expect(front.feasibleCount).toBe(6);
-    expect(front.frontCount).toBe(4);
-
-    // Row-major over [d_o, t]: cell 16 is d_o = 80 mm with a 2 mm wall, and
-    // cell 14 is d_o = 60 mm with a 4 mm wall. The big thin tube is lighter
-    // *and* stiffer, so the small thick one is dominated — the classic result
-    // this study exists to show.
-    const at = (cell: number) => front.points[cell] as NonNullable<(typeof front.points)[number]>;
-    expect(at(16).onFront).toBe(true);
-    expect(at(14).feasible).toBe(true);
-    expect(at(14).onFront).toBe(false);
-    expect(at(16).x).toBeLessThan(at(14).x);
-    expect(at(16).y).toBeLessThan(at(14).y);
-  });
-
-  it('marks that candidate, and the mark still lands on a sample', () => {
-    const document = cantileverHollowSections(PUBLIC_CATALOGUES);
-    expect(document?.marks).toEqual([{ at: { d_o: 80, t: 2 } }]);
-    const analysis = analyse(document as NonNullable<typeof document>, PUBLIC_CATALOGUES);
-    // A mark shipped with a sample must not arrive stale — it would tell every
-    // reader the range had moved under a design nobody had touched.
-    expect(analysis.warnings.filter((entry) => entry.kind === 'candidateStale')).toEqual([]);
-  });
-});
-
 describe('the samples under plot inference', () => {
   const builders = [
-    beltLab, cantileverHollowSections,
-    millingPowerEnvelope, monteCarloClearance, padPressure, platformFootprint, pressfitLab,
+    beltLab, monteCarloClearance, padPressure, platformFootprint, pressfitLab,
   ];
   // Every domain's sample NodeBooks too (`domainSamples.ts`), whose formulas are loaded.
   const opened = [

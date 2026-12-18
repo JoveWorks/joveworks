@@ -32,7 +32,7 @@ describe('compatibleQuickAddPort', () => {
     expect(compatibleQuickAddPort(document, catalogues, target, { kind: 'unpack' })).toBeUndefined();
   });
 
-  it('offers a Monte Carlo receiver for a dragged numeric output, and hides the generator (regression: ROADMAP.md #27, they were missing entirely)', () => {
+  it('offers a Monte Carlo receiver for a dragged numeric output, and hides the generator (a regression: they were missing entirely)', () => {
     const document = addNode(emptyDocument('study', 'Study'), {
       kind: 'input',
       id: 'source',

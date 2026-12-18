@@ -121,12 +121,8 @@ import {
 import {
   BELT_LAB_FORMULAS,
   PRESSFIT_LAB_FORMULAS,
-  CANTILEVER_FORMULAS,
-  MILLING_STUDY_FORMULAS,
   beltLab,
   pressfitLab,
-  cantileverHollowSections,
-  millingPowerEnvelope,
   monteCarloClearance,
   reliabilityLoadStrength,
   padPressure,
@@ -209,8 +205,6 @@ const EXAMPLE_BUILDERS: Readonly<Record<
   'reliability-load-strength': reliabilityLoadStrength,
   'belt-lab': beltLab,
   'pressfit-lab': pressfitLab,
-  'cantilever-hollow-sections': cantileverHollowSections,
-  'milling-power-envelope': millingPowerEnvelope,
 };
 
 /** A built-in example, built against the loaded catalogues, or a domain's sample (`model/domainSamples.ts`) while they provide its formulas. */
@@ -1051,8 +1045,6 @@ function AppShell(): ReactElement {
 
   const beltAvailable = provides(catalogues, BELT_LAB_FORMULAS);
   const pressfitAvailable = provides(catalogues, PRESSFIT_LAB_FORMULAS);
-  const cantileverAvailable = provides(catalogues, CANTILEVER_FORMULAS);
-  const millingAvailable = provides(catalogues, MILLING_STUDY_FORMULAS);
 
   const loadCatalogueFile = async (): Promise<void> => {
     const file = await openTextFile('application/json,.json,application/yaml,text/yaml,.yaml,.yml');
@@ -1315,8 +1307,6 @@ function AppShell(): ReactElement {
     ...exampleItem('reliability-load-strength', 'Load against strength'),
     ...exampleItem('belt-lab', 'Belt lab', beltAvailable),
     ...exampleItem('pressfit-lab', 'Cylindrical press-fit lab', pressfitAvailable),
-    ...exampleItem('cantilever-hollow-sections', 'Cantilever — hollow sections', cantileverAvailable),
-    ...exampleItem('milling-power-envelope', 'Pocket milling — power envelope', millingAvailable),
     // Each domain's samples whose formulas are loaded, under the domain's name.
     ...domainSampleSections(catalogues, locale).flatMap(({ heading, samples }) => [
       { heading },

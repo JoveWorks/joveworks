@@ -1481,7 +1481,7 @@ describe('the Monte Carlo generator and receiver', () => {
     );
   });
 
-  it('combines two generators sample-for-sample, not into their cross-product grid (ROADMAP.md #31)', () => {
+  it('combines two generators sample-for-sample, not into their cross-product grid', () => {
     const document = documentOf(
       [
         monteCarloGeneratorNode('a', uniformDraw(0, 1), 25, ''),

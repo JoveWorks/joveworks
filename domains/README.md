@@ -7,7 +7,7 @@ the whole subject.
 
 | Folder | What it is |
 |---|---|
-| [`examples/`](examples/) | Public example catalogues: machining, running, basic mechanics, a tables demo. Data only |
+| [`examples/`](examples/) | Public example catalogues (machining, running, basic mechanics, a tables demo) and two sample NodeBooks built on them. Data only |
 | [`photography/`](photography/) | Lens and exposure formulas, the book they cite, and four sample NodeBooks. The worked example of a domain without code |
 | [`shafts/`](shafts/) | Shaft design: load, support and shaft nodes, a beam solver, the shaft drawing. The worked example of a domain with code |
 

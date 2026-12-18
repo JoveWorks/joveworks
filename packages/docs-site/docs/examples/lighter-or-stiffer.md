@@ -7,7 +7,7 @@ because the question has two answers pulling against each other:
 > deflecting more than L/300. Which hollow section should it be — and how
 > much metal does the stiffness cost?
 
-Open it from **Help → Examples → Cantilever — hollow sections**. It uses
+Open it from **Help → More examples → Cantilever — hollow sections**. It uses
 the public Base and Mechanics catalogues bundled with JoveWorks; no
 course catalogue is required.
 

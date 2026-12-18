@@ -12,6 +12,8 @@ with it unset, when `VITE_EXAMPLE_CATALOGUES=on`).
 | `running.yaml` | Pace, race-time projection, route grade and climbing rate; the example of a catalogue written in YAML |
 | `tables-demo.json` | A catalogue table to pick rows from |
 
-The milling and cantilever examples built on these catalogues are still
-defined in code, in `packages/editor/src/model/samples.ts`, among the
-editor's built-in examples.
+`samples/` holds two NodeBooks built on them, listed under **More examples**
+in the Help menu (`domain.json` names the section): a pocket-milling power
+envelope over a chip-load × engagement grid, and a cantilever trade-off
+between material and deflection with a Pareto front. Their tests are in
+`samples.test.ts`.
