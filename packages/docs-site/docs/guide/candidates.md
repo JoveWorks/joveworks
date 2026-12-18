@@ -96,6 +96,7 @@ it matches nothing.
 | **Pareto** | rings the point and labels it |
 | **Check** | adds a line: the value and verdict at that design |
 | **Print** | adds a line: the value at that design |
+| **Assumption Stress** | draws a margin report for each marked design |
 
 Check and Print add their per-candidate line only when the mark pins
 **exactly one** point of that result. A mark that identifies a whole row

@@ -6,6 +6,11 @@ downstream formula evaluates once per trial, a Check turns each result into a
 pass/fail verdict, and the Reliability output turns those verdicts into a
 failure probability with an uncertainty interval.
 
+::: tip Turn on advanced nodes first
+The Monte Carlo nodes, Distribution, Reliability and Statistic are in the
+palette only with **Settings → Show advanced nodes in the palette** turned on.
+:::
+
 ## Opening example: will the tolerance stack fit?
 
 Suppose a shaft is nominally 20.00 mm with standard deviation 0.01 mm and its
@@ -88,7 +93,8 @@ the interval support the precision the decision needs.
 ## Crossing trials with a design sweep
 
 A diameter range combined with random trials produces a diameter × trial grid.
-To compute Pf **per diameter**, wire the trial generator into the Probability
+The Reliability card handles this itself: it reports one block per diameter,
+headed by its coordinates. To carry Pf per diameter on a wire instead, wire the trial generator into the Probability
 Statistic's `along` port. Leaving `along` unwired pools diameter and trial into
 one meaningless number; JoveWorks warns and names both axes. A Distribution
 output can instead put each diameter in its own facet.

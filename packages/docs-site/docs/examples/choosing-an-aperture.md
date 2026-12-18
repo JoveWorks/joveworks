@@ -19,6 +19,12 @@ not estimated: they are asserted in
 `packages/editor/src/model/photographyStudy.test.ts`, so if the catalogue
 changes under them, that test fails.
 
+::: tip
+This study uses nodes that are in the palette only with **Settings → Show
+advanced nodes in the palette** turned on. Opening the example works either
+way.
+:::
+
 ## The question
 
 Stopping down buys depth of field and costs sharpness to diffraction. Both are

@@ -11,6 +11,12 @@ Open it from **Help → Examples → Cantilever — hollow sections**. It uses
 the public Base and Mechanics catalogues bundled with JoveWorks; no
 course catalogue is required.
 
+::: tip
+This study uses nodes that are in the palette only with **Settings → Show
+advanced nodes in the palette** turned on. Opening the example works either
+way.
+:::
+
 ## The study
 
 A round tube, swept two ways at once: five outer diameters and four wall

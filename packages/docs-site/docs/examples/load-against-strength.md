@@ -3,6 +3,12 @@
 > How likely is a scattered applied stress to exceed scattered material
 > strength, and did we run enough trials to trust the estimate?
 
+::: tip
+This study uses nodes that are in the palette only with **Settings → Show
+advanced nodes in the palette** turned on. Opening the example works either
+way.
+:::
+
 ## Starting inputs
 
 | Input | Distribution | Parameters |

@@ -245,13 +245,23 @@ so a Check you build once is reused rather than retyped.
 
 ### Plot
 
-A swept value as a line or contour, with an optional threshold line.
-Needs a range input somewhere in the graph to plot against. Sweep a
+One figure for one or more values, drawn from what is wired in. Sweep a
 shaft diameter and wire a safety-factor result in to get "S versus
-diameter," with a horizontal line at `S = 1.5` marking where the design
-first passes; sweep two inputs and the same output becomes a contour
-instead of a line, with the second axis picked from `x`/`series`/`facet`
-the same way a [Feasibility](#feasibility) output picks its axes.
+diameter"; type `1.5` into its threshold to draw the line that marks where
+the design first passes. Wire a second value into the empty slot below the
+first and it joins the same figure, with its own threshold, on a second
+axis if its unit differs.
+
+**The plot decides how to draw itself.** It picks the figure from the
+shape of what is wired: a line over a numeric sweep, dots over a list of
+categories, a heatmap or contour when two inputs are swept, small multiples
+(facets) for a third. The NodeBook shows what it chose (*Auto · line for a
+numeric sweep*). Open **Plot settings** under the figure to change the
+type, which swept input goes on `x`, `series` or `facet`, or a scale; the
+plot then keeps your choice (*Pinned*) until you press **Auto** again. A
+change of wiring re-infers an Auto plot and leaves a pinned one alone.
+
+Plots export their data as CSV and the figure as PNG from the NodeBook.
 
 Reading *where* the curve meets that line is a job for a
 [Select](#select) node, which turns "somewhere around 38 mm" into a value
@@ -278,7 +288,8 @@ Mark from a [Table](#table), [Feasibility](#feasibility) or
 Several swept series as rows, one column per wire — the natural home for
 an explicit-list sweep: stock diameters down the left column, the
 resulting safety factor and mass in the columns beside them, so a
-student can read off which stocked size to actually buy.
+student can read off which stocked size to actually buy. Wire a value into
+the empty slot to add a column; the NodeBook exports the table as CSV.
 
 **Click a row to mark it.** A row *is* a design — every column is broadcast
 onto the same grid before the table is drawn — so clicking one highlights
@@ -297,14 +308,13 @@ own expression, typeset, instead of a number. Use it in a notebook to
 show the reader *which* equation produced a result, right next to the
 Print output that shows what it evaluated to.
 
-Three more output kinds — **Feasibility**, **Sensitivity** and **Best
-Design** — live under the palette's separate **[Analysis](#analysis)**
-heading, because they don't read a single wired value the way the five
-above do; each one looks across several other nodes already on the
-canvas. Their own node's "?" button opens
-[Feasibility](#feasibility), [Sensitivity](#sensitivity) or
-[Best Design](#best-design) directly, the same as any other output kind
-here.
+The other output kinds — [Feasibility](#feasibility),
+[Best Design](#best-design), [Pareto](#pareto),
+[Sensitivity](#sensitivity), [Assumption Stress](#assumption-stress),
+[Distribution](#distribution) and [Reliability](#reliability) — live under
+the palette's **[Analysis](#analysis)** heading, because each one looks
+across several other nodes rather than presenting one wired value. Their
+own "?" button opens their own section.
 
 ## General
 
@@ -333,7 +343,7 @@ and Select reports the first one that is.
 
 ### Closure
 
-A student-typed equation, not a catalogue formula — its ports are whatever
+Listed as **custom equation** in the palette. A student-typed equation, not a catalogue formula — its ports are whatever
 names the expression mentions. Drop one to combine values with plain
 algebra that doesn't need its own catalogue entry — `margin = allowable -
 applied`, or `factor = min(s1, s2) / required` combining two safety
@@ -686,6 +696,15 @@ catalogue.
 
 ## Statistics
 
+::: tip Advanced nodes
+Most nodes in this section and the next appear in the palette only with
+**Settings → Show advanced nodes in the palette** turned on: Statistic, the
+Monte Carlo generator and receiver, Distribution, Reliability, Best Design,
+Pareto, Sensitivity, Assumption Stress, and Select's first passing size and
+smallest / largest at. Feasibility and threshold crossing are always there.
+A NodeBook that already uses a hidden node works either way.
+:::
+
 ### Statistic
 
 Reduces a swept series to a wireable number. Available statistics are mean,
@@ -1033,8 +1052,8 @@ value you want to explain (a formula's result, same as any other output's
 `value` port). It then finds every input in the document that has a
 bracket to swing across:
 
-- a **range** input (linear, logarithmic, list, Renard, or a table-column
-  sweep) uses its own start/stop — a categorical sweep (`{H7, K7, …}`) is
+- a **range** input (linear, logarithmic, list or Renard) uses its own
+  start/stop — a categorical sweep (`{H7, K7, …}`) is
   left out, since a numeric swing has no meaning on an unordered axis;
 - an ordinary **scalar** input can still take part if the formula port
   it's wired to declares a valid range in the catalogue (its bracket
@@ -1098,7 +1117,9 @@ can be overlaid in either view.
 References existing Check nodes and reports trials, observed failures, failure
 probability Pf, a Wilson confidence interval, reliability index β, and a
 convergence indication for each check and their combined AND. Wilson intervals
-remain informative at zero observed failures.
+remain informative at zero observed failures. Over a design sweep (Monte Carlo
+trials crossed with a diameter range, say) it reports one block per design,
+headed by its coordinates, rather than one figure pooled across designs.
 
 Zero failures never means zero risk: with n trials the report says `Pf < 1/n`
 and `β > Φ⁻¹(1 − 1/n)` instead of infinity. If the checks do not vary along the

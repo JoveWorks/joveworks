@@ -50,6 +50,10 @@ keystroke, so undo takes back a whole gesture at a time, not one character.
   the small status message that appears near the canvas edge; it's the
   kernel's own reason (dimension mismatch, would create a cycle, etc.), not a
   generic error.
+- **Hover a port or a wire** to see everything it reaches: an output port
+  or a wire rings every node downstream, an input port everything upstream
+  that feeds it. Direct neighbours get a stronger ring than nodes further
+  away.
 - Help → "Show canvas controls" prints the shortcut legend directly on the
   canvas — handy if you'd rather not come back to this page.
 - Every node shows its state by colour, with a small fixed vocabulary: not
@@ -103,6 +107,9 @@ groups, or around a section; repeated grouping of the same nodes adds a small
 inset so the hierarchy remains visible. A group’s arrow collapses it into a
 macro node: its crossing wires stay attached to named input and output ports,
 and hovering either a port or a wire highlights the complete connection.
+Hover a collapsed group's title to **peek** inside: it is drawn expanded in
+place, read-only, until the pointer leaves it or you press Escape, without
+changing the document.
 
 ## Units, per port
 
@@ -199,7 +206,8 @@ Carlo view together rather than one receiver at a time.
   close — separate from an explicit save. If you come back to find "Restored
   unsaved work from the last session", that's this — it's not a substitute
   for saving deliberately, since it's tied to this browser, not portable
-  like a saved file.
+  like a saved file. Each browser tab keeps its own autosave, so two tabs
+  with different work do not overwrite each other.
 - **File → Recent** lists documents you've opened or saved before, by name,
   so you don't have to re-navigate a file picker for something you were just
   in.
@@ -227,8 +235,14 @@ Open via File → Settings (or the gear icon):
   scientific, engineering, SI-prefixed), with a live preview, applies to
   every value shown or typed across the whole app.
 - **Locale** — English or Dutch, for the app UI.
-- **Minimap**, **snap-to-grid**, and **contour palette** (for two-input sweep
-  plots) are all here too.
+- **Show advanced nodes in the palette** — off by default. Turn it on to
+  find Statistic, the Monte Carlo nodes, Distribution, Reliability, Pareto,
+  Sensitivity, Assumption Stress, Best Design, first passing size, smallest /
+  largest at, and the File node. A NodeBook
+  that already uses one keeps working with it off; the setting only changes
+  what the palette offers.
+- **Minimap**, **typeset math in titles**, and **contour palette** (for
+  two-input sweep plots) are here too. Snap-to-grid is in the View menu.
 
 The notebook panel has its own separate language setting (its own gear
 icon, in the panel itself) — it defaults to following the app language but
@@ -237,8 +251,8 @@ report in one language while working in another.
 
 ## Desktop only
 
-Below about 900px wide, the editor doesn't render at all — you'll see a
-landing screen instead, with a link to a read-only course-material viewer.
+Below 900px wide, the editor doesn't render at all — you'll see a landing
+screen instead, with a link to this documentation.
 This is deliberate, not a bug: the canvas/palette/notebook layout is
 desktop-only by design, so don't expect to edit a graph on a phone.
 
