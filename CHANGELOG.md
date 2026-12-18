@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.38.1](https://github.com/JoveWorks/joveworks/compare/v0.38.0...v0.38.1) (2026-12-18)
+
+### Features
+
+* **editor:** embed mode for showing the editor inside another page ([b9faee7](https://github.com/JoveWorks/joveworks/commit/b9faee7da3f473113f0672ec7fcbd6e7c9f02a7f))
+* **examples:** hidden σ = F / A NodeBooks for the seminar deck ([5b691d3](https://github.com/JoveWorks/joveworks/commit/5b691d368e3d8de564d2f3506766951e0de7f73f))
+* **tools:** screenshot --theme and --embed options ([db3c68d](https://github.com/JoveWorks/joveworks/commit/db3c68d50f1b96e0d20c050b6a2ace607d7fdfe3))
+
+### Documentation
+
+* **slides:** add the seminar deck and publish it at /slidev/ ([db0b018](https://github.com/JoveWorks/joveworks/commit/db0b0183fe2480e56e0f4b70f8eaabd7c420d6b5))
 ## [0.38.0](https://github.com/JoveWorks/joveworks/compare/v0.37.0...v0.38.0) (2026-12-18)
 
 ### ⚠ BREAKING CHANGES
