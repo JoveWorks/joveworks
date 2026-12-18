@@ -1,142 +1,119 @@
 # AGENTS.md
 
-Guidance for coding agents working in this repository.
+Rules for coding agents working in this repository. They add to
+[CONTRIBUTING.md](CONTRIBUTING.md), which covers setup, commands, tests and
+commit conventions for everyone; read it too.
 
 ## Read first
 
-Read [OVERVIEW.md](OVERVIEW.md) for the project in one pass, then
-[ROADMAP.md](ROADMAP.md) for current work and outstanding content sign-off.
+- [OVERVIEW.md](OVERVIEW.md): what JoveWorks is and why it works this way.
+- [ARCHITECTURE.md](ARCHITECTURE.md): the packages, the evaluation pipeline,
+  domains and the compatibility rules.
+- [ROADMAP.md](ROADMAP.md): open questions. An item there is undecided; do
+  not settle it in code without asking.
 
-## Project and scope
+## Restricted content
 
-JoveWorks is a browser-based node editor for dimensioning machine
-parts. A directed graph of inputs, formula nodes, and outputs is the
-calculation; input sweeps turn it into a design study.
+This repository is MIT and public. Roloff & Matek (R&M) formula content is
+restricted and lives only in the separate private catalogue repository.
 
-Milestone 1 is complete and intentionally narrow: the unrestricted base-node
-library plus the `C16_Belt` catalogue slice. Do not broaden that scope or add
-hypothetical infrastructure without a concrete need. Tables and categorical
-catalogue ports remain an accepted, unvalidated gap until a later slice.
+- Never add, paste, log or publish a real R&M expression in this repository,
+  its tests, generated files, issues, commit messages or any external output,
+  unless the user explicitly asks.
+- Never use a real R&M formula as a test fixture. Use invented formulas such
+  as `y = a*b + c`, or the public example catalogues.
+- Restricted content never goes in a domain: everything in `domains/` is sent
+  to every visitor of a deployment that includes it.
+- The Python scripts in `tools/extract/` seeded the earliest catalogue
+  records and are kept for provenance only. They are not how catalogue data
+  is produced now (it is maintained by hand in the private repository), and
+  they must never import or execute the old course code they read.
+- The course's earlier Python code is reference material for transcription
+  only. Do not reuse its architecture, its SymPy symbol layer, its unit-tag
+  convention or its helpers.
 
-## Public/restricted boundary
+## Formula content
 
-This repository is MIT and publishable. Roloff & Matek (R&M) formula content is
-restricted and must stay in the separate private catalogue repository.
+R&M is the authority. If a formula, unit tag, defect or meaning is
+ambiguous, stop and ask the user rather than guessing. Do not silently fix a
+known source defect, and do not silently carry one forward.
 
-- Never add, paste, log, or publish real R&M expressions in this repository,
-  its tests, generated artifacts, issues, or external output unless explicitly
-  asked.
-- Never use a real R&M formula as a test fixture. Use invented formulas such as
-  `y = a*b + c` instead.
-- The public extraction scripts are a historical, one-off bootstrap: they parsed
-  predecessor source with Python's stdlib `ast` to seed the earliest catalogue
-  records and are not the current path for producing catalogue data, which is
-  now transcribed and maintained by hand in the private catalogue repository.
-  They must never import or execute the predecessor source.
-- The predecessor repository is transcription/reference material only. Do not
-  reuse its architecture, SymPy/MySymbol layer, unit-symbol convention, or
-  helpers.
+Golden values establish faithful transcription, not correctness. A formula
+without a reference result stays `unverified`; keep a quarantine until its
+content question is signed off.
 
-## Architecture and invariants
+## Invariants
 
-Packages are deliberately layered. Keep React and browser concerns out of the
-kernel.
+These are decided. Changing one is a product decision for the user, not an
+implementation detail. [ARCHITECTURE.md](ARCHITECTURE.md) explains each.
 
-```
-packages/schema/  Versioned formula and graph data contract
-packages/units/   Canonical units, dimension algebra, and port typing
-packages/kernel/  DAG evaluation, broadcasting, and expression handling
-packages/nodes/   Unrestricted base-node library
-packages/editor/  React Flow editor, notebook view, and outputs
-domains/          Course- and subject-specific content, one folder per domain
-tools/extract/    One-off Python extraction scripts, retained for provenance, not re-run
-```
+- **Layering.** `units → schema → kernel/nodes → editor`, with domains
+  beside the editor. No React or browser code below the editor, and nothing
+  in the core packages names a domain. `pnpm build` enforces the direction.
+- **Forward evaluation only.** No solver, no computer algebra, no iteration
+  to hit a target. Cycles are rejected when the wire is made. Rearranged
+  forms are catalogue data (`variantOf`).
+- **Expressions are parsed, never executed.** Strings parse to an AST and
+  compile to closures. Never use `eval` or `new Function`.
+- **Units.** Canonical inside: `mm`, `N`, `s`, `rad`, `K`; mass is tonnes and
+  density `t/mm³`. Convert only at boundaries. An undeclared unit is an
+  error. Dimension checking cannot catch a scale error, so check conversions
+  by hand.
+- **Angles** are a dimension, stored in radians and shown in degrees.
+- **Dimensions are port types**, checked when a wire is made. Ports are
+  numeric with a dimension, categorical with an enumerated set, or generic
+  (`$A`, `$A*$B`).
+- **Sweeps** use only the defined range kinds; values carry labelled axes and
+  broadcast into grids. Do not add ad hoc stepping.
+- **Formula metadata is load-bearing.** Applicability belongs in
+  `appliesWhen`, not in expression conditionals. Valid ranges, status and
+  citations are data, not decoration.
+- **Documents reference formulas** by id, version and content hash, and
+  never embed a formula body. The NodeBook is a view of the graph's frames,
+  not a second document.
+- **The editor is desktop-only.** Keep the palette / canvas / NodeBook
+  layout. Values are edited on the node; do not add a properties panel or
+  inspector without an explicit product decision.
 
-- Use TypeScript except for the retained `tools/` extraction scripts. There is
-  no runtime computer algebra system.
-- The workspace uses pnpm, TypeScript project references, Vitest, and Vite.
-  Project references enforce dependency direction.
-- Internal units are `mm`, `N`, `s`, `rad`, and `K`; convert only at boundaries.
-  Undeclared units are errors. Mass is tonnes and density is `t/mm³`, so check
-  scale conversions carefully—dimension checking alone cannot catch them.
-- Track angles as a dimension; store them in radians and display degrees only at
-  the boundary. Trig accepts angle or dimensionless inputs.
-- Dimensions are connection-time port types. Ports can be numeric with a
-  dimension, categorical with an enumerated domain, or generic dimensions such
-  as `$A` and `$A*$B`.
-- Evaluation is forward-only. Reject cycles at connection time; do not add a
-  solver. Formula variants are explicit catalogue data (`variantOf`).
-- Sweeps are first-class: values carry labelled axes and ranges broadcast into
-  grids. Support only the defined sweep forms rather than inventing ad hoc
-  stepping behavior.
-- Expressions are strings parsed to an AST and compiled safely. Never use
-  `eval` or `new Function`. Bare numbers in expressions are canonical-unit
-  values; a typed literal such as `15000[h]` states its own unit and is
-  converted at parse time.
-- Formula applicability belongs in `appliesWhen`, not expression conditionals.
-  Formula metadata and valid ranges are load-bearing data, not optional UI
-  decoration.
-- Graphs reference formulas by global ID, version, and hash; never embed formula
-  bodies. Documents carry an integer schema version. The notebook is a view of
-  graph group frames, not a second document.
-- Saved documents and published catalogues must stay readable. JoveWorks is
-  used by hundreds of students, whose NodeBooks and cached catalogues nobody
-  can reach in to rewrite. Grow the format by adding optional fields, where an
-  absent field means the old behaviour; the parsers ignore unknown keys, so an
-  older build still opens a newer file that only adds fields. A new node or
-  output kind (or enum member) is not forward-compatible: an older build
-  refuses that document, saying it came from a newer JoveWorks. Never
-  rename, remove, or change the meaning of a persisted field without a
-  `DOCUMENT_SCHEMA_VERSION` bump and a step in
-  `packages/schema/src/migration.ts`, covered by a fixture under
-  `packages/schema/fixtures/documents/`. Catalogues migrate the same way
-  (`CATALOGUE_SCHEMA_VERSION`, `CATALOGUE_MIGRATIONS`), but a non-additive
-  catalogue change still needs a decision from the user first: the stable
-  build that reads the new version has to ship before any catalogue in it is
-  published.
-- The editor is desktop-only. Preserve its palette/canvas/notebook layout and
-  avoid introducing a permanent inspector without an explicit product decision.
+## Compatibility
 
-## Formula content and verification
+Hundreds of students hold NodeBooks and cached catalogues nobody can rewrite
+for them. Follow [ARCHITECTURE.md § Compatibility](ARCHITECTURE.md#compatibility):
 
-R&M is the authority. If a formula, unit tag, defect, or meaning is ambiguous,
-stop and ask the user rather than guessing. Do not silently fix known source
-defects or silently carry them forward.
+- Grow a format by adding optional fields whose absence means the old
+  behaviour.
+- Never rename, remove or change the meaning of a persisted field without a
+  `DOCUMENT_SCHEMA_VERSION` bump, a step in
+  `packages/schema/src/migration.ts`, and a fixture under
+  `packages/schema/fixtures/documents/`.
+- A non-additive catalogue change (`CATALOGUE_SCHEMA_VERSION`,
+  `CATALOGUE_MIGRATIONS`) needs the user's decision first: the build that
+  reads it must ship before any catalogue in that version is published.
 
-Golden values establish faithful transcription, not correctness. Keep formulas
-that lack coverage `unverified`; preserve quarantines until the relevant content
-question is signed off. Formula authoring UI is deferred, so a large need to
-hand-edit generated catalogue JSON is a signal to raise, not paper over.
+## Working rules
 
-## Development workflow
+- Work on `main` unless the task gives you a worktree. Never develop on or
+  push to `production`; only the release workflow moves it. Do not discard
+  or overwrite unrelated working-tree changes.
+- Do not start, stop or drive `pnpm dev`. The user runs the editor and checks
+  it in the browser; report what they should verify. To see the editor
+  yourself, use `tools/screenshots/screenshot.ts`, which captures a
+  production build.
+- Validate with `pnpm build && pnpm test`. Tests that need the private
+  catalogue skip without `JOVEWORKS_CATALOGUE`; that is expected.
+- Keep rationale in a comment at the code it explains. Do not add plan,
+  decision or process documents.
+- JoveWorks Hub (the `cloud/`, `hub/` and `viewer/` code) is work in
+  progress and not working. Do not extend it or document it beyond saying
+  so unless asked.
 
-- Work on `main` unless the task explicitly uses an isolated worktree. The
-  `production` branch is a release-managed deployment pointer; never develop
-  on it or push to it directly. Do not discard or overwrite unrelated
-  working-tree changes.
-- Do not start, stop, or drive `pnpm dev`: the user runs and browser-tests the
-  editor. Report what to verify manually instead.
-- Normal validation is `pnpm build` (also checks package direction) and
-  `pnpm test`. Catalogue-dependent tests require `JOVEWORKS_CATALOGUE` and skip when
-  it is absent; that is expected.
-- A new worktree has no local `node_modules`, and pnpm's dependency check may
-  fail because the sandbox cannot write its global SQLite store. For a quick
-  check, symlink the main checkout's existing `node_modules` into the worktree.
-  This leaves both source trees unchanged. Be aware that package links in that
-  shared install still point at the main checkout, so React resolution and the
-  project-reference tests may fail from the worktree; use a proper frozen-lockfile
-  install in the worktree (with store access approved) before relying on the full
-  `pnpm test` and `pnpm build` results.
-- Use `pnpm --filter @joveworks/editor dev` only when documenting the command; do not
-  run it as part of agent work.
-- Keep rationale near the code it explains. Avoid adding process or decision
-  documents for hypothetical future needs.
+### Worktrees and `node_modules`
 
-## Commits
-
-Use Conventional Commits: `type(scope): subject`. Changelog-facing types are
-`feat`, `fix`, `perf`, `refactor`, and `docs`; housekeeping types are `test`,
-`build`, `ci`, `chore`, and `style`. Use a package boundary as scope when one
-package is affected (`schema`, `kernel`, `units`, `nodes`, `editor`, or `tools`)
-and omit scope for repository-wide changes. Mark breaking changes with `!` or a
-`BREAKING CHANGE:` footer.
+A new worktree has no `node_modules`, and pnpm may be unable to write its
+global store from a sandbox. For a quick check, symlink the main checkout's
+`node_modules` into the worktree. Package links in that install still point
+at the main checkout, so React resolution and the project-reference tests
+can fail from the worktree: report that shape of failure as an environment
+artefact rather than chasing it, and use a proper `pnpm install
+--frozen-lockfile` in the worktree before relying on full `pnpm build` and
+`pnpm test` results.
