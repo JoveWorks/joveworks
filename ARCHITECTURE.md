@@ -174,6 +174,7 @@ editing it.
 
 [`domains/shafts/`](domains/shafts/) is the worked example of a domain with
 code: loads, supports, a beam solver, the shaft drawing, and their tests.
+[`domains/README.md`](domains/README.md) is the guide to writing one.
 
 ## Compatibility
 
