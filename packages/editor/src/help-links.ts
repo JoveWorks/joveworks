@@ -34,7 +34,7 @@ export const NODE_HELP_URLS: Readonly<Record<CoreNode['kind'], string>> = {
   input: `${DOCS_BASE_URL}/guide/node-reference#input`,
   range: `${DOCS_BASE_URL}/guide/node-reference#range`,
   file: `${DOCS_BASE_URL}/guide/node-reference#file`,
-  table: `${DOCS_BASE_URL}/guide/node-reference#table`,
+  table: `${DOCS_BASE_URL}/guide/node-reference#catalogue-table`,
   lut: `${DOCS_BASE_URL}/guide/node-reference#lookup-table`,
   interpolate: `${DOCS_BASE_URL}/guide/node-reference#interpolate`,
   formula: `${DOCS_BASE_URL}/guide/node-reference#formula`,
