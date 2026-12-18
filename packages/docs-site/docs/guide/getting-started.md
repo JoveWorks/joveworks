@@ -12,7 +12,8 @@ with it. The workflow is the same whichever catalogue is loaded.
 ## How a student works with it
 
 1. **Open a link.** It's a static web app — nothing to install, no account.
-2. **Load any supplied catalogue** — from a file, or from a connected Hub.
+2. **Load any supplied catalogue** from the file you were given, unless your
+   course's JoveWorks already includes it.
    Once loaded it stays in browser storage; this is a first-run step, not a
    per-session chore. See [Using catalogues](./catalogues).
 3. **Drag in formulas** by reference or by what they compute. Each

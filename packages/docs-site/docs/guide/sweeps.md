@@ -19,12 +19,12 @@ is a size that works.
 
 | Range kind | Use |
 |---|---|
-| **Linear** — `linspace(20, 60, 21)` | The default. Fixed number of points, both endpoints included |
-| **Logarithmic** — `logspace(1e4, 1e8, 40)` | Power laws and anything spanning decades |
-| **Explicit list** — `{25, 30, 35, 40}` | Standard sizes — the realistic design case |
+| **Linear** — 20 to 60 mm, 21 points | The default. A fixed number of points, both ends included |
+| **Logarithmic** — 10⁴ to 10⁸, 40 points | Power laws and anything spanning decades |
+| **List** — 25, 30, 35, 40 | Standard sizes — the realistic design case |
 | **Renard series** — R10 from 10 to 100 | Preferred numbers — the standardized step sizes stock and catalogue parts actually come in |
-| **Table column** | A series pulled from catalogue data |
-| **Categorical list** — `{H7, H8, K7}` | Fit classes and other named values, on an ordinal axis |
+| **Catalogue table** | Rows picked on a [catalogue table](/guide/node-reference#catalogue-table) node: every column of the row travels together |
+| **Categorical list** — H7, H8, K7 | Fit classes and other named values, on an ordinal axis |
 
 Two lists that describe the same things, such as each lens's focal length
 and its minimum aperture, should pair up rather than cross. Route them
@@ -36,8 +36,8 @@ Wöhler S–N curves are log–log by construction, for example, and many life
 relations are power laws. Sampling a decade-spanning quantity linearly puts
 nearly every point at one end and leaves the interesting part unresolved.
 
-Point count, not step size, is the primary control — `linspace(20, 60, 21)`
-says exactly what you mean, and a two-input grid is simply `n × m`.
+Point count, not step size, is the primary control: "21 points from 20 to
+60" says exactly what you mean, and a two-input grid is simply `n × m`.
 
 A Monte Carlo generator introduces an axis the same way a range does, but
 draws it from a distribution instead of a designed sequence — reach for one

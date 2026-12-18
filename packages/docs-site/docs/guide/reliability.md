@@ -35,9 +35,9 @@ axis.
 - Use **lognormal** for positive, right-skewed quantities such as load or
   material-strength measurements. JoveWorks takes the mean and standard
   deviation of the variable itself, not of its logarithm.
-- Use **discrete** for alternatives or resampling measured values. Wire a
-  spectrum of values and optionally a spectrum of weights; absent weights are
-  equal.
+- Use **discrete** for alternatives or resampling measured values. Wire the
+  values, as one list or as several wires, and optionally the weights; absent
+  weights are equal.
 
 Correlation groups are not supported. Two generators share trial indices but
 draw independently; modelling dependent quantities requires a future joint

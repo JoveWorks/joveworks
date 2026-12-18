@@ -205,8 +205,8 @@ numbers.
   you want is a [Pareto front](/guide/node-reference#pareto), not more
   marks.
 - **A mark is part of the report.** It is saved with the NodeBook, drawn in
-  the exported PDF, and drawn again for anyone reading a published
-  NodeBook — so a section note can refer to "candidate B" and trust the
+  the exported PDF, and drawn again for anyone who opens the NodeBook — so
+  a section note can refer to "candidate B" and trust the
   reader will find it.
 - **Marks survive a rename, not a rewire.** They are keyed to the axis
   *node*, so retitling an input keeps them; deleting the input that

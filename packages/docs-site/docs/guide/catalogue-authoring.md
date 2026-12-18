@@ -68,7 +68,7 @@ formulas — see below.
 Back in the editor, **File → Load catalogue…** and pick the file you just
 exported. It appears as its own section in the palette, cached in this
 browser so it survives a reload. See [Using catalogues](./catalogues#load-a-catalogue)
-for the full picture, including loading catalogues through a course's Hub.
+for the full picture.
 
 A catalogue is just a file: nothing stops you emailing it to yourself,
 keeping it in a personal notes folder, or handing it to a teammate the same

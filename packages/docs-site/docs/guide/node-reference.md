@@ -12,14 +12,13 @@ whatever restricted course catalogue you've loaded), and
 A value you set directly, rather than one computed from a wire. Inputs are
 where a design study starts, and every one of them holds exactly one
 `kind` of value at a time — switchable from the dropdown in the node's own
-panel any time afterward, so the five shortcuts the palette offers only
+panel any time afterward, so the four shortcuts the palette offers only
 save the first click:
 
 - **value** — a plain scalar.
 - **range** — a swept series; starts as **linear**, switchable to
   **logarithmic**, **list**, or **renard**.
 - **list** — hand-typed standard sizes, swept.
-- **spectrum** — a whole series consumed at once, never swept.
 - **category** — a named choice from an enumerated domain.
 
 Two more kinds exist only as a later switch, not a palette shortcut,
@@ -47,53 +46,38 @@ bounds (the thumb just pins at whichever end it overshoots); dragging
 rounds to a chosen number of significant figures so the document only
 ever holds numbers a student could plausibly have read off the slider.
 
-### Range vs. list vs. spectrum
+### Range vs. list
 
-These three are easy to mix up because all three carry an array of
-numbers, but each means something structurally different, and the
-kernel treats them differently:
+Both carry several numbers and both turn the graph into a study: every node
+downstream is evaluated once per value. They differ in where the values come
+from.
 
-| Kind | Introduces a sweep axis? | Downstream becomes | Use it for |
-|---|---|---|---|
-| **Range** (linear, logarithmic, renard) | Yes | A series, one graph evaluation per point | "What happens as this varies smoothly?" — a plot's x-axis |
-| **List** | Yes (an unevenly-spaced range) | A series, one graph evaluation per value | "What happens across *these specific* sizes?" — standard sizes, stock diameters |
-| **Spectrum** | **No** | Nothing — still a single evaluation | "This node needs the whole array as one thing, right now" — a load history, fed to a reduction or a diagram |
+| Kind | Values | Use it for |
+|---|---|---|
+| **Range** (linear, logarithmic, renard) | Generated from a start, a stop and a count, or a preferred-number series | "What happens as this varies?" — a plot's x-axis |
+| **List** | Typed by hand, in any spacing | "Which of *these specific* sizes works?" — standard sizes, stock diameters |
 
 Concretely:
 
-- Set a shaft diameter to a **linear** range `linspace(20, 60, 21)` to
-  plot a safety factor curve against diameter — 21 separate evaluations,
-  one per point, which is exactly what a **Plot** output needs on its
-  x-axis. Reach for **logarithmic** instead whenever the quantity spans
-  decades and the relationship is a power law — cycles to failure on a
-  Wöhler S–N curve, `logspace(1e4, 1e8, 40)`, since a linear sample would
-  crowd every point at one end and hide the interesting part.
-  **Renard** answers "sweep across the standard sizes near this range" by
-  formula rather than by hand — `R20` from 6 to 30 mm produces every
-  preferred bolt diameter in that band without you transcribing the
-  series yourself. See [Sweeps](./sweeps) for the full range-kind
-  reference.
+- Set a shaft diameter to a **linear** range from 20 to 60 mm in 21 points
+  to plot a safety factor curve against diameter: 21 evaluations, one per
+  point, which is exactly what a **Plot** output needs on its x-axis. Reach
+  for **logarithmic** instead whenever the quantity spans decades and the
+  relationship is a power law — cycles to failure on a Wöhler S–N curve,
+  10⁴ to 10⁸ in 40 points — since a linear sample would crowd every point at
+  one end and hide the interesting part. **Renard** answers "sweep across the
+  standard sizes near this range" by formula rather than by hand — `R20` from
+  6 to 30 mm produces every preferred bolt diameter in that band. See
+  [Sweeps](./sweeps) for the full range-kind reference.
 - Set a shaft diameter to a **list** `{25, 30, 35, 40}` when the realistic
-  question isn't "every diameter from 20 to 60" but "which of the sizes
-  we actually stock works" — a list is still swept (four evaluations, one
-  per value), it's just not evenly spaced and not formula-generated the
-  way a range is.
-- Set an input to a **spectrum** when a *single* node needs to look at
-  several numbers *together*, in one evaluation, rather than being run
-  once per number. A fatigue duty cycle's ten load levels, wired as one
-  spectrum into a Mean or Standard deviation [array node](#array-nodes),
-  is read as one whole series and reduced to one number — it does **not**
-  turn the rest of the graph into a ten-point study the way a list of ten
-  values would. The point loads and their positions on a
-  [shaft shear/moment diagram](#shafts) are the same shape: the
-  diagram node consumes the whole spectrum at once to build V(z) or M(z)
-  as a function of position, not once per load.
+  question isn't "every diameter from 20 to 60" but "which of the sizes we
+  actually stock works".
 
-If you're unsure which of the two swept kinds to use: a **range** answers
-"how does this behave as X varies," a **list** answers "which of these
-specific options works." If you're unsure whether you want a swept kind
-at all: ask whether the node reading the value needs to see every number
-*at once* (spectrum) or be evaluated *once per* number (range or list).
+A range **answers "how does this behave as X varies"**; a list answers
+**"which of these options works."** To combine several values into one
+number instead — the mean of a duty cycle's load levels — reduce them: wire
+each value into an [array node](#array-nodes), or reduce a swept series with
+a [Statistic](#statistic).
 
 ### Category and categorical list
 
@@ -101,7 +85,7 @@ at all: ask whether the node reading the value needs to see every number
 fit letter like `H7`, wired into the [ISO 286 lookup](#base-nodes) to read
 off a hole's limit deviation. **Categorical list** switches that into a
 swept, ordinal axis — `{H7, H8, K7}` — the only way a categorical value
-sweeps, since `linspace` and a "spacing" between fit classes have no
+sweeps, since a range and a "spacing" between fit classes have no
 meaning. Use it to compare interference across a handful of named fits in
 one plot or table rather than rebuilding the graph for each.
 
@@ -207,7 +191,7 @@ You can paste a block straight out of a spreadsheet into any cell: the table
 grows to fit. Leave a cell empty where the table has no value.
 
 Wired straight into a formula, the rows are a sweep, exactly like a
-[list](#range-vs-list-vs-spectrum): the columns travel together, so a width
+[list](#range-vs-list): the columns travel together, so a width
 and a height read in the same point always come from the same row. Wired
 into an [Interpolate](#interpolate) node, the table becomes a function of
 some other quantity.
@@ -510,7 +494,8 @@ any other formula. All of these nodes are bundled and unrestricted:
 - **Trigonometry** — sine, cosine, tangent and their inverses take or
   return an angle; hyperbolic sine/cosine/tangent, natural logarithm and
   exponential all require a dimensionless argument.
-- **Constants** — pi, as a node so it can be wired rather than retyped.
+- **Constants** — π and e, as nodes so they can be wired rather than
+  retyped.
 - **ISO 286 deviation lookups** — hole and shaft limit deviation for a
   nominal diameter, tolerance letter and IT grade, read from the ISO 286
   table rather than computed from an expression. Wire a shaft diameter's
@@ -526,38 +511,47 @@ nodes chained instead of one Closure, useful when each intermediate
 value (the reciprocal, the margin) is itself worth its own Print output
 in the notebook.
 
+The base library also carries the mechanics relations every subject meets,
+so no domain has to repeat them:
+
+- **Power from torque and speed** and **Torque from power and speed** —
+  `P = 2π·n·T`, two variants of one relation.
+- **Polar moment**, solid `J = π·d⁴/32` or hollow `J = π·(d_o⁴ − d_i⁴)/32`,
+  and **Torsional shear stress** `τ = T·r/J`.
+- **Moment of inertia**, solid `I = π·d⁴/64` or hollow
+  `I = π·(d_o⁴ − d_i⁴)/64`, and **Bending stress** `σ = M·c/I`, at
+  distance `c` from the neutral axis.
+- **Shear stress** — `τ = F/A`, the average over a loaded section.
+- **Factor of safety** — `n = σ_yield/σ_allow`.
+
 ### Array nodes
 
-Reductions over a whole series — a **spectrum** input consumed all at
-once, never swept (see [Range vs. list vs. spectrum](#range-vs-list-vs-spectrum)
-above for why a spectrum doesn't turn the graph into a study): sum,
-product, count, mean, median, standard deviation (sample, n − 1 in the
-denominator), and value-at-position. Every reduction preserves the
-series' dimension except `count`, which is always dimensionless, and
-`product`, whose input must itself be dimensionless (the dimension of a
-product of *n* terms depends on *n*, which is a value, not a type).
+Reductions over several values at once: sum, product, count, mean, median,
+standard deviation (sample, n − 1 in the denominator), and value-at-position.
+Each has one port that takes **any number of wires**: wire a value in and a
+fresh empty slot appears below it for the next. Every reduction preserves the
+values' dimension except `count`, which is always dimensionless, and
+`product`, whose inputs must be dimensionless (the dimension of a product of
+*n* terms depends on *n*, which is a value, not a type).
 
-For example, wire ten measured load-cycle amplitudes as one spectrum
-input into **Mean** and **Standard deviation** nodes to summarize a duty
-cycle with two numbers for a report, or into **valueAt** with `i = 0` to
-pull out just the first reading for a spot check — all three read the
-same spectrum, in the same single evaluation, rather than each triggering
-their own run of the graph.
+For example, wire a duty cycle's load levels, one input each, into **Mean**
+and **Standard deviation** to summarize it with two numbers for a report, or
+into **valueAt** with `i = 0` to pull out the first one.
 
-Do not confuse these with [Statistic](#statistic): Array nodes consume a
-spectrum whole, while Statistic reduces one or more labelled swept axes and
-can keep the other axes in the result.
+The reduction runs across the wires, not along a sweep. If a wire carries a
+range or a list, the node reduces once per point of the study, exactly as any
+other node is evaluated once per point. To reduce *along* a swept axis — the
+mean over every diameter in a range — use [Statistic](#statistic) instead.
 
-`minimum`/`maximum` also take a spectrum input but live under
-[Base nodes](#base-nodes) instead — they read as ordinary arithmetic
-(comparing an open set of same-dimension values) rather than as a
-property of the series itself.
+`minimum` and `maximum` take several wires the same way but live under
+[Base nodes](#base-nodes), since they read as ordinary arithmetic.
 
 ### Shafts
 
-Generic shaft diagrams — not tied to any particular textbook, so they ship
-publicly like Base and Array nodes, but marked `unverified` throughout.
-Each takes two things:
+The shafts domain: generic shaft calculations, not tied to any particular
+textbook and marked `unverified` throughout. They appear when the deployment
+includes the `shafts` domain, as the public site does. The calculations take
+two things:
 
 - **`acting`** — everything acting on the shaft: wire every
   [Load](#load), [Distributed load](#distributed-load) and
@@ -594,12 +588,8 @@ bearing seat — or a list of positions for one row per section.
 A shaft that nothing holds, or that one simple support leaves free to
 rotate, is refused on the node rather than drawn.
 
-A NodeBook made with an earlier version, where positions and forces were
-wired into separate stacks, keeps opening and evaluating as it was saved;
-those earlier diagrams are no longer offered in the palette.
-
-Four more take a shaft from its moments to a size, statically (no fatigue
-factors):
+Four formulas take a shaft from its moments to a size, statically (no
+fatigue factors):
 
 - **Section moduli of a round shaft** — `W_b` for bending and `W_p = 2·W_b`
   for torsion, from the outer diameter `d` and an optional bore `d_i`.
@@ -608,17 +598,8 @@ factors):
   Wire it a moment *magnitude*: a signed moment gives a negative diameter.
 - **Equivalent stress (von Mises)** — `σ_v = √(σ_b² + 3·τ_t²)`.
 
-And the formulas around them, from the load to the check:
-
-- **Power from torque and speed** and **Torque from power and speed** —
-  `P = 2π·n·T`, two variants of one relation.
-- **Polar moment**, solid `J = π·d⁴/32` or hollow `J = π·(d_o⁴ − d_i⁴)/32`,
-  and **Torsional shear stress** `τ = T·r/J`.
-- **Moment of inertia**, solid `I = π·d⁴/64` or hollow
-  `I = π·(d_o⁴ − d_i⁴)/64`, and **Bending stress** `σ = M·c/I`, at
-  distance `c` from the neutral axis.
-- **Shear stress** — `τ = F/A`, the average over a loaded section.
-- **Factor of safety** — `n = σ_yield/σ_allow`.
+The torque, section and stress formulas around them are in the base
+library; see [Base nodes](#base-nodes).
 
 ### Load
 
@@ -748,9 +729,11 @@ one you typed — a **uniform** draw between a low and high bound, or a
 - **triangular**, with minimum, most-likely mode, and maximum;
 - **lognormal**, parameterised by the mean and standard deviation of the
   variable itself—not the mean and standard deviation of its logarithm;
-- **discrete**, with a spectrum of values and optional weights. Unwired
-  weights mean equal weighting, which is also empirical resampling of a
-  measured dataset.
+- **discrete**, with values and optional weights, each on a port that takes
+  any number of wires. Here, unlike anywhere else, a wire carrying a list
+  counts as that many values rather than a sweep, so one list or several
+  single values give the same distribution. Unwired weights mean equal
+  weighting, which is also empirical resampling of a measured dataset.
 
 It introduces a
 sweepable axis exactly like a range input does: everything wired

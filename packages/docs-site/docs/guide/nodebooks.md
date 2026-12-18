@@ -35,6 +35,16 @@ Give each output a useful title and caption. A result called “Minimum shaft
 diameter” with a sentence explaining the governing check tells the reader more
 than a node id or an unexplained plot.
 
+## Let the reader move an input
+
+A slider input can appear in the NodeBook itself. Open the slider node and
+turn on **Expose in NodeBook**: every section with a result that depends on
+it gets a compact slider and an exact-value field, placed once between the
+section's note and its results. These are views of the one input, not
+copies, so moving any of them moves the canvas slider and updates every
+result downstream. In the exported PDF the slider is replaced by its current
+value.
+
 ## Use candidate marks consistently
 
 Click a candidate in a supported table or plot to mark it A, B, or C. The same

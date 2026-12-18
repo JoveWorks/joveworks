@@ -16,17 +16,8 @@ palette. JoveWorks caches it in this browser, so it remains available after a
 reload; loading the same catalogue again replaces the cached revision with the
 newly selected one.
 
-For material supplied through a Hub:
-
-1. Choose **Cloud → Connect cloud…** and enter the connection details supplied
-   with the material.
-2. Under that cloud's heading, choose **Load cloud catalogues**.
-3. Open a published NodeBook or cloud workspace from the same menu when the
-   course or project supplies one.
-
-Cloud access credentials are not kept after a reload. Cached catalogues remain,
-but JoveWorks asks you to reconnect before it fetches restricted material
-again.
+A deployment can also build catalogues in, for a course that supplies its
+own; those are in the palette from the start, with nothing to load.
 
 ## Find a formula
 
