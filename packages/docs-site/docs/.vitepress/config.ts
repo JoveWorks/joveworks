@@ -69,6 +69,7 @@ export default defineConfig({
           { text: "Reliability studies", link: "/guide/reliability" },
           { text: "Node reference", link: "/guide/node-reference" },
           { text: "Catalogue authoring", link: "/guide/catalogue-authoring" },
+          { text: "Catalogue reference", link: "/guide/catalogue-reference" },
         ],
       },
       {

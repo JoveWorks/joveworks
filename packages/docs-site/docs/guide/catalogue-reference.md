@@ -64,7 +64,7 @@ formulas:
   (`/docs/books/photography.html`), so editing the book is editing that file
   and its address never changes. A catalogue loaded from a file cannot bring
   its book along; give it an absolute `http`/`https` url instead.
-  [HOSTING.md](../HOSTING.md#adding-your-course-book) walks a school through
+  [HOSTING.md](https://github.com/JoveWorks/joveworks/blob/main/HOSTING.md#adding-your-course-book) walks a school through
   adding a textbook.
 - **title** — optional. Shown on the "?": "Open this formula in the
   photography book".

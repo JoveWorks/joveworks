@@ -200,8 +200,8 @@ it alone, while changing a row, the key or a column's name or unit flags it
 as changed — so bump the table's `version` when you do.
 
 The complete field-by-field guide, including a full worked example with
-several formulas and a table record, lives in
-[`docs/authoring-catalogues.md`](https://github.com/JoveWorks/joveworks/blob/main/docs/authoring-catalogues.md).
+several formulas and a table record, is the
+[catalogue reference](./catalogue-reference).
 
 ## Validate before distributing
 

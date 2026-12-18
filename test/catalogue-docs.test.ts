@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { loadCatalogue } from '@joveworks/schema';
 
 const DOCS = [
-  'docs/authoring-catalogues.md',
+  'packages/docs-site/docs/guide/catalogue-reference.md',
   'packages/docs-site/docs/guide/catalogue-authoring.md',
 ] as const;
 

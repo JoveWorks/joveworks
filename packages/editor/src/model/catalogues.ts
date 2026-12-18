@@ -80,8 +80,8 @@ function bundledCatalogueIds(): ReadonlySet<string> {
 
 /**
  * Every catalogue that ships with the app alongside the base nodes: the
- * catalogues of each domain the build includes — textbook-independent, `restricted: false`, hand-authored per
- * `docs/authoring-catalogues.md` rather than extracted from a source. Unlike
+ * catalogues of each domain the build includes — textbook-independent, `restricted: false`, hand-authored (see the docs site's
+ * catalogue reference) rather than extracted from a source. Unlike
  * the R&M catalogue these need no LMS handout — nothing in them is
  * restricted, so there is no reason to make a student import them by hand.
  */
