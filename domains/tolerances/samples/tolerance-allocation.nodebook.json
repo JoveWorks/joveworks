@@ -1,0 +1,697 @@
+{
+  "schemaVersion": 1,
+  "id": "tolerance-allocation",
+  "title": "Allocating the bearing stack’s tolerances",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "t_housing",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Housing tolerance ±t",
+      "value": {
+        "kind": "list",
+        "values": [
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06,
+          0.07,
+          0.08,
+          0.09,
+          0.1
+        ],
+        "unit": "mm"
+      },
+      "axisLabel": "housing ±t"
+    },
+    {
+      "kind": "input",
+      "id": "t_bearing",
+      "position": {
+        "x": 0,
+        "y": 165
+      },
+      "label": "Bearing width tolerance ±t (both bearings)",
+      "value": {
+        "kind": "list",
+        "values": [
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06
+        ],
+        "unit": "mm"
+      },
+      "axisLabel": "bearing ±t"
+    },
+    {
+      "kind": "waypoint",
+      "id": "bearing2_class",
+      "position": {
+        "x": 220,
+        "y": 220
+      },
+      "label": "Bearing 2: same class"
+    },
+    {
+      "kind": "input",
+      "id": "L_housing",
+      "position": {
+        "x": 0,
+        "y": 550
+      },
+      "label": "Housing seat depth (opens the gap)",
+      "value": {
+        "kind": "scalar",
+        "value": 52,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L_bearing1",
+      "position": {
+        "x": 0,
+        "y": 660
+      },
+      "label": "Bearing 1 width (closes the gap)",
+      "value": {
+        "kind": "scalar",
+        "value": 15,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "t_spacer",
+      "position": {
+        "x": 0,
+        "y": 330
+      },
+      "label": "Spacer length tolerance ±t",
+      "value": {
+        "kind": "scalar",
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L_spacer",
+      "position": {
+        "x": 0,
+        "y": 770
+      },
+      "label": "Spacer length (closes the gap)",
+      "value": {
+        "kind": "scalar",
+        "value": 20.1,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L_bearing2",
+      "position": {
+        "x": 0,
+        "y": 880
+      },
+      "label": "Bearing 2 width (closes the gap)",
+      "value": {
+        "kind": "scalar",
+        "value": 15,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "t_circlip",
+      "position": {
+        "x": 0,
+        "y": 440
+      },
+      "label": "Circlip thickness tolerance ±t",
+      "value": {
+        "kind": "scalar",
+        "value": 0.04,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L_circlip",
+      "position": {
+        "x": 0,
+        "y": 935
+      },
+      "label": "Circlip thickness (closes the gap)",
+      "value": {
+        "kind": "scalar",
+        "value": 1.75,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c_housing",
+      "position": {
+        "x": 385,
+        "y": 0
+      },
+      "label": "Cost of housing seat depth",
+      "formula": {
+        "id": "tolerances.cost.reciprocal",
+        "version": 1,
+        "hash": "f829b033f5e405ec"
+      },
+      "inputValues": {
+        "a": {
+          "kind": "scalar",
+          "value": 1,
+          "unit": ""
+        },
+        "b": {
+          "kind": "scalar",
+          "value": 0.05,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c_bearing1",
+      "position": {
+        "x": 385,
+        "y": 110
+      },
+      "label": "Cost of bearing 1 width",
+      "formula": {
+        "id": "tolerances.cost.reciprocal",
+        "version": 1,
+        "hash": "f829b033f5e405ec"
+      },
+      "inputValues": {
+        "a": {
+          "kind": "scalar",
+          "value": 1,
+          "unit": ""
+        },
+        "b": {
+          "kind": "scalar",
+          "value": 0.03,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c_spacer",
+      "position": {
+        "x": 385,
+        "y": 275
+      },
+      "label": "Cost of spacer length",
+      "formula": {
+        "id": "tolerances.cost.reciprocal",
+        "version": 1,
+        "hash": "f829b033f5e405ec"
+      },
+      "inputValues": {
+        "a": {
+          "kind": "scalar",
+          "value": 1,
+          "unit": ""
+        },
+        "b": {
+          "kind": "scalar",
+          "value": 0.02,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c_bearing2",
+      "position": {
+        "x": 385,
+        "y": 385
+      },
+      "label": "Cost of bearing 2 width",
+      "formula": {
+        "id": "tolerances.cost.reciprocal",
+        "version": 1,
+        "hash": "f829b033f5e405ec"
+      },
+      "inputValues": {
+        "a": {
+          "kind": "scalar",
+          "value": 1,
+          "unit": ""
+        },
+        "b": {
+          "kind": "scalar",
+          "value": 0.03,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c_circlip",
+      "position": {
+        "x": 385,
+        "y": 495
+      },
+      "label": "Cost of circlip thickness",
+      "formula": {
+        "id": "tolerances.cost.reciprocal",
+        "version": 1,
+        "hash": "f829b033f5e405ec"
+      },
+      "inputValues": {
+        "a": {
+          "kind": "scalar",
+          "value": 1,
+          "unit": ""
+        },
+        "b": {
+          "kind": "scalar",
+          "value": 0.02,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "total",
+      "position": {
+        "x": 715,
+        "y": 220
+      },
+      "label": "Total cost",
+      "formula": {
+        "id": "base.array.sum",
+        "version": 1,
+        "hash": "d563572cf34586b2"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "gap",
+      "position": {
+        "x": 385,
+        "y": 770
+      },
+      "label": "Nominal gap",
+      "formula": {
+        "id": "tolerances.stack.nominal-gap",
+        "version": 1,
+        "hash": "8806a013da027f37"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "rss",
+      "position": {
+        "x": 715,
+        "y": 550
+      },
+      "label": "Inflated RSS (k = 1.5)",
+      "formula": {
+        "id": "tolerances.stack.rss",
+        "version": 1,
+        "hash": "48f2a13b83728eb4"
+      },
+      "inputValues": {
+        "k": {
+          "kind": "scalar",
+          "value": 1.5,
+          "unit": ""
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check",
+      "position": {
+        "x": 1045,
+        "y": 385
+      },
+      "frameId": "decision",
+      "label": "Inflated RSS tolerance within the 0.15 mm play",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 0.15,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "best",
+      "position": {
+        "x": 1045,
+        "y": 495
+      },
+      "frameId": "decision",
+      "label": "Cheapest allocation that assembles",
+      "output": {
+        "kind": "bestDesign",
+        "checks": [
+          "check"
+        ],
+        "direction": "minimize"
+      },
+      "caption": "Among the 45 allocations whose inflated RSS tolerance fits in the nominal play, the one with the lowest total cost."
+    },
+    {
+      "kind": "output",
+      "id": "front",
+      "position": {
+        "x": 1045,
+        "y": 715
+      },
+      "frameId": "decision",
+      "label": "Cost against margin",
+      "output": {
+        "kind": "pareto",
+        "checks": [
+          "check"
+        ],
+        "xDirection": "minimize",
+        "yDirection": "maximize"
+      },
+      "caption": "Every allocation: hollow points fail the check, the front joins those that nothing beats on both cost and margin."
+    }
+  ],
+  "edges": [
+    {
+      "id": "t_bearing.value->bearing2_class.in0",
+      "from": {
+        "node": "t_bearing",
+        "port": "value"
+      },
+      "to": {
+        "node": "bearing2_class",
+        "port": "in0"
+      }
+    },
+    {
+      "id": "t_housing.value->c_housing.t",
+      "from": {
+        "node": "t_housing",
+        "port": "value"
+      },
+      "to": {
+        "node": "c_housing",
+        "port": "t"
+      }
+    },
+    {
+      "id": "c_housing.c->total.xs",
+      "from": {
+        "node": "c_housing",
+        "port": "c"
+      },
+      "to": {
+        "node": "total",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "t_housing.value->rss.t",
+      "from": {
+        "node": "t_housing",
+        "port": "value"
+      },
+      "to": {
+        "node": "rss",
+        "port": "t"
+      }
+    },
+    {
+      "id": "L_housing.value->gap.L_plus",
+      "from": {
+        "node": "L_housing",
+        "port": "value"
+      },
+      "to": {
+        "node": "gap",
+        "port": "L_plus"
+      }
+    },
+    {
+      "id": "t_bearing.value->c_bearing1.t",
+      "from": {
+        "node": "t_bearing",
+        "port": "value"
+      },
+      "to": {
+        "node": "c_bearing1",
+        "port": "t"
+      }
+    },
+    {
+      "id": "c_bearing1.c->total.xs",
+      "from": {
+        "node": "c_bearing1",
+        "port": "c"
+      },
+      "to": {
+        "node": "total",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "t_bearing.value->rss.t",
+      "from": {
+        "node": "t_bearing",
+        "port": "value"
+      },
+      "to": {
+        "node": "rss",
+        "port": "t"
+      }
+    },
+    {
+      "id": "L_bearing1.value->gap.L_minus",
+      "from": {
+        "node": "L_bearing1",
+        "port": "value"
+      },
+      "to": {
+        "node": "gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "t_spacer.value->c_spacer.t",
+      "from": {
+        "node": "t_spacer",
+        "port": "value"
+      },
+      "to": {
+        "node": "c_spacer",
+        "port": "t"
+      }
+    },
+    {
+      "id": "c_spacer.c->total.xs",
+      "from": {
+        "node": "c_spacer",
+        "port": "c"
+      },
+      "to": {
+        "node": "total",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "t_spacer.value->rss.t",
+      "from": {
+        "node": "t_spacer",
+        "port": "value"
+      },
+      "to": {
+        "node": "rss",
+        "port": "t"
+      }
+    },
+    {
+      "id": "L_spacer.value->gap.L_minus",
+      "from": {
+        "node": "L_spacer",
+        "port": "value"
+      },
+      "to": {
+        "node": "gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "bearing2_class.out0->c_bearing2.t",
+      "from": {
+        "node": "bearing2_class",
+        "port": "out0"
+      },
+      "to": {
+        "node": "c_bearing2",
+        "port": "t"
+      }
+    },
+    {
+      "id": "c_bearing2.c->total.xs",
+      "from": {
+        "node": "c_bearing2",
+        "port": "c"
+      },
+      "to": {
+        "node": "total",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "bearing2_class.out0->rss.t",
+      "from": {
+        "node": "bearing2_class",
+        "port": "out0"
+      },
+      "to": {
+        "node": "rss",
+        "port": "t"
+      }
+    },
+    {
+      "id": "L_bearing2.value->gap.L_minus",
+      "from": {
+        "node": "L_bearing2",
+        "port": "value"
+      },
+      "to": {
+        "node": "gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "t_circlip.value->c_circlip.t",
+      "from": {
+        "node": "t_circlip",
+        "port": "value"
+      },
+      "to": {
+        "node": "c_circlip",
+        "port": "t"
+      }
+    },
+    {
+      "id": "c_circlip.c->total.xs",
+      "from": {
+        "node": "c_circlip",
+        "port": "c"
+      },
+      "to": {
+        "node": "total",
+        "port": "xs"
+      }
+    },
+    {
+      "id": "t_circlip.value->rss.t",
+      "from": {
+        "node": "t_circlip",
+        "port": "value"
+      },
+      "to": {
+        "node": "rss",
+        "port": "t"
+      }
+    },
+    {
+      "id": "L_circlip.value->gap.L_minus",
+      "from": {
+        "node": "L_circlip",
+        "port": "value"
+      },
+      "to": {
+        "node": "gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "gap.G->rss.G",
+      "from": {
+        "node": "gap",
+        "port": "G"
+      },
+      "to": {
+        "node": "rss",
+        "port": "G"
+      }
+    },
+    {
+      "id": "rss.T_rss->check.value",
+      "from": {
+        "node": "rss",
+        "port": "T_rss"
+      },
+      "to": {
+        "node": "check",
+        "port": "value"
+      }
+    },
+    {
+      "id": "total.total->best.objective",
+      "from": {
+        "node": "total",
+        "port": "total"
+      },
+      "to": {
+        "node": "best",
+        "port": "objective"
+      }
+    },
+    {
+      "id": "total.total->front.x",
+      "from": {
+        "node": "total",
+        "port": "total"
+      },
+      "to": {
+        "node": "front",
+        "port": "x"
+      }
+    },
+    {
+      "id": "rss.G_min->front.y",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "front",
+        "port": "y"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "decision",
+      "title": "Allocate the tolerances",
+      "note": "The housing and the bearings own two thirds of the variance, so they are the tolerances worth buying. Each is swept over what the shop can make; every other link stays as drawn. The study keeps the allocations whose inflated RSS tolerance fits in the 0.15 mm play, and Best Design picks the cheapest of them. The cost model is illustrative: fit a and b to your own shop before trusting the ranking.",
+      "position": {
+        "x": 990,
+        "y": 302.5
+      },
+      "size": {
+        "width": 330,
+        "height": 647.5
+      }
+    }
+  ]
+}

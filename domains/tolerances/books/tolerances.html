@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tolerance chains — the formulas</title>
+<!--
+  The book the tolerance-chains catalogue (tolerances.yaml) cites. A formula's
+  `href` names an anchor here, `#eq-2.2`, in the same `eq-<chapter>.<n>`
+  shape as the photography book. Self-contained: no fonts, no CDN.
+-->
+<style>
+  :root {
+    --ink: #1d232a;
+    --muted: #5b6672;
+    --rule: #d9dee3;
+    --accent: #2a6f97;
+    --paper: #fbfbf9;
+    --mark: #fff3c4;
+    --wash: #f1f5f8;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e4e7eb;
+      --muted: #9aa5b1;
+      --rule: #3a434d;
+      --accent: #7fb8d8;
+      --paper: #161a1e;
+      --mark: #3d3518;
+      --wash: #1d242a;
+    }
+  }
+  /* Room above a linked equation for the sentence that introduces it. */
+  html { scroll-padding-top: 5rem; }
+  body {
+    margin: 0 auto;
+    max-width: 44rem;
+    padding: 1.5rem 1rem 4rem;
+    font: 17px/1.55 Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  h1 { font-size: 1.8rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 2.5rem 0 0.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+  .byline, .note { color: var(--muted); font-size: 0.9rem; }
+  nav ol { padding-left: 1.2rem; }
+  a { color: var(--accent); }
+  var { font-style: italic; }
+  .eq {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0.8rem 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+  }
+  .eq .math { flex: 1; text-align: center; font-size: 1.08rem; }
+  .eq .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .eq:target { background: var(--mark); }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.15em; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.2em; }
+  .frac > span:last-child { padding: 0 0.2em; }
+  .root { border-top: 1px solid currentColor; padding: 0 0.1em; }
+  dl.symbols { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 1rem; font-size: 0.92rem; }
+  dl.symbols dt { font-style: italic; }
+  dl.symbols dd { margin: 0; color: var(--muted); }
+  .where { margin: -0.3rem 0 0.8rem; }
+  .example {
+    margin: 1rem 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--accent);
+    background: var(--wash);
+    font-size: 0.95rem;
+  }
+  .example > :first-child { margin-top: 0; }
+  .example > :last-child { margin-bottom: 0; }
+  .example b { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; color: var(--accent); }
+  table { border-collapse: collapse; font-size: 0.92rem; margin: 0.8rem 0; }
+  th, td { padding: 0.2rem 0.8rem; border-bottom: 1px solid var(--rule); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <h1>Tolerance chains — the formulas</h1>
+  <p class="byline">The reference behind the JoveWorks tolerance-chains catalogue. Every equation has a link of its own: <code>tolerances.html#eq-2.2</code>.</p>
+</header>
+
+<nav>
+  <ol start="0">
+    <li><a href="#0">Conventions</a></li>
+    <li><a href="#1">The chain</a></li>
+    <li><a href="#2">Adding tolerances</a></li>
+    <li><a href="#3">Where RSS comes from</a></li>
+    <li><a href="#4">Temperature</a></li>
+    <li><a href="#5">Allocating tolerances</a></li>
+  </ol>
+</nav>
+
+<h2 id="0">0 Conventions</h2>
+<p>A <em>tolerance chain</em> (or stack-up) is a loop of dimensions that ends in one dimension nobody machines directly: a gap, a play, an overhang. That last dimension is the <em>closing dimension</em>, and the question is always the same: given how much each part may vary, how much does the closing dimension vary?</p>
+<p>Lengths are in millimetres. Every link is written as a mean dimension with a symmetric tolerance ±<var>t</var>. A drawing often gives something else, 20&#8239;<sup>+0.10</sup><sub>&#8239;0</sub> say; centre it first: mean 20.05, <var>t</var> = 0.05. The chain then works with means, and a part made at the middle of its band is the part the formulas expect.</p>
+<p>A link's <em>direction</em> says whether it opens or closes the gap when it grows. In the catalogue that is which port it is wired into, <var>L</var><sub>+</sub> or <var>L</var><sub>−</sub>, never a sign typed by hand. Tolerances have no direction: ±0.05 is ±0.05 either way round.</p>
+<p>Everything here is one-dimensional and linear: each link moves the gap by exactly its own change. Angles, radii and two-dimensional loops have sensitivities other than ±1, and need the vector-loop method of a later chapter.</p>
+
+<h2 id="1">1 The chain</h2>
+<h3 id="1.1">1.1 The closing dimension</h3>
+<p>Walk round the loop from one face of the gap to the other. Every link walked in the gap's own direction adds; every link walked against it subtracts:</p>
+<div class="eq" id="eq-1.1">
+  <span class="math"><var>G</var> = Σ&#8239;<var>L</var><sub>+</sub> − Σ&#8239;<var>L</var><sub>−</sub></span>
+  <span class="num">(1.1)</span>
+</div>
+<dl class="symbols where">
+  <dt>G</dt><dd>closing dimension, the gap</dd>
+  <dt>L<sub>+</sub></dt><dd>links that open the gap when they grow</dd>
+  <dt>L<sub>−</sub></dt><dd>links that close the gap when they grow</dd>
+</dl>
+<p>Wired with mean dimensions it gives the nominal gap. Wired with Monte Carlo generators, one per link, it gives the gap of every trial: the same formula, once per sample.</p>
+<div class="example" id="bearing-stack">
+  <p><b>Example.</b> A shaft carries two bearings and a spacer inside a housing, held by a circlip. The axial play left over must not be negative, or the stack cannot be assembled.</p>
+  <table>
+    <tr><th>Link</th><th>Direction</th><th>Mean (mm)</th><th>± t (mm)</th></tr>
+    <tr><td>Housing seat depth</td><td>+</td><td>52.00</td><td>0.10</td></tr>
+    <tr><td>Bearing 1 width</td><td>−</td><td>15.00</td><td>0.06</td></tr>
+    <tr><td>Spacer</td><td>−</td><td>20.10</td><td>0.05</td></tr>
+    <tr><td>Bearing 2 width</td><td>−</td><td>15.00</td><td>0.06</td></tr>
+    <tr><td>Circlip thickness</td><td>−</td><td>1.75</td><td>0.04</td></tr>
+  </table>
+  <p><var>G</var> = 52.00 − 15.00 − 20.10 − 15.00 − 1.75 = 0.15 mm. The rest of this book asks how far that 0.15 mm can move.</p>
+</div>
+
+<h2 id="2">2 Adding tolerances</h2>
+<h3 id="2.1">2.1 Worst case</h3>
+<p>If every part may sit anywhere in its band, the gap is smallest when every opening link is at its minimum and every closing link at its maximum. The tolerances simply add:</p>
+<div class="eq" id="eq-2.1">
+  <span class="math"><var>T</var><sub>wc</sub> = Σ&#8239;<var>t</var><sub><var>i</var></sub>,&ensp; <var>G</var><sub>min</sub> = <var>G</var> − <var>T</var><sub>wc</sub>,&ensp; <var>G</var><sub>max</sub> = <var>G</var> + <var>T</var><sub>wc</sub></span>
+  <span class="num">(2.1)</span>
+</div>
+<p>This is a guarantee: no combination of good parts falls outside. The price is that it grows with every link, so a long chain closed worst case forces every part to a tight, expensive tolerance against a combination that practically never happens.</p>
+<div class="example">
+  <p><b>Example.</b> For the bearing stack, <var>T</var><sub>wc</sub> = 0.10 + 0.06 + 0.05 + 0.06 + 0.04 = 0.31 mm, so the gap runs from −0.16 to 0.46 mm. Worst case says this stack can interfere.</p>
+</div>
+
+<h3 id="2.2">2.2 Root sum square</h3>
+<p>Parts are not made at the edges of their bands, and they are not all made at the wrong edge at once. If the links vary independently, their <em>variances</em> add, not their tolerances. With every tolerance at the same multiple of its own σ, the gap's tolerance at that multiple is</p>
+<div class="eq" id="eq-2.2">
+  <span class="math"><var>T</var><sub>rss</sub> = <var>k</var>&#8239;<span class="root">&#8239;Σ&#8239;<var>t</var><sub><var>i</var></sub><sup>2</sup>&#8239;</span>,&ensp; <var>G</var><sub>min, max</sub> = <var>G</var> ∓ <var>T</var><sub>rss</sub></span>
+  <span class="num">(2.2)</span>
+</div>
+<dl class="symbols where">
+  <dt>k</dt><dd>inflation factor: 1 for plain RSS, 1.5 for Bender's inflated RSS</dd>
+</dl>
+<p>Plain RSS (<var>k</var> = 1) assumes each link is normal, centred, independent and toleranced at ±3σ. Real processes drift off centre and wear tools; Bender's factor of 1.5 is the usual allowance for that. The truth sits between the two methods, and the Monte Carlo study in chapter 3 is how to find where.</p>
+<div class="example">
+  <p><b>Example.</b> For the bearing stack, Σ&#8239;<var>t</var><sup>2</sup> = 0.0100 + 0.0036 + 0.0025 + 0.0036 + 0.0016 = 0.0213 mm², so <var>T</var><sub>rss</sub> = 0.146 mm and <var>G</var><sub>min</sub> = +0.004 mm: plain RSS says it just assembles. With <var>k</var> = 1.5, <var>G</var><sub>min</sub> = −0.069 mm, and it does not.</p>
+</div>
+
+<h3 id="2.3">2.3 Which link matters</h3>
+<p>Because variances add, each link owns a share of the gap's variance:</p>
+<div class="eq" id="eq-2.3">
+  <span class="math"><var>p</var><sub><var>i</var></sub> = <span class="frac"><span><var>t</var><sub><var>i</var></sub><sup>2</sup></span><span>Σ&#8239;<var>t</var><sup>2</sup></span></span></span>
+  <span class="num">(2.3)</span>
+</div>
+<p>The shares are squared, so they are lopsided: one loose link usually dominates. Tightening it is worth far more than tightening everything a little.</p>
+<div class="example">
+  <p><b>Example.</b> The housing's ±0.10 is 47 % of the bearing stack's variance; each bearing is 17 %, the spacer 12 %, the circlip 8 %. Halve the housing tolerance and <var>T</var><sub>rss</sub> falls from 0.146 to 0.117 mm; halve the circlip’s and it hardly moves, to 0.142 mm.</p>
+  <p class="note">A Sensitivity output swings each input across its whole range, one at a time. For a linear chain that ranks links by their <em>worst-case</em> share, <var>t</var><sub><var>i</var></sub>&#8239;/&#8239;Σ&#8239;<var>t</var>, not by variance. Use (2.3) for the statistical ranking.</p>
+</div>
+
+<h2 id="3">3 Where RSS comes from</h2>
+<h3 id="3.1">3.1 From a tolerance to a σ</h3>
+<p>To simulate a link, it needs a distribution, not only a band. For a normal, centred process, the <em>process capability</em> <var>C</var><sub>p</sub> = (USL − LSL)&#8239;/&#8239;6σ ties the two together:</p>
+<div class="eq" id="eq-3.1">
+  <span class="math"><var>σ</var> = <span class="frac"><span><var>t</var></span><span>3&#8239;<var>C</var><sub>p</sub></span></span></span>
+  <span class="num">(3.1)</span>
+</div>
+<p><var>C</var><sub>p</sub> = 1 puts the limits at ±3σ, and 0.27 % of parts outside them; 1.33, a common supplier requirement, at ±4σ; 1.67 at ±5σ.</p>
+
+<h3 id="3.2">3.2 The statistical margin</h3>
+<p>For independent links, the gap's standard deviation and its distance from a limit, counted in σ, are</p>
+<div class="eq" id="eq-3.2">
+  <span class="math"><var>σ</var><sub>G</sub> = <span class="root">&#8239;Σ&#8239;<var>σ</var><sub><var>i</var></sub><sup>2</sup>&#8239;</span>,&ensp; <var>z</var> = <span class="frac"><span><var>G</var> − <var>G</var><sub>lim</sub></span><span><var>σ</var><sub>G</sub></span></span></span>
+  <span class="num">(3.2)</span>
+</div>
+<p>If the links are normal, the gap is normal too, and the fraction of assemblies below <var>G</var><sub>lim</sub> is Φ(−<var>z</var>). That is the same quantity as the reliability index <var>β</var> a JoveWorks Reliability output reports from a Monte Carlo run: <var>z</var> is the prediction, <var>β</var> the measurement. When they disagree, an assumption of (3.2) has failed: a distribution that is not normal, a link that is not centred.</p>
+<div class="example">
+  <p><b>Example.</b> Every link of the bearing stack at <var>C</var><sub>p</sub> = 1: <var>σ</var><sub>G</sub> = 0.0486 mm, <var>z</var> = 3.08, and about 1 assembly in 1000 cannot be built.</p>
+  <table>
+    <tr><th>Links</th><th><var>z</var></th><th>Assemblies that interfere</th></tr>
+    <tr><td>Normal, <var>C</var><sub>p</sub> = 1</td><td>3.08</td><td>0.10 %</td></tr>
+    <tr><td>Normal, <var>C</var><sub>p</sub> = 1.33</td><td>4.10</td><td>0.002 %</td></tr>
+    <tr><td>Uniform across each band</td><td>1.78</td><td>about 3.7 %</td></tr>
+  </table>
+  <p>The last row is the case RSS hides: parts spread evenly across their tolerance, as from a process that is adjusted only when it reaches a limit, have σ = <var>t</var>&#8239;/&#8239;√3 rather than <var>t</var>&#8239;/&#8239;3, and the same drawing fails nearly forty times as often.</p>
+</div>
+<p class="note">Monte Carlo resolves a failure fraction only down to about 1&#8239;/&#8239;<var>n</var> for <var>n</var> trials; with no failures observed it reports Pf &lt; 1/<var>n</var>. For fractions in parts per million, read <var>z</var> from (3.2) and use the simulation to check the assumptions, not to measure the tail. JoveWorks draws every link independently; parts made in the same fixture or from one batch are correlated, and this chain cannot yet say so.</p>
+
+<h2 id="4">4 Temperature</h2>
+<h3 id="4.1">4.1 Thermal growth of a link</h3>
+<p>Dimensions are specified at 20 °C. A link at another temperature has grown by</p>
+<div class="eq" id="eq-4.1">
+  <span class="math">Δ<var>L</var> = <var>α</var>&#8239;<var>L</var>&#8239;Δ<var>T</var></span>
+  <span class="num">(4.1)</span>
+</div>
+<dl class="symbols where">
+  <dt>α</dt><dd>linear expansion coefficient: steel about 12 × 10<sup>−6</sup>&#8239;/K, aluminium about 23 × 10<sup>−6</sup>&#8239;/K</dd>
+  <dt>ΔT</dt><dd>temperature change from 20 °C</dd>
+</dl>
+<p>A chain of one material grows as a whole and its gap grows with it. A chain of two materials does not: a steel stack in an aluminium housing opens up when hot and closes when cold.</p>
+<div class="example">
+  <p><b>Example.</b> 100 mm of aluminium warmed by 50 K grows 0.115 mm; the same steel stack only 0.060 mm. The gap between them opens 0.055 mm, a third of the bearing stack's whole nominal play.</p>
+</div>
+<div class="example">
+  <p><b>Example.</b> Put the bearing stack in an aluminium housing. The 52 mm housing grows with 23 × 10<sup>−6</sup>&#8239;/K and the 51.85 mm of steel inside it with 12 × 10<sup>−6</sup>&#8239;/K, so the gap moves 0.57 µm for every kelvin. At −30 °C (Δ<var>T</var> = −50 K) it has closed 0.029 mm, and the RSS smallest gap is −0.025 mm: the stack that just assembled at 20 °C no longer does. Monte Carlo puts it at about 0.6 % of stacks jamming at −30 °C, against 0.1 % at 20 °C; the sample <em>Hot and cold</em> runs both.</p>
+</div>
+
+<h2 id="5">5 Allocating tolerances</h2>
+<h3 id="5.1">5.1 The cost of a tolerance</h3>
+<p>Chapters 2 and 3 analyse tolerances already chosen. Allocation runs the other way: given the gap's requirement, which link tolerances meet it at least cost? That needs a cost model, and the simplest that behaves sensibly is reciprocal:</p>
+<div class="eq" id="eq-5.1">
+  <span class="math"><var>c</var> = <var>a</var> + <span class="frac"><span><var>b</var></span><span><var>t</var></span></span></span>
+  <span class="num">(5.1)</span>
+</div>
+<dl class="symbols where">
+  <dt>a</dt><dd>fixed cost of the part, whatever its tolerance</dd>
+  <dt>b</dt><dd>cost of precision: a larger <var>b</var> makes a tight tolerance dearer</dd>
+</dl>
+<p>Halving a tolerance doubles its precision cost. The model is illustrative; fit <var>a</var> and <var>b</var> to the shop's own process before trusting what it ranks. Sweep the tolerances of the largest contributors, total the cost, check the gap, and Best Design or Pareto picks the cheapest allocation that still assembles.</p>
+<div class="example">
+  <p><b>Example.</b> The bearing stack fails inflated RSS as drawn. Give the housing <var>b</var> = 0.05 mm (a bored depth is dear), each bearing 0.03 mm, the spacer and circlip 0.02 mm, and every part <var>a</var> = 1. As drawn the stack costs 7.4. Sweep the housing from ±0.02 to ±0.10 mm and the bearings from ±0.02 to ±0.06 mm, and keep the allocations whose inflated RSS tolerance fits in the 0.15 mm play: 16 of 45 do. The cheapest is housing ±0.05, bearings ±0.04, at 8.4, 1 % inside the limit. Fixing the stack costs 14 %, and the two links that own the variance pay for all of it. The sample <em>Allocating the tolerances</em> runs this study.</p>
+</div>
+
+<script>
+  // A link to an equation lands on the equation; bring its section heading
+  // into view with it, so the snapshot in the editor says what it is
+  // looking at. Only when both fit — otherwise the equation wins.
+  function revealHeading() {
+    const target = document.querySelector(':target');
+    if (target === null || !target.classList.contains('eq')) return;
+    let heading = target.previousElementSibling;
+    while (heading !== null && !/^H[23]$/.test(heading.tagName)) heading = heading.previousElementSibling;
+    if (heading === null) return;
+    const top = heading.getBoundingClientRect().top + window.scrollY - 8;
+    const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+    if (bottom - top <= window.innerHeight) window.scrollTo(0, top);
+  }
+  window.addEventListener('load', revealHeading);
+  window.addEventListener('hashchange', revealHeading);
+</script>
+</body>
+</html>

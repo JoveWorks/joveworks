@@ -9,6 +9,7 @@ the whole subject.
 |---|---|
 | [`examples/`](examples/) | Public example catalogues (machining, running, basic mechanics, a tables demo) and two sample NodeBooks built on them. Data only |
 | [`photography/`](photography/) | Lens and exposure formulas, the book they cite, and four sample NodeBooks. The worked example of a domain without code |
+| [`tolerances/`](tolerances/) | Tolerance chains: worst-case, RSS and Monte Carlo stack-ups, the book they cite, and three sample studies of one bearing stack. Data only |
 | [`shafts/`](shafts/) | Shaft design: load, support and shaft nodes, a beam solver, the shaft drawing. The worked example of a domain with code |
 
 **Restricted content never goes in a domain.** Everything in a domain is

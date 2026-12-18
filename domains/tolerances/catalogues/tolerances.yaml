@@ -1,0 +1,443 @@
+# Tolerance chains: one-dimensional stack-ups, worst case and statistical.
+#
+# Every link is written as a mean dimension with a symmetric tolerance ±t.
+# A drawing's asymmetric tolerance (20 +0.10/−0.00, say) is first centred:
+# mean 20.05, t = 0.05. The book explains why, in §1.2.
+#
+# Direction is carried by which port a link is wired into, not by a sign the
+# student types: links that open the gap when they grow go into the `+`
+# ports, links that close it into the `−` ports.
+schemaVersion: 2
+id: public-tolerances
+name:
+  en: Tolerance chains
+  nl: Toleranceketens
+restricted: false
+source:
+  title:
+    en: the tolerance chains book
+    nl: het boek over toleranceketens
+  url: tolerances.html
+formulas:
+  - id: tolerances.stack.nominal-gap
+    version: 1
+    output:
+      kind: numeric
+      name: G
+      unit: mm
+      description:
+        en: The closing dimension (gap) of the chain.
+        nl: De sluitmaat (spleet) van de keten.
+    inputs:
+      - kind: numeric
+        name: L_plus
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: Links that make the gap larger when they grow. Wire one per link.
+          nl: Schakels die de spleet groter maken als ze groeien. Eén draad per schakel.
+      - kind: numeric
+        name: L_minus
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: Links that make the gap smaller when they grow. Wire one per link.
+          nl: Schakels die de spleet kleiner maken als ze groeien. Eén draad per schakel.
+    expression: sum(L_plus) - sum(L_minus)
+    label:
+      en: Gap of a chain
+      nl: Spleet van een keten
+    description:
+      en: >-
+        The closing dimension of a one-dimensional chain: the increasing links
+        added, the decreasing links subtracted. Wire mean dimensions for the
+        nominal gap, or Monte Carlo generators for the gap of each trial.
+      nl: >-
+        De sluitmaat van een eendimensionale keten: de vergrotende schakels
+        opgeteld, de verkleinende afgetrokken. Verbind gemiddelde maten voor
+        de nominale spleet, of Monte Carlo-generatoren voor de spleet per
+        trekking.
+    href: "#eq-1.1"
+    status: unverified
+
+  - id: tolerances.stack.worst-case
+    version: 1
+    output:
+      - kind: numeric
+        name: T_wc
+        unit: mm
+        description:
+          en: Worst-case tolerance of the gap (±).
+          nl: Worst-case tolerantie van de spleet (±).
+      - kind: numeric
+        name: G_min
+        unit: mm
+        description:
+          en: Smallest gap any combination of in-tolerance parts can give.
+          nl: Kleinste spleet die eender welke combinatie van goede onderdelen geeft.
+      - kind: numeric
+        name: G_max
+        unit: mm
+        description:
+          en: Largest gap any combination of in-tolerance parts can give.
+          nl: Grootste spleet die eender welke combinatie van goede onderdelen geeft.
+    inputs:
+      - kind: numeric
+        name: G
+        unit: mm
+        description:
+          en: Nominal gap of the chain.
+          nl: Nominale spleet van de keten.
+      - kind: numeric
+        name: t
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: Each link's symmetric tolerance ±t, whatever its direction. Wire one per link.
+          nl: De symmetrische tolerantie ±t van elke schakel, in welke richting ook. Eén draad per schakel.
+    expression:
+      T_wc: sum(t)
+      G_min: G - T_wc
+      G_max: G + T_wc
+    label:
+      en: Worst-case stack
+      nl: Worst-case stapeling
+    description:
+      en: >-
+        Worst-case (arithmetic) stack: the link tolerances add. Every part in
+        tolerance guarantees a gap between G_min and G_max, at the price of
+        tight, expensive link tolerances on a long chain.
+      nl: >-
+        Worst-case (rekenkundige) stapeling: de toleranties van de schakels
+        tellen op. Als elk onderdeel binnen tolerantie valt, ligt de spleet
+        gegarandeerd tussen G_min en G_max, ten koste van nauwe en dure
+        toleranties in een lange keten.
+    href: "#eq-2.1"
+    status: unverified
+
+  - id: tolerances.stack.rss
+    version: 1
+    output:
+      - kind: numeric
+        name: T_rss
+        unit: mm
+        description:
+          en: Statistical (RSS) tolerance of the gap (±).
+          nl: Statistische (RSS) tolerantie van de spleet (±).
+      - kind: numeric
+        name: G_min
+        unit: mm
+        description:
+          en: Lower statistical limit of the gap.
+          nl: Onderste statistische grens van de spleet.
+      - kind: numeric
+        name: G_max
+        unit: mm
+        description:
+          en: Upper statistical limit of the gap.
+          nl: Bovenste statistische grens van de spleet.
+    inputs:
+      - kind: numeric
+        name: G
+        unit: mm
+        description:
+          en: Nominal gap of the chain.
+          nl: Nominale spleet van de keten.
+      - kind: numeric
+        name: t
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: Each link's symmetric tolerance ±t. Wire one per link.
+          nl: De symmetrische tolerantie ±t van elke schakel. Eén draad per schakel.
+      - kind: numeric
+        name: k
+        unit: ""
+        default: 1
+        validRange:
+          min: 1
+        description:
+          en: >-
+            Inflation factor. 1 is plain RSS; Bender's 1.5 allows for
+            processes that are not centred or not normal.
+          nl: >-
+            Ophoogfactor. 1 is gewone RSS; Benders 1,5 houdt rekening met
+            processen die niet gecentreerd of niet normaal zijn.
+    expression:
+      T_rss: k * sqrt(sum(t^2))
+      G_min: G - T_rss
+      G_max: G + T_rss
+    label:
+      en: RSS stack
+      nl: RSS-stapeling
+    description:
+      en: >-
+        Root-sum-square stack: if every link is normal, centred, independent
+        and its tolerance is ±3σ, the gap's ±3σ band is the square root of
+        the sum of squared tolerances. With k = 1.5 it becomes Bender's
+        inflated RSS.
+      nl: >-
+        Kwadratische (RSS) stapeling: als elke schakel normaal verdeeld,
+        gecentreerd en onafhankelijk is, met tolerantie ±3σ, dan is de ±3σ-band
+        van de spleet de wortel uit de som van de kwadraten van de
+        toleranties. Met k = 1,5 wordt het Benders opgehoogde RSS.
+    href: "#eq-2.2"
+    status: unverified
+
+  - id: tolerances.process.sigma-from-cp
+    version: 1
+    output:
+      kind: numeric
+      name: sigma
+      unit: mm
+      validRange:
+        min: 0
+      description:
+        en: Standard deviation of the link's process.
+        nl: Standaardafwijking van het proces van de schakel.
+    inputs:
+      - kind: numeric
+        name: t
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: The link's symmetric tolerance ±t.
+          nl: De symmetrische tolerantie ±t van de schakel.
+      - kind: numeric
+        name: C_p
+        unit: ""
+        default: 1
+        validRange:
+          min: 0
+        description:
+          en: Process capability, (USL − LSL) / 6σ. 1 puts the limits at ±3σ; 1.33 at ±4σ.
+          nl: Procesbekwaamheid, (BTG − OTG) / 6σ. 1 legt de grenzen op ±3σ; 1,33 op ±4σ.
+    expression: t / (3 * C_p)
+    label:
+      en: σ from tolerance and Cp
+      nl: σ uit tolerantie en Cp
+    description:
+      en: >-
+        The standard deviation a centred process needs to make a ±t tolerance
+        with capability Cp. Wire it into a normal Monte Carlo generator's
+        stddev to sample the link.
+      nl: >-
+        De standaardafwijking waarmee een gecentreerd proces een tolerantie ±t
+        haalt met bekwaamheid Cp. Verbind ze met de stddev van een normale
+        Monte Carlo-generator om de schakel te bemonsteren.
+    href: "#eq-3.1"
+    status: unverified
+
+  - id: tolerances.stack.statistical-margin
+    version: 1
+    output:
+      - kind: numeric
+        name: sigma_G
+        unit: mm
+        description:
+          en: Standard deviation of the gap.
+          nl: Standaardafwijking van de spleet.
+      - kind: numeric
+        name: z
+        unit: ""
+        description:
+          en: How many σ the nominal gap sits above the limit.
+          nl: Hoeveel σ de nominale spleet boven de grens ligt.
+    inputs:
+      - kind: numeric
+        name: G
+        unit: mm
+        description:
+          en: Nominal (mean) gap of the chain.
+          nl: Nominale (gemiddelde) spleet van de keten.
+      - kind: numeric
+        name: sigma
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: Each link's standard deviation. Wire one per link.
+          nl: De standaardafwijking van elke schakel. Eén draad per schakel.
+      - kind: numeric
+        name: G_lim
+        unit: mm
+        default: 0
+        description:
+          en: The smallest acceptable gap; 0 means the parts must just assemble.
+          nl: De kleinste toelaatbare spleet; 0 betekent dat de onderdelen net moeten passen.
+    expression:
+      sigma_G: sqrt(sum(sigma^2))
+      z: (G - G_lim) / sigma_G
+    label:
+      en: Statistical margin of a gap
+      nl: Statistische marge van een spleet
+    description:
+      en: >-
+        The gap's standard deviation from independent links, and the margin to
+        a lower limit in units of σ. For normal links, z predicts the
+        reliability index β that a Monte Carlo Reliability output measures.
+      nl: >-
+        De standaardafwijking van de spleet uit onafhankelijke schakels, en de
+        marge tot een ondergrens uitgedrukt in σ. Bij normale schakels
+        voorspelt z de betrouwbaarheidsindex β die een Monte Carlo-uitvoer
+        Betrouwbaarheid meet.
+    href: "#eq-3.2"
+    status: unverified
+
+  - id: tolerances.stack.contribution
+    version: 1
+    output:
+      kind: numeric
+      name: p
+      unit: "%"
+      validRange:
+        min: 0
+      description:
+        en: This link's share of the gap's variance.
+        nl: Het aandeel van deze schakel in de variantie van de spleet.
+    inputs:
+      - kind: numeric
+        name: t_i
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: The tolerance (or σ) of the link in question.
+          nl: De tolerantie (of σ) van de schakel in kwestie.
+      - kind: numeric
+        name: t
+        unit: mm
+        variadic: true
+        validRange:
+          min: 0
+        description:
+          en: The tolerances (or σ) of every link, this one included.
+          nl: De toleranties (of σ) van alle schakels, deze inbegrepen.
+    expression: t_i^2 / sum(t^2)
+    label:
+      en: Contribution of a link
+      nl: Bijdrage van een schakel
+    description:
+      en: >-
+        A link's percentage contribution to the RSS variance of the gap. The
+        largest contributor is the tolerance worth tightening first; halving
+        a 5 % contributor changes almost nothing.
+      nl: >-
+        Het procentuele aandeel van een schakel in de RSS-variantie van de
+        spleet. De grootste bijdrage is de tolerantie die het eerst nauwer
+        moet; een bijdrage van 5 % halveren verandert bijna niets.
+    href: "#eq-2.3"
+    status: unverified
+
+  - id: tolerances.thermal.length-change
+    version: 1
+    output:
+      kind: numeric
+      name: dL
+      unit: mm
+      description:
+        en: Change in length of the link.
+        nl: Lengteverandering van de schakel.
+    inputs:
+      - kind: numeric
+        name: alpha
+        unit: 1/K
+        validRange:
+          min: 0
+        description:
+          en: Linear thermal expansion coefficient (steel about 12e-6 /K, aluminium about 23e-6 /K).
+          nl: Lineaire uitzettingscoëfficiënt (staal ongeveer 12e-6 /K, aluminium ongeveer 23e-6 /K).
+      - kind: numeric
+        name: L
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Length of the link at the reference temperature.
+          nl: Lengte van de schakel bij de referentietemperatuur.
+      - kind: numeric
+        name: dT
+        unit: K
+        description:
+          en: Temperature change from the reference (20 °C).
+          nl: Temperatuurverschil ten opzichte van de referentie (20 °C).
+    expression: alpha * L * dT
+    label:
+      en: Thermal growth of a link
+      nl: Thermische uitzetting van een schakel
+    description:
+      en: >-
+        Linear thermal expansion. Add it to a link's length to check the chain
+        hot or cold; links of different materials make the gap move with
+        temperature.
+      nl: >-
+        Lineaire thermische uitzetting. Tel ze op bij de lengte van een schakel
+        om de keten warm of koud te controleren; schakels uit verschillende
+        materialen laten de spleet met de temperatuur verschuiven.
+    href: "#eq-4.1"
+    status: unverified
+
+  - id: tolerances.cost.reciprocal
+    version: 1
+    output:
+      kind: numeric
+      name: c
+      unit: ""
+      validRange:
+        min: 0
+      description:
+        en: Relative cost of making the link to this tolerance.
+        nl: Relatieve kost om de schakel binnen deze tolerantie te maken.
+    inputs:
+      - kind: numeric
+        name: t
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: The link's tolerance ±t.
+          nl: De tolerantie ±t van de schakel.
+      - kind: numeric
+        name: a
+        unit: ""
+        default: 1
+        validRange:
+          min: 0
+        description:
+          en: Fixed cost of the link, whatever its tolerance.
+          nl: Vaste kost van de schakel, ongeacht de tolerantie.
+      - kind: numeric
+        name: b
+        unit: mm
+        default: 0.05
+        validRange:
+          min: 0
+        description:
+          en: Cost of precision; a larger b makes a tight tolerance dearer.
+          nl: Kost van precisie; een grotere b maakt een nauwe tolerantie duurder.
+    expression: a + b / t
+    label:
+      en: Cost of a tolerance (reciprocal model)
+      nl: Kost van een tolerantie (reciprook model)
+    description:
+      en: >-
+        A simple cost model for tolerance allocation: cost rises as the
+        tolerance closes. An illustrative model, not shop data; fit a and b to
+        your own process before trusting a ranking.
+      nl: >-
+        Een eenvoudig kostenmodel voor tolerantieverdeling: de kost stijgt
+        naarmate de tolerantie nauwer wordt. Een illustratief model, geen
+        werkplaatsgegevens; pas a en b aan je eigen proces aan voor je een
+        rangschikking vertrouwt.
+    href: "#eq-5.1"
+    status: unverified
