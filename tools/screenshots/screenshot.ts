@@ -2,14 +2,18 @@
  * Screenshots of the editor for the README and other documentation.
  *
  *   node tools/screenshots/screenshot.ts [--example <id>] [--out <file.png>]
- *        [--width 1600] [--height 900] [--scale 2] [--split 0.5] [--keep] [--palette]
+ *        [--width 1600] [--height 900] [--scale 2] [--theme split|light|dark]
+ *        [--split 0.5] [--keep] [--palette] [--embed canvas|notebook]
  *
  * It builds the editor (with the public site's domains) into a
  * temporary folder, serves it on a local port, opens `?example=<id>` once
  * with the browser in light mode and once in dark mode, and joins the two
  * along a diagonal: light on the left, dark on the right. `--split` is where
  * the diagonal crosses the middle of the image, as a fraction of its width.
- * `--keep` also writes the two plain captures beside the output. The palette
+ * `--theme light` or `dark` writes one plain capture instead, which suits a
+ * slide better than the split. `--keep` also writes the two plain captures
+ * beside a split. `--embed` opens the editor as a page embedding it would
+ * (`packages/editor/src/embed.ts`): the canvas alone, or with its NodeBook. The palette
  * is closed so the graph has the room; `--palette` keeps it open.
  *
  * The browser is the Chromium that Playwright keeps in `~/.cache/ms-playwright`
@@ -38,6 +42,8 @@ const { values: args } = parseArgs({
     width: { type: 'string', default: '1600' },
     height: { type: 'string', default: '900' },
     scale: { type: 'string', default: '2' },
+    theme: { type: 'string', default: 'split' },
+    embed: { type: 'string' },
     split: { type: 'string', default: '0.5' },
     keep: { type: 'boolean', default: false },
     palette: { type: 'boolean', default: false },
@@ -109,7 +115,7 @@ async function capture(browser: Browser, url: string, colorScheme: 'light' | 'da
   // An example opens its own tour, zoomed onto one node: close it and show the whole graph.
   const closeTour = page.getByRole('button', { name: 'Close tutorial' });
   if (await closeTour.isVisible().catch(() => false)) await closeTour.click();
-  if (!args.palette) await page.getByRole('button', { name: 'Close palette' }).click();
+  if (!args.palette && args.embed === undefined) await page.getByRole('button', { name: 'Close palette' }).click();
   await page.locator('.react-flow__controls-fitview').click();
   await page.mouse.move(0, viewport.height - 1);
   // Let the plots lay out and the fit-to-view animation finish.
@@ -156,7 +162,13 @@ async function main(): Promise<void> {
     const { server, url } = await serve(dir);
     const browser = await chromium.launch({ executablePath });
     try {
-      const page = `${url}?example=${encodeURIComponent(args.example)}`;
+      const page = `${url}?example=${encodeURIComponent(args.example)}${args.embed === undefined ? '' : `&embed=${encodeURIComponent(args.embed)}`}`;
+      if (args.theme === 'light' || args.theme === 'dark') {
+        writeFileSync(out, await capture(browser, page, args.theme));
+        console.log(`wrote ${out}`);
+        return;
+      }
+      if (args.theme !== 'split') throw new Error(`--theme is split, light or dark, not '${args.theme}'`);
       const light = await capture(browser, page, 'light');
       const dark = await capture(browser, page, 'dark');
       writeFileSync(out, await split(browser, light, dark));
