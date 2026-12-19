@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.40.0](https://github.com/JoveWorks/joveworks/compare/v0.39.1...v0.40.0) (2026-12-19)
+
+### Features
+
+* **editor:** let a domain's wire kind be drawn as a bundle ([fb9a1f9](https://github.com/JoveWorks/joveworks/commit/fb9a1f97007d5505d1327471106b57cbd66a8add))
+* **tolerances:** join a chain's parts in a Tolerance chain node ([6b9a87c](https://github.com/JoveWorks/joveworks/commit/6b9a87c490f0cb3251527c6cf26371c977bc48ef))
+* **tolerances:** toleranced dimensions, fits and chain views ([5fc732e](https://github.com/JoveWorks/joveworks/commit/5fc732edaf0bce9d87c1b7785278162fdc41ee95))
+
+### Fixes
+
+* **editor:** keep an output's kind switch from stranding a domain's wires ([8a65d46](https://github.com/JoveWorks/joveworks/commit/8a65d46d58c53439982315adfa19c2fedb675b57))
+* **kernel:** let a domain evaluator produce a categorical output ([94915ab](https://github.com/JoveWorks/joveworks/commit/94915abe0df9fcbba27651e51946007bab80d168))
+* **nodes:** correct the ISO 286 hole deviations and the 10–18 mm range ([5102c5f](https://github.com/JoveWorks/joveworks/commit/5102c5ff90b314dffa3ddabe319e9be684271b0d))
+
+### Documentation
+
+* **slides:** simplify the seminar deck for an introductory audience ([f2a1404](https://github.com/JoveWorks/joveworks/commit/f2a14046ca3b7179ec5a8eb58d6dbbf611508291))
 ## [0.39.1](https://github.com/JoveWorks/joveworks/compare/v0.39.0...v0.39.1) (2026-12-19)
 
 ### Fixes
