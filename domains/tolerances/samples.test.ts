@@ -24,9 +24,9 @@ describe('the tolerance-chains samples in the Examples menu', () => {
   it('lists the bearing stack under a Tolerance chains heading, with a tour', () => {
     const section = domainSampleSections(catalogues, 'en').find(({ domain }) => domain === 'tolerances');
     expect(section?.heading).toBe('Tolerance chains');
-    expect(section?.samples.map(({ id }) => id).sort()).toEqual(['bearing-stack', 'hot-and-cold', 'tolerance-allocation']);
+    expect(section?.samples.map(({ id }) => id).sort()).toEqual(['bearing-stack', 'drawn-stack', 'hot-and-cold', 'simple-stack', 'tolerance-allocation']);
     expect(domainSampleSections(catalogues, 'nl').find(({ domain }) => domain === 'tolerances')?.heading).toBe('Toleranceketens');
-    for (const id of ['bearing-stack', 'hot-and-cold', 'tolerance-allocation']) {
+    for (const id of ['bearing-stack', 'drawn-stack', 'hot-and-cold', 'simple-stack', 'tolerance-allocation']) {
       expect(domainSample(id)?.tour?.title, id).toBeDefined();
     }
   });
@@ -146,5 +146,113 @@ describe('the hot and cold study', () => {
     expect(coldHigh).toBeGreaterThan(0.0062);
     expect(pf[0]).toBeGreaterThan(pf[2] as number);
     expect(pf[2]).toBeGreaterThan(pf[5] as number);
+  });
+});
+
+describe('the stack from the drawing', () => {
+  const analysis = analyse(opened('drawn-stack'), catalogues);
+  const mm = parseUnit('mm');
+  const number = (key: string): number => {
+    const value = analysis.evaluation?.values.get(key);
+    if (value?.kind !== 'numeric') throw new Error(`no number at '${key}'`);
+    return fromCanonical(value.data[0] as number, mm);
+  };
+  const category = (key: string): string | undefined => {
+    const value = analysis.evaluation?.values.get(key);
+    return value?.kind === 'categorical' ? value.data[0] : undefined;
+  };
+  const output = (id: string) => analysis.evaluation?.outputs.find((entry) => entry.nodeId === id);
+  const verdicts = (id: string) => {
+    const result = output(id);
+    return result?.kind === 'check' ? result.results : undefined;
+  };
+
+  it('evaluates without a message or a failed node', () => {
+    expect(analysis.message).toBeUndefined();
+    expect([...analysis.states.entries()].filter(([, state]) => state !== 'ok')).toEqual([]);
+  });
+
+  it('reads each size off its tolerance: the seat depth 52.000 to 52.100, a 20.2 mm spacer at ISO 2768-m ±0.2', () => {
+    expect(number('housing.min')).toBeCloseTo(52, 10);
+    expect(number('housing.max')).toBeCloseTo(52.1, 10);
+    expect(number('spacer.min')).toBeCloseTo(20.0, 10);
+    expect(number('spacer.max')).toBeCloseTo(20.4, 10);
+  });
+
+  it('closes at 0.250 mm; worst case can jam and RSS assembles, as the book works it', () => {
+    expect(number('wc.G')).toBeCloseTo(0.25, 10);
+    expect(number('wc.G_min')).toBeCloseTo(-0.15, 10);
+    expect(number('rss.G_min')).toBeCloseTo(0.25 - Math.sqrt(0.0506), 10);
+    expect(verdicts('check_wc')).toEqual([false]);
+    expect(verdicts('check_rss')).toEqual([true]);
+  });
+
+  it('feeds each generator the middle of its band and a σ from Cp = 1', () => {
+    expect(number('process_bearing1.mu')).toBeCloseTo(14.94, 10);
+    expect(number('process_bearing1.sigma')).toBeCloseTo(0.02, 10);
+    expect(number('process_spacer.sigma')).toBeCloseTo(0.4 / 6, 10);
+  });
+
+  it('builds 10 000 and finds the few that jam, its interval holding the RSS prediction', () => {
+    const result = output('reliability');
+    if (result?.kind !== 'reliability') throw new Error('missing reliability output');
+    const [estimate] = result.checks;
+    expect(estimate?.trials).toBe(10_000);
+    expect(estimate?.failures).toBeGreaterThan(0);
+    const [low = 0, high = 1] = estimate?.interval ?? [];
+    // z = 0.250 / (√0.0506 / 3) = 3.334, and Φ(−3.334) = 0.00043.
+    expect(low).toBeLessThan(0.00043);
+    expect(high).toBeGreaterThan(0.00043);
+  });
+
+  it('draws the chain three ways, every part in each', () => {
+    for (const id of ['waterfall', 'contributions', 'loop']) {
+      const result = output(id) as { readonly links?: readonly unknown[] } | undefined;
+      expect(result?.links, id).toHaveLength(5);
+    }
+  });
+
+  it('fits the inner ring with interference on k5 and the outer ring with clearance in H7', () => {
+    expect(category('fit_inner.fit')).toBe('interference');
+    expect(number('fit_inner.C_min')).toBeCloseTo(-0.021, 10);
+    expect(number('fit_inner.C_max')).toBeCloseTo(-0.002, 10);
+    expect(category('fit_outer.fit')).toBe('clearance');
+    expect(number('fit_outer.C_min')).toBeCloseTo(0, 10);
+    expect(number('fit_outer.C_max')).toBeCloseTo(0.043, 10);
+  });
+});
+
+describe('the simple stack from the drawing', () => {
+  const analysis = analyse(opened('simple-stack'), catalogues);
+  const mm = parseUnit('mm');
+  const number = (key: string): number => {
+    const value = analysis.evaluation?.values.get(key);
+    if (value?.kind !== 'numeric') throw new Error(`no number at '${key}'`);
+    return fromCanonical(value.data[0] as number, mm);
+  };
+  const verdicts = (id: string) => {
+    const result = analysis.evaluation?.outputs.find((entry) => entry.nodeId === id);
+    return result?.kind === 'check' ? result.results : undefined;
+  };
+
+  it('evaluates without a message or a failed node, and without a Monte Carlo generator', () => {
+    expect(analysis.message).toBeUndefined();
+    expect([...analysis.states.entries()].filter(([, state]) => state !== 'ok')).toEqual([]);
+    expect(opened('simple-stack').nodes.some((node) => node.kind === 'monteCarloGenerator')).toBe(false);
+  });
+
+  it('draws the gap’s band as a waterfall of its five parts', () => {
+    const result = analysis.evaluation?.outputs.find((entry) => entry.nodeId === 'waterfall') as { readonly kind?: string; readonly links?: readonly unknown[] } | undefined;
+    expect(result?.kind).toBe('chainWaterfall');
+    expect(result?.links).toHaveLength(5);
+  });
+
+  it('gives the book’s numbers: 0.250 mm, worst case −0.150 to 0.650, RSS from 0.025', () => {
+    expect(number('wc.G')).toBeCloseTo(0.25, 10);
+    expect(number('wc.G_min')).toBeCloseTo(-0.15, 10);
+    expect(number('wc.G_max')).toBeCloseTo(0.65, 10);
+    expect(number('rss.G_min')).toBeCloseTo(0.25 - Math.sqrt(0.0506), 10);
+    expect(verdicts('check_wc')).toEqual([false]);
+    expect(verdicts('check_rss')).toEqual([true]);
   });
 });

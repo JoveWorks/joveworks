@@ -1,0 +1,21 @@
+/* The tolerances domain's node styles, loaded with its canvas part (the editor route only). */
+
+.node .dimension-setting select,
+.node .dimension-setting .quantity {
+  margin-left: auto;
+  font: inherit;
+}
+
+/* The deviations a class gives, read-only under the picker. */
+.node .dimension-deviations-value {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.node .dimension-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}

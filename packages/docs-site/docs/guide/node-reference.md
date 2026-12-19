@@ -685,6 +685,80 @@ length `qx` and `qy` in each plane. It produces the same `load` wire as a
 [Load](#load), so a diagram takes both on one port. `to` must not lie before
 `from`, also when one of them is wired.
 
+### Tolerances
+
+The tolerances domain: tolerance chains, fits and the processes behind
+them, from the book *Tolerance chains*. They appear when the deployment
+includes the `tolerances` domain. Two ways in:
+
+- **From a mean and a ±t** — the chain formulas of the book's chapters 1
+  to 5 (gap, worst case, RSS, a link's share of the variance, σ from Cp,
+  thermal growth, a cost model). Every link is two numbers you type.
+- **From the drawing** — a [Toleranced dimension](#toleranced-dimension)
+  node per size, wired whole into these four:
+  - **Chain, worst case** and **Chain, RSS** — wire each dimension that
+    opens the gap as it grows into `adds`, each that closes it into
+    `subtracts`. Out come the gap `G` with every part at mid-tolerance,
+    and its smallest and largest, `G_min` and `G_max`: worst case adds the
+    half tolerances, RSS adds them in quadrature. `subtracts` may stay
+    empty, for the total length of a stack of parts.
+  - **Fit** — a hole and a shaft: the smallest and largest clearance
+    `C_min` and `C_max` (negative is interference), and `fit`, which says
+    clearance, transition or interference.
+  - **Dimension to μ and σ** — the mean and standard deviation of a
+    centred normal process making the dimension with capability `C_p`
+    (default 1, so the band is ±3σ). Wire them into a
+    [Monte Carlo generator](#monte-carlo-generator)'s `mean` and `stddev`,
+    and the generators into **Gap of a chain**, for the gap of every trial.
+
+The sample *A bearing stack from the drawing* starts with the two chains alone; *The stack from the drawing* uses all four.
+
+### Toleranced dimension
+
+One size as a drawing gives it: a `nominal` size and its tolerance, on
+one wire. The tolerance is one of:
+
+- **ISO 286 class** — a letter and a grade, capitals for a hole (`H7`)
+  and lower case for a shaft (`g6`). The node looks the deviations up at
+  the nominal size and shows them under the class. Tabulated up to
+  500 mm, grades IT1 to IT18, letters a to u and A to U.
+- **ISO 2768-1 general** — f (fine), m (medium), c (coarse) or v (very
+  coarse): the ± a drawing's title block gives every size it does not
+  tolerance itself. From 0.5 to 4000 mm. A new node starts at ISO 2768-m.
+- **deviations** — the upper and lower deviation, `es` and `ei`, as the
+  drawing writes them: 20 +0.10/−0.05, or a bought part's catalogue
+  tolerance such as a bearing's width.
+
+`nominal`, and `es` and `ei` when given, can be typed or wired; a swept
+nominal looks its class up at every point. So can the class: wire a
+category into `class` (`H7`, or `m` for ISO 2768-1), or a list of them to
+compare several classes side by side, one set of limits each. The `dimension` output goes into
+the chain, fit and distribution formulas above and nowhere else. `min`,
+`max` and `mean` are the same size as plain lengths, for anything that
+takes a number.
+
+### Chain views
+
+Three outputs that draw a chain: wire the same toleranced dimensions into
+`adds` and `subtracts` as into a chain formula. The output's kind picker
+switches between them and keeps the wires.
+
+- **Chain waterfall** — the gap's band, widened part by part: each column
+  adds that part's ± half tolerance, until the band is the worst case. The
+  RSS band stands beside it, and the zero line turns red when the worst
+  case crosses it. The tallest step is the part to tighten; each part's
+  share of the variance is printed under it.
+- **Chain contributions** — one bar per part, its share of the gap's
+  variance, largest first, over the gap's worst-case and RSS ranges.
+- **Chain loop** — the chain as drawn on paper: each part an arrow to
+  scale, right where it opens the gap and left where it closes it, with
+  its tolerance as the drawing writes it. The gap, too small to see at
+  that scale, is magnified underneath.
+
+The parts appear in the order they were wired, each named by its node's
+label. If a part varies across a sweep, the view shows its first point and
+says so.
+
 ### Restricted catalogues
 
 A restricted catalogue is distributed separately through its course or

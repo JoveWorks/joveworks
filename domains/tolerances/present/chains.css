@@ -1,0 +1,115 @@
+/* The tolerances domain's figure styles, loaded with its presentation part in every route. */
+
+/*
+ * The chain views (ChainFigures.tsx). Ink and line tokens so they follow
+ * the theme; the accent for what each part adds to the gap, and the fail
+ * colour for the zero line once the worst case crosses it.
+ */
+.chain-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.chain-figure text {
+  fill: var(--muted);
+}
+
+.chain-figure .column-label.strong,
+.chain-figure .row-label {
+  fill: var(--ink);
+}
+
+.chain-figure .mean {
+  stroke: var(--muted);
+  stroke-width: 0.75;
+  stroke-dasharray: 4 3;
+}
+
+.chain-figure .zero {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.chain-figure .zero.jams {
+  stroke: var(--state-fail);
+  stroke-width: 1.5;
+}
+
+.chain-figure .axis-note.jams {
+  fill: var(--state-fail);
+}
+
+.chain-figure .so-far {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 0.75;
+}
+
+.chain-figure .added,
+.chain-figure .share-bar {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.chain-figure .contribution:not(.largest) .share-bar {
+  opacity: 0.45;
+}
+
+.chain-figure .connector {
+  stroke: var(--line);
+  stroke-dasharray: 2 2;
+}
+
+.chain-figure rect.total {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.chain-figure .rss rect.total {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+}
+
+.chain-figure .gap-row .range,
+.chain-figure .gap-row .end {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.chain-figure .gap-row.rss .range,
+.chain-figure .gap-row.rss .end {
+  stroke: var(--accent);
+}
+
+.chain-figure .loop .arrow {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.chain-figure .loop .link.adds .arrow {
+  stroke: var(--accent);
+}
+
+.chain-figure .arrowhead {
+  fill: var(--ink);
+}
+
+.chain-figure .loop .junction,
+.chain-figure .loop .face,
+.chain-figure .loop .gap-pointer {
+  stroke: var(--line);
+  stroke-dasharray: 2 2;
+}
+
+.chain-figure .loop .face {
+  stroke: var(--muted);
+  stroke-dasharray: none;
+}
+
+.node .chain-figure.compact {
+  margin-top: 4px;
+}

@@ -97,12 +97,13 @@
     <li><a href="#3">Where RSS comes from</a></li>
     <li><a href="#4">Temperature</a></li>
     <li><a href="#5">Allocating tolerances</a></li>
+    <li><a href="#6">From the drawing</a></li>
   </ol>
 </nav>
 
 <h2 id="0">0 Conventions</h2>
 <p>A <em>tolerance chain</em> (or stack-up) is a loop of dimensions that ends in one dimension nobody machines directly: a gap, a play, an overhang. That last dimension is the <em>closing dimension</em>, and the question is always the same: given how much each part may vary, how much does the closing dimension vary?</p>
-<p>Lengths are in millimetres. Every link is written as a mean dimension with a symmetric tolerance ±<var>t</var>. A drawing often gives something else, 20&#8239;<sup>+0.10</sup><sub>&#8239;0</sub> say; centre it first: mean 20.05, <var>t</var> = 0.05. The chain then works with means, and a part made at the middle of its band is the part the formulas expect.</p>
+<p>Lengths are in millimetres. Every link is written as a mean dimension with a symmetric tolerance ±<var>t</var>. A drawing often gives something else, 20&#8239;<sup>+0.10</sup><sub>&#8239;0</sub> say; centre it first: mean 20.05, <var>t</var> = 0.05. The chain then works with means, and a part made at the middle of its band is the part the formulas expect. Chapter 6 does that centring for you: it takes each size as the drawing gives it.</p>
 <p>A link's <em>direction</em> says whether it opens or closes the gap when it grows. In the catalogue that is which port it is wired into, <var>L</var><sub>+</sub> or <var>L</var><sub>−</sub>, never a sign typed by hand. Tolerances have no direction: ±0.05 is ±0.05 either way round.</p>
 <p>Everything here is one-dimensional and linear: each link moves the gap by exactly its own change. Angles, radii and two-dimensional loops have sensitivities other than ±1, and need the vector-loop method of a later chapter.</p>
 
@@ -231,6 +232,82 @@
 <p>Halving a tolerance doubles its precision cost. The model is illustrative; fit <var>a</var> and <var>b</var> to the shop's own process before trusting what it ranks. Sweep the tolerances of the largest contributors, total the cost, check the gap, and Best Design or Pareto picks the cheapest allocation that still assembles.</p>
 <div class="example">
   <p><b>Example.</b> The bearing stack fails inflated RSS as drawn. Give the housing <var>b</var> = 0.05 mm (a bored depth is dear), each bearing 0.03 mm, the spacer and circlip 0.02 mm, and every part <var>a</var> = 1. As drawn the stack costs 7.4. Sweep the housing from ±0.02 to ±0.10 mm and the bearings from ±0.02 to ±0.06 mm, and keep the allocations whose inflated RSS tolerance fits in the 0.15 mm play: 16 of 45 do. The cheapest is housing ±0.05, bearings ±0.04, at 8.4, 1 % inside the limit. Fixing the stack costs 14 %, and the two links that own the variance pay for all of it. The sample <em>Allocating the tolerances</em> runs this study.</p>
+</div>
+
+<h2 id="6">6 From the drawing</h2>
+<p>Chapters 1 to 3 start from a mean and a ±<var>t</var> per link. A drawing does not write sizes that way. It gives a nominal size and a tolerance: a class from ISO 286 (Ø25&#8239;H7), explicit deviations (15&#8239;<sup>0</sup><sub>−0.12</sub>), or nothing at all, in which case the title block's general tolerance applies. This chapter takes each size as the drawing gives it. In the editor a <em>Toleranced dimension</em> node holds one, and the formulas below take those nodes directly.</p>
+
+<h3 id="6.1">6.1 The limits of a size</h3>
+<p>Every tolerance comes down to an upper and a lower deviation from the nominal size <var>N</var>, written <var>es</var>, <var>ei</var> for a shaft (an outside size) and <var>ES</var>, <var>EI</var> for a hole (an inside size). The limits, the middle of the band and the half tolerance follow:</p>
+<div class="eq" id="eq-6.1">
+  <span class="math"><var>max</var> = <var>N</var> + <var>es</var>,&ensp; <var>min</var> = <var>N</var> + <var>ei</var>,&ensp; <var>m</var> = <var>N</var> + <span class="frac"><span><var>es</var> + <var>ei</var></span><span>2</span></span>,&ensp; <var>h</var> = <span class="frac"><span><var>es</var> − <var>ei</var></span><span>2</span></span></span>
+  <span class="num">(6.1)</span>
+</div>
+<dl class="symbols where">
+  <dt>m</dt><dd>mean size, the middle of the tolerance band</dd>
+  <dt>h</dt><dd>half the tolerance: the ±<var>t</var> of chapters 1 to 3</dd>
+</dl>
+<p>Three ways of giving <var>es</var> and <var>ei</var>:</p>
+<ul>
+  <li><b>An ISO 286 class</b>, a letter and a grade. The grade (IT1 to IT18) sets the band's width at that size, the letter where it sits: <code>h</code> ends on the nominal size, <code>a</code>–<code>g</code> lie below it, <code>k</code>–<code>u</code> above it, and <code>js</code> straddles it. Capitals are holes and mirror the shafts. Ø25&#8239;H7 is 25.000 to 25.021 mm, Ø25&#8239;g6 24.980 to 24.993. The node reads the standard's tables, up to 500 mm. A class is for a <em>feature of size</em>, between two opposite faces: a diameter, a slot's width. A depth or a step measured from one face is not one; give it deviations, or leave it to the general tolerance.</li>
+  <li><b>An ISO 2768-1 general tolerance</b>, for every size the drawing does not tolerance itself: ±<var>t</var> by size range in four classes, f (fine), m (medium), c (coarse) and v (very coarse). A 20 mm size in class m is ±0.2 mm.</li>
+  <li><b>Explicit deviations</b>, as the drawing writes them, or as a catalogue gives a bought part such as a bearing's width.</li>
+</ul>
+
+<h3 id="6.2">6.2 A chain, worst case</h3>
+<p>With every link centred by (6.1), chapter 2 applies unchanged: the gap at mid-tolerance is (1.1) on the mean sizes, and the worst case adds the half tolerances:</p>
+<div class="eq" id="eq-6.2">
+  <span class="math"><var>G</var> = Σ&#8239;<var>m</var><sub>+</sub> − Σ&#8239;<var>m</var><sub>−</sub>,&ensp; <var>G</var><sub>min, max</sub> = <var>G</var> ∓ Σ&#8239;<var>h</var><sub><var>i</var></sub></span>
+  <span class="num">(6.2)</span>
+</div>
+<div class="example" id="drawn-stack">
+  <p><b>Example.</b> The bearing stack of chapter 1, as a drawing tolerances it. The housing's seat depth is toleranced one way, so the seat is never shallower than drawn. The bearing widths come from the bearing catalogue; the circlip's from its standard; the spacer has no tolerance of its own, so ISO 2768-m applies.</p>
+  <table>
+    <tr><th>Link</th><th>Direction</th><th>Drawing</th><th><var>m</var> (mm)</th><th><var>h</var> (mm)</th></tr>
+    <tr><td>Housing seat depth</td><td>+</td><td>52 <sup>+0.10</sup><sub>0</sub></td><td>52.050</td><td>0.050</td></tr>
+    <tr><td>Bearing 1 width</td><td>−</td><td>15 <sup>0</sup><sub>−0.12</sub></td><td>14.940</td><td>0.060</td></tr>
+    <tr><td>Spacer</td><td>−</td><td>20.2, ISO 2768-m</td><td>20.200</td><td>0.200</td></tr>
+    <tr><td>Bearing 2 width</td><td>−</td><td>15 <sup>0</sup><sub>−0.12</sub></td><td>14.940</td><td>0.060</td></tr>
+    <tr><td>Circlip thickness</td><td>−</td><td>1.75 <sup>0</sup><sub>−0.06</sub></td><td>1.720</td><td>0.030</td></tr>
+  </table>
+  <p><var>G</var> = 52.05 − 14.94 − 20.20 − 14.94 − 1.72 = 0.250 mm, and Σ&#8239;<var>h</var> = 0.400 mm, so the gap runs from −0.150 to 0.650 mm. Worst case says the stack can jam.</p>
+</div>
+
+<h3 id="6.3">6.3 A chain, root sum square</h3>
+<p>The half tolerances added in quadrature, as in (2.2) with <var>k</var> = 1:</p>
+<div class="eq" id="eq-6.3">
+  <span class="math"><var>G</var><sub>min, max</sub> = <var>G</var> ∓ <span class="root">&#8239;Σ&#8239;<var>h</var><sub><var>i</var></sub><sup>2</sup>&#8239;</span></span>
+  <span class="num">(6.3)</span>
+</div>
+<div class="example">
+  <p><b>Example.</b> For the drawn stack, Σ&#8239;<var>h</var><sup>2</sup> = 0.0025 + 0.0036 + 0.04 + 0.0036 + 0.0009 = 0.0506 mm², so the gap runs from 0.025 to 0.475 mm. The spacer's general tolerance is 79 % of that variance, by (2.3): the one size nobody toleranced owns the chain. Give it ±0.05 and its share falls to 19 %.</p>
+  <p class="note">A <em>chain waterfall</em> draws this: the gap's band widened part by part, the spacer's step the tall one, the RSS band beside the worst case.</p>
+</div>
+
+<h3 id="6.4">6.4 A fit</h3>
+<p>A hole and the shaft in it are a chain of two. The clearance is smallest with the smallest hole on the largest shaft, and largest the other way round:</p>
+<div class="eq" id="eq-6.4">
+  <span class="math"><var>C</var><sub>min</sub> = <var>D</var><sub>min</sub> − <var>d</var><sub>max</sub>,&ensp; <var>C</var><sub>max</sub> = <var>D</var><sub>max</sub> − <var>d</var><sub>min</sub></span>
+  <span class="num">(6.4)</span>
+</div>
+<dl class="symbols where">
+  <dt>D</dt><dd>the hole's size</dd>
+  <dt>d</dt><dd>the shaft's size</dd>
+</dl>
+<p>A negative clearance is interference. If <var>C</var><sub>min</sub> ≥ 0 the fit always has play, a <em>clearance</em> fit; if <var>C</var><sub>max</sub> ≤ 0 it never has, an <em>interference</em> fit; between the two it is a <em>transition</em> fit, and which one a given pair makes depends on the parts.</p>
+<div class="example">
+  <p><b>Example.</b> A bearing's inner ring turns with the shaft, so it must not creep on it. Its bore is Ø25&#8239;<sup>0</sup><sub>−0.010</sub>, the shaft seat Ø25&#8239;k5 (+0.011/+0.002): <var>C</var><sub>min</sub> = 24.990 − 25.011 = −0.021 mm and <var>C</var><sub>max</sub> = 25.000 − 25.002 = −0.002 mm, an interference fit. The outer ring stands still and has to slide to let the shaft grow: Ø52&#8239;H7 on a ring of Ø52&#8239;<sup>0</sup><sub>−0.013</sub> gives 0 to 0.043 mm, a clearance fit.</p>
+</div>
+
+<h3 id="6.5">6.5 From a dimension to a process</h3>
+<p>To simulate a drawn size, (3.1) needs a mean and a σ. For a normal process centred in the band, with capability <var>C</var><sub>p</sub>:</p>
+<div class="eq" id="eq-6.5">
+  <span class="math">μ = <var>m</var>,&ensp; σ = <span class="frac"><span><var>es</var> − <var>ei</var></span><span>6&#8239;<var>C</var><sub>p</sub></span></span></span>
+  <span class="num">(6.5)</span>
+</div>
+<p>Wire μ and σ into a normal Monte Carlo generator, one per link, and the generators into the gap formula (1.1). With <var>C</var><sub>p</sub> = 1 everywhere this is the process RSS assumes, so the simulation and (6.3) agree.</p>
+<div class="example">
+  <p><b>Example.</b> For the drawn stack with <var>C</var><sub>p</sub> = 1, σ<sub><var>G</var></sub> = 0.2249&#8239;/&#8239;3 = 0.0750 mm and <var>z</var> = 0.250&#8239;/&#8239;0.0750 = 3.33 by (3.2): about four stacks in 10 000 cannot be built. The sample <em>The stack from the drawing</em> runs the chain, the fits and the simulation.</p>
 </div>
 
 <script>

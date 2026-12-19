@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 1,
+  "id": "simple-stack",
+  "title": "A bearing stack from the drawing",
+  "nodes": [
+    {
+      "kind": "tolerancedDimension",
+      "id": "housing",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Housing seat depth (opens the gap)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing1",
+      "position": {
+        "x": 0,
+        "y": 250
+      },
+      "label": "Bearing 1 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "spacer",
+      "position": {
+        "x": 0,
+        "y": 500
+      },
+      "label": "Spacer length (closes the gap)",
+      "nominal": {
+        "value": 20.2,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso2768",
+        "class": "m"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing2",
+      "position": {
+        "x": 0,
+        "y": 750
+      },
+      "label": "Bearing 2 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "circlip",
+      "position": {
+        "x": 0,
+        "y": 1000
+      },
+      "label": "Circlip thickness (closes the gap)",
+      "nominal": {
+        "value": 1.75,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.06,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "wc",
+      "position": {
+        "x": 420,
+        "y": 220
+      },
+      "label": "Worst case",
+      "formula": {
+        "id": "tolerances.dimension.worst-case",
+        "version": 1,
+        "hash": "fc6bd246636b2418"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "rss",
+      "position": {
+        "x": 420,
+        "y": 600
+      },
+      "label": "RSS",
+      "formula": {
+        "id": "tolerances.dimension.rss",
+        "version": 1,
+        "hash": "64a96c8b0a1fd5f5"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_gap",
+      "position": {
+        "x": 800,
+        "y": 0
+      },
+      "frameId": "stack",
+      "label": "Gap, every part mid-tolerance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_wc_min",
+      "position": {
+        "x": 800,
+        "y": 110
+      },
+      "frameId": "stack",
+      "label": "Worst case: smallest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_wc_max",
+      "position": {
+        "x": 800,
+        "y": 220
+      },
+      "frameId": "stack",
+      "label": "Worst case: largest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check_wc",
+      "position": {
+        "x": 800,
+        "y": 330
+      },
+      "frameId": "stack",
+      "label": "Worst case: always assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_rss_min",
+      "position": {
+        "x": 800,
+        "y": 440
+      },
+      "frameId": "stack",
+      "label": "RSS: smallest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_rss_max",
+      "position": {
+        "x": 800,
+        "y": 550
+      },
+      "frameId": "stack",
+      "label": "RSS: largest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check_rss",
+      "position": {
+        "x": 800,
+        "y": 660
+      },
+      "frameId": "stack",
+      "label": "RSS: assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "waterfall",
+      "position": {
+        "x": 800,
+        "y": 770
+      },
+      "frameId": "stack",
+      "label": "The gap’s band, part by part",
+      "output": {
+        "kind": "chainWaterfall"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "housing.dimension->wc.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->wc.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->wc.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->wc.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->wc.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "housing.dimension->rss.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->rss.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->rss.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->rss.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->rss.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "wc.G->out_gap.value",
+      "from": {
+        "node": "wc",
+        "port": "G"
+      },
+      "to": {
+        "node": "out_gap",
+        "port": "value"
+      }
+    },
+    {
+      "id": "wc.G_min->out_wc_min.value",
+      "from": {
+        "node": "wc",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "out_wc_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "wc.G_max->out_wc_max.value",
+      "from": {
+        "node": "wc",
+        "port": "G_max"
+      },
+      "to": {
+        "node": "out_wc_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "wc.G_min->check_wc.value",
+      "from": {
+        "node": "wc",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "check_wc",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_min->out_rss_min.value",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "out_rss_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_max->out_rss_max.value",
+      "from": {
+        "node": "rss",
+        "port": "G_max"
+      },
+      "to": {
+        "node": "out_rss_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_min->check_rss.value",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "check_rss",
+        "port": "value"
+      }
+    },
+    {
+      "id": "housing.dimension->waterfall.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->waterfall.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->waterfall.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->waterfall.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->waterfall.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "stack",
+      "title": "Does the stack go together?",
+      "note": "Five sizes as the drawing gives them: the housing seat depth toleranced one way, +0.10/0, so it is never too shallow; the bearings and the circlip as their catalogues give them, and a spacer nobody toleranced, so the title block’s ISO 2768-m applies. Worst case lets every part sit at the wrong end of its band at once and says the stack can jam; RSS adds the tolerances as independent variations and says it goes together. The waterfall shows why: each part widens the gap’s band by its own ± half tolerance, and the spacer’s step is the tall one. Give the spacer a tolerance of its own and watch it shrink.",
+      "position": {
+        "x": 745,
+        "y": -82.5
+      },
+      "size": {
+        "width": 330,
+        "height": 1400
+      }
+    }
+  ]
+}

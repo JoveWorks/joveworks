@@ -1,0 +1,14 @@
+{
+  "menu": { "en": "The stack from the drawing: ISO classes, fits and Monte Carlo", "nl": "De stapeling van de tekening: ISO-klassen, passingen en Monte Carlo" },
+  "summary": { "en": "The bearing stack with its sizes as the drawing gives them: worst case, RSS, 10 000 builds, and the bearing's two fits.", "nl": "De lagerstapeling met haar maten zoals de tekening ze geeft: worst case, RSS, 10 000 bouwsels en de twee passingen van het lager." },
+  "tour": {
+    "title": "The stack from the drawing",
+    "opening": "The same bearing stack, but every size is taken as the drawing gives it: a nominal size and its deviations, a bearing catalogue's tolerance, or the title block's general tolerance. The ISO 286 classes come in where they belong, on the bearing's two diameters.",
+    "inputTarget": "[data-tour=\"dimension-spacer\"]",
+    "inputTitle": "The size nobody toleranced",
+    "inputBody": "The spacer has no tolerance of its own, so ISO 2768-m applies: ±0.2 mm. Switch it to ISO 2768-f, or give it deviations of ±0.05 mm, and watch the chain.",
+    "studyTitle": "One chain, three methods",
+    "studyBody": "Each dimension node goes straight into a worst-case chain and an RSS chain. For Monte Carlo, each becomes a μ and σ, then a generator, then the gap of each trial.",
+    "resultBody": "Worst case says the stack can jam and RSS says it assembles; Monte Carlo finds about four failures in 10 000. Below, the bearing's inner ring is an interference fit on its k5 seat and the outer ring a clearance fit in its H7 bore."
+  }
+}

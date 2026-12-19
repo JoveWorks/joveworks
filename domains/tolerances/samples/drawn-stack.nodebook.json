@@ -1,0 +1,1468 @@
+{
+  "schemaVersion": 1,
+  "id": "drawn-stack",
+  "title": "The stack from the drawing",
+  "nodes": [
+    {
+      "kind": "tolerancedDimension",
+      "id": "housing",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Housing seat depth (opens the gap)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing1",
+      "position": {
+        "x": 0,
+        "y": 250
+      },
+      "label": "Bearing 1 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "spacer",
+      "position": {
+        "x": 0,
+        "y": 500
+      },
+      "label": "Spacer length (closes the gap)",
+      "nominal": {
+        "value": 20.2,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso2768",
+        "class": "m"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing2",
+      "position": {
+        "x": 0,
+        "y": 750
+      },
+      "label": "Bearing 2 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "circlip",
+      "position": {
+        "x": 0,
+        "y": 1000
+      },
+      "label": "Circlip thickness (closes the gap)",
+      "nominal": {
+        "value": 1.75,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.06,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "wc",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "label": "Worst case",
+      "formula": {
+        "id": "tolerances.dimension.worst-case",
+        "version": 1,
+        "hash": "fc6bd246636b2418"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "rss",
+      "position": {
+        "x": 420,
+        "y": 330
+      },
+      "label": "RSS",
+      "formula": {
+        "id": "tolerances.dimension.rss",
+        "version": 1,
+        "hash": "64a96c8b0a1fd5f5"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_wc",
+      "position": {
+        "x": 800,
+        "y": 0
+      },
+      "frameId": "drawing",
+      "label": "Worst-case smallest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check_wc",
+      "position": {
+        "x": 800,
+        "y": 110
+      },
+      "frameId": "drawing",
+      "label": "Worst case: always assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_rss",
+      "position": {
+        "x": 800,
+        "y": 220
+      },
+      "frameId": "drawing",
+      "label": "RSS smallest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_rss_max",
+      "position": {
+        "x": 800,
+        "y": 330
+      },
+      "frameId": "drawing",
+      "label": "RSS largest gap",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check_rss",
+      "position": {
+        "x": 800,
+        "y": 440
+      },
+      "frameId": "drawing",
+      "label": "RSS: assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "input",
+      "id": "Cp",
+      "position": {
+        "x": 0,
+        "y": 2360
+      },
+      "label": "Process capability Cp",
+      "value": {
+        "kind": "scalar",
+        "value": 1,
+        "unit": ""
+      },
+      "exposeInNotebook": true
+    },
+    {
+      "kind": "formula",
+      "id": "mc_gap",
+      "position": {
+        "x": 1180,
+        "y": 2750
+      },
+      "label": "Gap of each trial",
+      "formula": {
+        "id": "tolerances.stack.nominal-gap",
+        "version": 1,
+        "hash": "8806a013da027f37"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "process_housing",
+      "position": {
+        "x": 420,
+        "y": 2500
+      },
+      "label": "Housing seat depth: μ and σ",
+      "formula": {
+        "id": "tolerances.dimension.distribution",
+        "version": 1,
+        "hash": "f219f8285a5f8adb"
+      }
+    },
+    {
+      "kind": "monteCarloGenerator",
+      "id": "mc_housing",
+      "position": {
+        "x": 800,
+        "y": 2500
+      },
+      "label": "Housing seat depth, sampled",
+      "distribution": "normal",
+      "mean": 52,
+      "stddev": 0.05,
+      "count": 10000,
+      "unit": "mm"
+    },
+    {
+      "kind": "formula",
+      "id": "process_bearing1",
+      "position": {
+        "x": 420,
+        "y": 2650
+      },
+      "label": "Bearing 1 width: μ and σ",
+      "formula": {
+        "id": "tolerances.dimension.distribution",
+        "version": 1,
+        "hash": "f219f8285a5f8adb"
+      }
+    },
+    {
+      "kind": "monteCarloGenerator",
+      "id": "mc_bearing1",
+      "position": {
+        "x": 800,
+        "y": 2650
+      },
+      "label": "Bearing 1 width, sampled",
+      "distribution": "normal",
+      "mean": 15,
+      "stddev": 0.05,
+      "count": 10000,
+      "unit": "mm"
+    },
+    {
+      "kind": "formula",
+      "id": "process_spacer",
+      "position": {
+        "x": 420,
+        "y": 2800
+      },
+      "label": "Spacer length: μ and σ",
+      "formula": {
+        "id": "tolerances.dimension.distribution",
+        "version": 1,
+        "hash": "f219f8285a5f8adb"
+      }
+    },
+    {
+      "kind": "monteCarloGenerator",
+      "id": "mc_spacer",
+      "position": {
+        "x": 800,
+        "y": 2800
+      },
+      "label": "Spacer length, sampled",
+      "distribution": "normal",
+      "mean": 20.2,
+      "stddev": 0.05,
+      "count": 10000,
+      "unit": "mm"
+    },
+    {
+      "kind": "formula",
+      "id": "process_bearing2",
+      "position": {
+        "x": 420,
+        "y": 2950
+      },
+      "label": "Bearing 2 width: μ and σ",
+      "formula": {
+        "id": "tolerances.dimension.distribution",
+        "version": 1,
+        "hash": "f219f8285a5f8adb"
+      }
+    },
+    {
+      "kind": "monteCarloGenerator",
+      "id": "mc_bearing2",
+      "position": {
+        "x": 800,
+        "y": 2950
+      },
+      "label": "Bearing 2 width, sampled",
+      "distribution": "normal",
+      "mean": 15,
+      "stddev": 0.05,
+      "count": 10000,
+      "unit": "mm"
+    },
+    {
+      "kind": "formula",
+      "id": "process_circlip",
+      "position": {
+        "x": 420,
+        "y": 3100
+      },
+      "label": "Circlip thickness: μ and σ",
+      "formula": {
+        "id": "tolerances.dimension.distribution",
+        "version": 1,
+        "hash": "f219f8285a5f8adb"
+      }
+    },
+    {
+      "kind": "monteCarloGenerator",
+      "id": "mc_circlip",
+      "position": {
+        "x": 800,
+        "y": 3100
+      },
+      "label": "Circlip thickness, sampled",
+      "distribution": "normal",
+      "mean": 1.75,
+      "stddev": 0.05,
+      "count": 10000,
+      "unit": "mm"
+    },
+    {
+      "kind": "output",
+      "id": "check_mc",
+      "position": {
+        "x": 1540,
+        "y": 2600
+      },
+      "frameId": "montecarlo",
+      "label": "Assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "output",
+      "id": "dist_mc",
+      "position": {
+        "x": 1540,
+        "y": 2710
+      },
+      "frameId": "montecarlo",
+      "label": "Gap over 10 000 assemblies",
+      "output": {
+        "kind": "distribution",
+        "view": "histogram",
+        "percentiles": [
+          0.135,
+          50,
+          99.865
+        ],
+        "fit": true
+      }
+    },
+    {
+      "kind": "output",
+      "id": "reliability",
+      "position": {
+        "x": 1540,
+        "y": 2875
+      },
+      "frameId": "montecarlo",
+      "label": "How often the stack cannot be built",
+      "output": {
+        "kind": "reliability",
+        "checks": [
+          "check_mc"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "ring_bore",
+      "position": {
+        "x": 0,
+        "y": 3400
+      },
+      "label": "Inner ring bore (bearing catalogue)",
+      "nominal": {
+        "value": 25,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.01,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "shaft_seat",
+      "position": {
+        "x": 0,
+        "y": 3650
+      },
+      "label": "Shaft seat",
+      "nominal": {
+        "value": 25,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso286",
+        "class": "k5"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "housing_bore",
+      "position": {
+        "x": 0,
+        "y": 3950
+      },
+      "label": "Housing bore",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso286",
+        "class": "H7"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "outer_ring",
+      "position": {
+        "x": 0,
+        "y": 4200
+      },
+      "label": "Outer ring diameter (bearing catalogue)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.013,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "fit_inner",
+      "position": {
+        "x": 420,
+        "y": 3520
+      },
+      "label": "Inner ring on the shaft",
+      "formula": {
+        "id": "tolerances.dimension.fit",
+        "version": 1,
+        "hash": "95583cab6d0132a0"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "fit_outer",
+      "position": {
+        "x": 420,
+        "y": 4070
+      },
+      "label": "Outer ring in the housing",
+      "formula": {
+        "id": "tolerances.dimension.fit",
+        "version": 1,
+        "hash": "95583cab6d0132a0"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "inner_fit",
+      "position": {
+        "x": 800,
+        "y": 3400
+      },
+      "frameId": "fits",
+      "label": "Inner ring: kind of fit",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "inner_min",
+      "position": {
+        "x": 800,
+        "y": 3510
+      },
+      "frameId": "fits",
+      "label": "Inner ring: smallest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "inner_max",
+      "position": {
+        "x": 800,
+        "y": 3620
+      },
+      "frameId": "fits",
+      "label": "Inner ring: largest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "outer_fit",
+      "position": {
+        "x": 800,
+        "y": 3950
+      },
+      "frameId": "fits",
+      "label": "Outer ring: kind of fit",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "outer_min",
+      "position": {
+        "x": 800,
+        "y": 4060
+      },
+      "frameId": "fits",
+      "label": "Outer ring: smallest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "outer_max",
+      "position": {
+        "x": 800,
+        "y": 4170
+      },
+      "frameId": "fits",
+      "label": "Outer ring: largest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "waterfall",
+      "position": {
+        "x": 800,
+        "y": 550
+      },
+      "frameId": "drawing",
+      "label": "The gap’s band, part by part",
+      "output": {
+        "kind": "chainWaterfall"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "contributions",
+      "position": {
+        "x": 800,
+        "y": 950
+      },
+      "frameId": "drawing",
+      "label": "Which part owns the variance",
+      "output": {
+        "kind": "chainContributions"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "loop",
+      "position": {
+        "x": 800,
+        "y": 1300
+      },
+      "frameId": "drawing",
+      "label": "The chain to scale",
+      "output": {
+        "kind": "chainLoop"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "housing.dimension->wc.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "housing.dimension->rss.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->wc.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing1.dimension->rss.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->wc.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->rss.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->wc.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->rss.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->wc.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "wc",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->rss.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "rss",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "wc.G_min->out_wc.value",
+      "from": {
+        "node": "wc",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "out_wc",
+        "port": "value"
+      }
+    },
+    {
+      "id": "wc.G_min->check_wc.value",
+      "from": {
+        "node": "wc",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "check_wc",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_min->out_rss.value",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "out_rss",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_max->out_rss_max.value",
+      "from": {
+        "node": "rss",
+        "port": "G_max"
+      },
+      "to": {
+        "node": "out_rss_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "rss.G_min->check_rss.value",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "check_rss",
+        "port": "value"
+      }
+    },
+    {
+      "id": "housing.dimension->process_housing.X",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "process_housing",
+        "port": "X"
+      }
+    },
+    {
+      "id": "Cp.value->process_housing.C_p",
+      "from": {
+        "node": "Cp",
+        "port": "value"
+      },
+      "to": {
+        "node": "process_housing",
+        "port": "C_p"
+      }
+    },
+    {
+      "id": "process_housing.mu->mc_housing.mean",
+      "from": {
+        "node": "process_housing",
+        "port": "mu"
+      },
+      "to": {
+        "node": "mc_housing",
+        "port": "mean"
+      }
+    },
+    {
+      "id": "process_housing.sigma->mc_housing.stddev",
+      "from": {
+        "node": "process_housing",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "mc_housing",
+        "port": "stddev"
+      }
+    },
+    {
+      "id": "mc_housing.value->mc_gap.L_plus",
+      "from": {
+        "node": "mc_housing",
+        "port": "value"
+      },
+      "to": {
+        "node": "mc_gap",
+        "port": "L_plus"
+      }
+    },
+    {
+      "id": "bearing1.dimension->process_bearing1.X",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "process_bearing1",
+        "port": "X"
+      }
+    },
+    {
+      "id": "Cp.value->process_bearing1.C_p",
+      "from": {
+        "node": "Cp",
+        "port": "value"
+      },
+      "to": {
+        "node": "process_bearing1",
+        "port": "C_p"
+      }
+    },
+    {
+      "id": "process_bearing1.mu->mc_bearing1.mean",
+      "from": {
+        "node": "process_bearing1",
+        "port": "mu"
+      },
+      "to": {
+        "node": "mc_bearing1",
+        "port": "mean"
+      }
+    },
+    {
+      "id": "process_bearing1.sigma->mc_bearing1.stddev",
+      "from": {
+        "node": "process_bearing1",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "mc_bearing1",
+        "port": "stddev"
+      }
+    },
+    {
+      "id": "mc_bearing1.value->mc_gap.L_minus",
+      "from": {
+        "node": "mc_bearing1",
+        "port": "value"
+      },
+      "to": {
+        "node": "mc_gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "spacer.dimension->process_spacer.X",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "process_spacer",
+        "port": "X"
+      }
+    },
+    {
+      "id": "Cp.value->process_spacer.C_p",
+      "from": {
+        "node": "Cp",
+        "port": "value"
+      },
+      "to": {
+        "node": "process_spacer",
+        "port": "C_p"
+      }
+    },
+    {
+      "id": "process_spacer.mu->mc_spacer.mean",
+      "from": {
+        "node": "process_spacer",
+        "port": "mu"
+      },
+      "to": {
+        "node": "mc_spacer",
+        "port": "mean"
+      }
+    },
+    {
+      "id": "process_spacer.sigma->mc_spacer.stddev",
+      "from": {
+        "node": "process_spacer",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "mc_spacer",
+        "port": "stddev"
+      }
+    },
+    {
+      "id": "mc_spacer.value->mc_gap.L_minus",
+      "from": {
+        "node": "mc_spacer",
+        "port": "value"
+      },
+      "to": {
+        "node": "mc_gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "bearing2.dimension->process_bearing2.X",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "process_bearing2",
+        "port": "X"
+      }
+    },
+    {
+      "id": "Cp.value->process_bearing2.C_p",
+      "from": {
+        "node": "Cp",
+        "port": "value"
+      },
+      "to": {
+        "node": "process_bearing2",
+        "port": "C_p"
+      }
+    },
+    {
+      "id": "process_bearing2.mu->mc_bearing2.mean",
+      "from": {
+        "node": "process_bearing2",
+        "port": "mu"
+      },
+      "to": {
+        "node": "mc_bearing2",
+        "port": "mean"
+      }
+    },
+    {
+      "id": "process_bearing2.sigma->mc_bearing2.stddev",
+      "from": {
+        "node": "process_bearing2",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "mc_bearing2",
+        "port": "stddev"
+      }
+    },
+    {
+      "id": "mc_bearing2.value->mc_gap.L_minus",
+      "from": {
+        "node": "mc_bearing2",
+        "port": "value"
+      },
+      "to": {
+        "node": "mc_gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "circlip.dimension->process_circlip.X",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "process_circlip",
+        "port": "X"
+      }
+    },
+    {
+      "id": "Cp.value->process_circlip.C_p",
+      "from": {
+        "node": "Cp",
+        "port": "value"
+      },
+      "to": {
+        "node": "process_circlip",
+        "port": "C_p"
+      }
+    },
+    {
+      "id": "process_circlip.mu->mc_circlip.mean",
+      "from": {
+        "node": "process_circlip",
+        "port": "mu"
+      },
+      "to": {
+        "node": "mc_circlip",
+        "port": "mean"
+      }
+    },
+    {
+      "id": "process_circlip.sigma->mc_circlip.stddev",
+      "from": {
+        "node": "process_circlip",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "mc_circlip",
+        "port": "stddev"
+      }
+    },
+    {
+      "id": "mc_circlip.value->mc_gap.L_minus",
+      "from": {
+        "node": "mc_circlip",
+        "port": "value"
+      },
+      "to": {
+        "node": "mc_gap",
+        "port": "L_minus"
+      }
+    },
+    {
+      "id": "mc_gap.G->check_mc.value",
+      "from": {
+        "node": "mc_gap",
+        "port": "G"
+      },
+      "to": {
+        "node": "check_mc",
+        "port": "value"
+      }
+    },
+    {
+      "id": "mc_gap.G->dist_mc.value",
+      "from": {
+        "node": "mc_gap",
+        "port": "G"
+      },
+      "to": {
+        "node": "dist_mc",
+        "port": "value"
+      }
+    },
+    {
+      "id": "ring_bore.dimension->fit_inner.hole",
+      "from": {
+        "node": "ring_bore",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_inner",
+        "port": "hole"
+      }
+    },
+    {
+      "id": "shaft_seat.dimension->fit_inner.shaft",
+      "from": {
+        "node": "shaft_seat",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_inner",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "housing_bore.dimension->fit_outer.hole",
+      "from": {
+        "node": "housing_bore",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_outer",
+        "port": "hole"
+      }
+    },
+    {
+      "id": "outer_ring.dimension->fit_outer.shaft",
+      "from": {
+        "node": "outer_ring",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_outer",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "fit_inner.fit->inner_fit.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "fit"
+      },
+      "to": {
+        "node": "inner_fit",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_inner.C_min->inner_min.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_min"
+      },
+      "to": {
+        "node": "inner_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_inner.C_max->inner_max.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_max"
+      },
+      "to": {
+        "node": "inner_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_outer.fit->outer_fit.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "fit"
+      },
+      "to": {
+        "node": "outer_fit",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_outer.C_min->outer_min.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "C_min"
+      },
+      "to": {
+        "node": "outer_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_outer.C_max->outer_max.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "C_max"
+      },
+      "to": {
+        "node": "outer_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "housing.dimension->waterfall.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->waterfall.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->waterfall.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->waterfall.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->waterfall.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "waterfall",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "housing.dimension->contributions.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "contributions",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->contributions.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "contributions",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->contributions.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "contributions",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->contributions.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "contributions",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->contributions.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "contributions",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "housing.dimension->loop.adds",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "loop",
+        "port": "adds"
+      }
+    },
+    {
+      "id": "bearing1.dimension->loop.subtracts",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "loop",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "spacer.dimension->loop.subtracts",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "loop",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "bearing2.dimension->loop.subtracts",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "loop",
+        "port": "subtracts"
+      }
+    },
+    {
+      "id": "circlip.dimension->loop.subtracts",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "loop",
+        "port": "subtracts"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "drawing",
+      "title": "The stack as drawn: worst case against RSS",
+      "note": "Five sizes straight off the drawing: a housing seat depth toleranced +0.10/0, two bearings and a circlip as their catalogues give them, and a spacer nobody toleranced, so the title block’s ISO 2768-m applies. Worst case says the stack can jam; RSS says it assembles. The three views show it three ways: the waterfall widens the gap’s band part by part, the bars rank the parts by their share of the variance, and the loop draws the chain to scale. The spacer’s general tolerance owns 79 % of the variance: give it a tolerance of its own and see both methods move.",
+      "position": {
+        "x": 745,
+        "y": -82.5
+      },
+      "size": {
+        "width": 330,
+        "height": 1910
+      }
+    },
+    {
+      "id": "montecarlo",
+      "title": "Monte Carlo: build 10 000 of them",
+      "note": "Each size becomes a normal process centred in its band, its σ set by the process capability Cp. About four stacks in 10 000 cannot be built, as RSS predicts. Raise Cp to 1.33 and they all go together.",
+      "position": {
+        "x": 1485,
+        "y": 2517.5
+      },
+      "size": {
+        "width": 330,
+        "height": 595
+      }
+    },
+    {
+      "id": "fits",
+      "title": "The bearing’s two fits",
+      "note": "The inner ring turns with the shaft and must not creep on it: its bore on a k5 seat is an interference fit. The outer ring stands still and has to slide as the shaft grows: in an H7 bore it is a clearance fit.",
+      "position": {
+        "x": 745,
+        "y": 3317.5
+      },
+      "size": {
+        "width": 330,
+        "height": 1090
+      }
+    }
+  ]
+}

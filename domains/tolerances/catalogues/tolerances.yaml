@@ -7,6 +7,9 @@
 # Direction is carried by which port a link is wired into, not by a sign the
 # student types: links that open the gap when they grow go into the `+`
 # ports, links that close it into the `−` ports.
+#
+# The `tolerances.dimension.*` records at the end take whole toleranced
+# dimensions instead, as a drawing gives them; see their own comment.
 schemaVersion: 2
 id: public-tolerances
 name:
@@ -440,4 +443,219 @@ formulas:
         werkplaatsgegevens; pas a en b aan je eigen proces aan voor je een
         rangschikking vertrouwt.
     href: "#eq-5.1"
+    status: unverified
+
+  # --- From the drawing: toleranced dimensions ----------------------------------
+  #
+  # These take whole dimensions from Toleranced dimension nodes (a nominal
+  # size with an ISO 286 class, an ISO 2768-1 general tolerance or explicit
+  # deviations) instead of a mean and a ±t typed separately. The domain's
+  # `tolerance:` evaluator computes them; the book's chapter 6 gives the
+  # equations.
+
+  - id: tolerances.dimension.worst-case
+    version: 1
+    output:
+      - kind: numeric
+        name: G
+        unit: mm
+        description:
+          en: The gap with every part at the middle of its tolerance.
+          nl: De spleet met elk onderdeel in het midden van zijn tolerantie.
+      - kind: numeric
+        name: G_min
+        unit: mm
+        description:
+          en: Smallest gap, every part at the wrong end of its band.
+          nl: Kleinste spleet, elk onderdeel aan de verkeerde kant van zijn veld.
+      - kind: numeric
+        name: G_max
+        unit: mm
+        description:
+          en: Largest gap, every part at the other end.
+          nl: Grootste spleet, elk onderdeel aan de andere kant.
+    inputs:
+      - kind: toleranced
+        name: adds
+        variadic: true
+        description:
+          en: Dimensions that make the gap larger when they grow. Wire one per part.
+          nl: Maten die de spleet groter maken als ze groeien. Eén draad per onderdeel.
+      - kind: toleranced
+        name: subtracts
+        variadic: true
+        description:
+          en: Dimensions that make the gap smaller when they grow. Wire one per part.
+          nl: Maten die de spleet kleiner maken als ze groeien. Eén draad per onderdeel.
+    tolerance:
+      computes: worstCase
+      adds: adds
+      subtracts: subtracts
+    label:
+      en: Chain, worst case
+      nl: Keten, worst case
+    description:
+      en: >-
+        The smallest and largest gap of a chain of toleranced dimensions, if
+        every part may sit anywhere in its band. A guarantee: no combination
+        of good parts falls outside.
+      nl: >-
+        De kleinste en grootste spleet van een keten van getolereerde maten,
+        als elk onderdeel overal in zijn tolerantieveld mag liggen. Een
+        garantie: geen combinatie van goede onderdelen valt erbuiten.
+    href: "#eq-6.2"
+    status: unverified
+
+  - id: tolerances.dimension.rss
+    version: 1
+    output:
+      - kind: numeric
+        name: G
+        unit: mm
+        description:
+          en: The gap with every part at the middle of its tolerance.
+          nl: De spleet met elk onderdeel in het midden van zijn tolerantie.
+      - kind: numeric
+        name: G_min
+        unit: mm
+        description:
+          en: Smallest gap by root sum square.
+          nl: Kleinste spleet volgens de wortel uit de kwadratensom.
+      - kind: numeric
+        name: G_max
+        unit: mm
+        description:
+          en: Largest gap by root sum square.
+          nl: Grootste spleet volgens de wortel uit de kwadratensom.
+    inputs:
+      - kind: toleranced
+        name: adds
+        variadic: true
+        description:
+          en: Dimensions that make the gap larger when they grow. Wire one per part.
+          nl: Maten die de spleet groter maken als ze groeien. Eén draad per onderdeel.
+      - kind: toleranced
+        name: subtracts
+        variadic: true
+        description:
+          en: Dimensions that make the gap smaller when they grow. Wire one per part.
+          nl: Maten die de spleet kleiner maken als ze groeien. Eén draad per onderdeel.
+    tolerance:
+      computes: rss
+      adds: adds
+      subtracts: subtracts
+    label:
+      en: Chain, RSS
+      nl: Keten, RSS
+    description:
+      en: >-
+        The statistical limits of a chain of toleranced dimensions: the half
+        tolerances added in quadrature, for independent parts made centred in
+        their bands.
+      nl: >-
+        De statistische grenzen van een keten van getolereerde maten: de halve
+        toleranties kwadratisch opgeteld, voor onafhankelijke onderdelen die
+        gecentreerd in hun veld gemaakt worden.
+    href: "#eq-6.3"
+    status: unverified
+
+  - id: tolerances.dimension.fit
+    version: 1
+    output:
+      - kind: numeric
+        name: C_min
+        unit: mm
+        description:
+          en: Smallest clearance, the largest shaft in the smallest hole. Negative is interference.
+          nl: Kleinste speling, de grootste as in het kleinste gat. Negatief is overmaat.
+      - kind: numeric
+        name: C_max
+        unit: mm
+        description:
+          en: Largest clearance, the smallest shaft in the largest hole. Negative is interference.
+          nl: Grootste speling, de kleinste as in het grootste gat. Negatief is overmaat.
+      - kind: categorical
+        name: fit
+        domain: [clearance, transition, interference]
+        description:
+          en: Clearance if it always has play, interference if it never has, transition between.
+          nl: Spelingspassing als er altijd speling is, perspassing als er nooit is, overgangspassing daartussen.
+    inputs:
+      - kind: toleranced
+        name: hole
+        description:
+          en: The hole, from a Toleranced dimension node (H7, say).
+          nl: Het gat, uit een getolereerde maat (H7, bijvoorbeeld).
+      - kind: toleranced
+        name: shaft
+        description:
+          en: The shaft, from a Toleranced dimension node (g6, say).
+          nl: De as, uit een getolereerde maat (g6, bijvoorbeeld).
+    tolerance:
+      computes: fit
+      hole: hole
+      shaft: shaft
+    label:
+      en: Fit
+      nl: Passing
+    description:
+      en: >-
+        The clearance between a hole and the shaft in it, at its smallest and
+        largest, and what kind of fit that makes.
+      nl: >-
+        De speling tussen een gat en de as erin, op haar kleinst en grootst,
+        en wat voor passing dat geeft.
+    href: "#eq-6.4"
+    status: unverified
+
+  - id: tolerances.dimension.distribution
+    version: 1
+    output:
+      - kind: numeric
+        name: mu
+        unit: mm
+        description:
+          en: Mean size, the middle of the tolerance band.
+          nl: Gemiddelde maat, het midden van het tolerantieveld.
+      - kind: numeric
+        name: sigma
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Standard deviation of the process.
+          nl: Standaardafwijking van het proces.
+    inputs:
+      - kind: toleranced
+        name: X
+        description:
+          en: The dimension, from a Toleranced dimension node.
+          nl: De maat, uit een getolereerde maat.
+      - kind: numeric
+        name: C_p
+        unit: ""
+        default: 1
+        validRange:
+          min: 0
+        description:
+          en: Process capability, (USL − LSL) / 6σ. 1 puts the limits at ±3σ; 1.33 at ±4σ.
+          nl: Procesbekwaamheid, (BTG − OTG) / 6σ. 1 legt de grenzen op ±3σ; 1,33 op ±4σ.
+    tolerance:
+      computes: distribution
+      dimension: X
+      cp: C_p
+    label:
+      en: Dimension to μ and σ
+      nl: Maat naar μ en σ
+    description:
+      en: >-
+        The mean and standard deviation of a centred normal process that makes
+        the dimension with capability Cp. Wire them into a normal Monte Carlo
+        generator's mean and stddev to sample the part.
+      nl: >-
+        Het gemiddelde en de standaardafwijking van een gecentreerd normaal
+        proces dat de maat haalt met bekwaamheid Cp. Verbind ze met het
+        gemiddelde en de stddev van een normale Monte Carlo-generator om het
+        onderdeel te bemonsteren.
+    href: "#eq-6.5"
     status: unverified

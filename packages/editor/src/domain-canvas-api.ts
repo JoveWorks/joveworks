@@ -28,6 +28,7 @@ export { Symbol } from './Symbol';
 export { ParameterLabel } from './ParameterLabel';
 export { NodeShell } from './canvas/NodeShell';
 export { QuantityPortRow } from './canvas/QuantityPortRow';
+export { slotHandleId } from './canvas/portSlots';
 export { Sparkline } from './canvas/Sparkline';
 export { NumberField, TextField } from './canvas/fields';
 export { TitleField, TitleText } from './canvas/TitleField';
