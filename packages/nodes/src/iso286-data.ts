@@ -1,7 +1,11 @@
-/** Generated public ISO 286 table data. Do not edit by hand. */
+/**
+ * Public ISO 286 table data, generated once by `tools/extract/iso286_public.py`
+ * and corrected by hand since, as that script is kept for provenance only:
+ * the IT grades' 10–18 mm range bound, which the source had as 15.
+ */
 
 export const IT_C_NR = ["01","0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18"] as const;
-export const IT_C_DIM = [3,6,10,15,30,50,80,120,180,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150] as const;
+export const IT_C_DIM = [3,6,10,18,30,50,80,120,180,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150] as const;
 export const IT_HS_DIM = [3,6,10,14,18,24,30,40,50,65,80,100,120,140,160,180,200,225,250,280,315,355,400,450,500,560,630,710,800,900,1000,1120,1250,1400,1600,1800,2000,2240,2500,2800,3150] as const;
 export const IT_Hole_NR = ["A","B","C","CD","D","E","EF","F","FG","G","H","JS","J6","J7","J8","K","M","N8","N9","P","R","S","T","U","V","None","Y","Z","ZA"] as const;
 export const IT_Shaft_NR = ["a","b","c","cd","d","e","ef","f","fg","g","h","js","j5","j6","j7","k4_7","k8","m","n","p","r","s","t","u","v","x","y","z","za"] as const;

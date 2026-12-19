@@ -40,10 +40,54 @@ function tolerance(diameterBound: number, grade: string): number | undefined {
   return value;
 }
 
+/** A grade as a number: IT01 is below IT0, which is below IT1. */
+function gradeNumber(grade: string): number {
+  return grade === '01' ? -1 : Number(grade);
+}
+
 function holeColumn(letter: string, grade: string): string | undefined {
   if (letter === 'J') return ['6', '7', '8'].includes(grade) ? `J${grade}` : undefined;
-  if (letter === 'N') return ['8', '9'].includes(grade) ? `N${grade}` : undefined;
+  // The table's N8 column is the mirror image −n that every grade up to IT8
+  // starts from (Δ is added in `bounds`); N9 holds the coarser grades' ES.
+  if (letter === 'N') {
+    const number = gradeNumber(grade);
+    return number >= 3 && number <= 8 ? 'N8' : number === 9 ? 'N9' : undefined;
+  }
   return letter;
+}
+
+/**
+ * Δ in µm: what ISO 286 adds to the mirrored shaft deviation for a hole
+ * K, M or N up to IT8 and P to ZC up to IT7 — the step from the grade
+ * below. Zero up to 3 mm, and tabulated only up to 500 mm, above which the
+ * holes mirror the shafts exactly. `undefined` for a grade below IT3, which
+ * ISO 286 gives no Δ for.
+ */
+function delta(diameterIndex: number, grade: string): number | undefined {
+  const bound = IT_HS_DIM[diameterIndex]!;
+  if (bound <= 3 || bound > 500) return 0;
+  const number = gradeNumber(grade);
+  if (number < 3) return undefined;
+  const here = tolerance(bound, grade);
+  const below = tolerance(bound, String(number - 1));
+  return here === undefined || below === undefined ? undefined : here - below;
+}
+
+/**
+ * A hole's upper deviation ES for K to ZA, in µm, from the table's mirrored
+ * shaft value `mirrored`: Δ added where ISO 286 adds it, K above IT8 on the
+ * zero line, and the standard's one listed exception, M6 from 250 to 315 mm.
+ */
+function holeUpper(letter: string, diameterIndex: number, grade: string, mirrored: number): number | undefined {
+  const number = gradeNumber(grade);
+  const bound = IT_HS_DIM[diameterIndex]!;
+  // The table splits 250–315 mm at 280; the exception covers both halves.
+  if (letter === 'M' && number === 6 && bound > 250 && bound <= 315) return -9;
+  if (letter === 'K' && number > 8) return 0;
+  const corrected = letter === 'K' || letter === 'M' || letter === 'N' ? number <= 8 : number <= 7;
+  if (!corrected) return mirrored;
+  const step = delta(diameterIndex, grade);
+  return step === undefined ? undefined : mirrored + step;
 }
 
 function shaftColumn(letter: string, grade: string): string | undefined {
@@ -61,9 +105,12 @@ function bounds(feature: 'hole' | 'shaft', diameterIndex: number, letter: string
     const column = columnName === undefined ? -1 : IT_Hole_NR.indexOf(columnName as never);
     const fundamental = column < 0 ? undefined : IT_Hole[diameterIndex]![column];
     if (fundamental === null || fundamental === undefined) return undefined;
-    return ['A', 'B', 'C', 'CD', 'D', 'E', 'EF', 'F', 'FG', 'G', 'H', 'J'].includes(letter)
-      ? [fundamental, fundamental + width]
-      : [fundamental - width, fundamental];
+    // A–H sit above the zero line from their lower deviation EI; J's
+    // columns hold its upper deviation ES, as K to ZA's do.
+    if (['A', 'B', 'C', 'CD', 'D', 'E', 'EF', 'F', 'FG', 'G', 'H'].includes(letter)) return [fundamental, fundamental + width];
+    if (letter === 'J') return [fundamental - width, fundamental];
+    const upper = holeUpper(letter, diameterIndex, grade, fundamental);
+    return upper === undefined ? undefined : [upper - width, upper];
   }
   if (letter === 'js') return [-width / 2, width / 2];
   const columnName = shaftColumn(letter, grade);

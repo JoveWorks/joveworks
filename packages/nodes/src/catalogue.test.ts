@@ -72,8 +72,34 @@ describe('ISO 286 tolerance lookups', () => {
   it('returns lower and upper deviations for common hole and shaft classes', () => {
     expect(iso286Limits('hole', 100, 'H', '7')).toEqual([0, 35]);
     expect(iso286Limits('shaft', 100, 'h', '6')).toEqual([-22, 0]);
-    expect(iso286Limits('hole', 100, 'M', '6')).toEqual([-35, -13]);
+    // −m + Δ: −13 + (IT6 − IT5 = 22 − 15) = −6.
+    expect(iso286Limits('hole', 100, 'M', '6')).toEqual([-28, -6]);
     expect(iso286Limits('shaft', 100, 'p', '6')).toEqual([37, 59]);
+  });
+
+  it('adds Δ to the holes K to ZA where ISO 286 does, and not above IT8 or IT7', () => {
+    expect(iso286Limits('hole', 25, 'K', '7')).toEqual([-15, 6]);
+    expect(iso286Limits('hole', 25, 'K', '9')).toEqual([-52, 0]);
+    expect(iso286Limits('hole', 25, 'M', '7')).toEqual([-21, 0]);
+    expect(iso286Limits('hole', 25, 'N', '7')).toEqual([-28, -7]);
+    expect(iso286Limits('hole', 25, 'N', '8')).toEqual([-36, -3]);
+    expect(iso286Limits('hole', 25, 'N', '9')).toEqual([-52, 0]);
+    expect(iso286Limits('hole', 25, 'P', '7')).toEqual([-35, -14]);
+    expect(iso286Limits('hole', 25, 'P', '9')).toEqual([-74, -22]);
+    expect(iso286Limits('hole', 25, 'S', '7')).toEqual([-48, -27]);
+    expect(iso286Limits('hole', 2, 'P', '7')).toEqual([-16, -6]);
+    expect(iso286Limits('hole', 300, 'M', '6')).toEqual([-41, -9]);
+    expect(iso286Limits('hole', 260, 'M', '6')).toEqual([-41, -9]);
+  });
+
+  it('puts J’s band through the zero line, its column being the upper deviation', () => {
+    expect(iso286Limits('hole', 25, 'J', '7')).toEqual([-9, 12]);
+    expect(iso286Limits('hole', 25, 'J', '6')).toEqual([-5, 8]);
+  });
+
+  it('reads 14 to 18 mm in the 10–18 mm grade range', () => {
+    expect(iso286Limits('hole', 16, 'H', '7')).toEqual([0, 18]);
+    expect(iso286Limits('shaft', 16, 'g', '6')).toEqual([-17, -6]);
   });
 
   it('keeps grade-specific positions strict', () => {
