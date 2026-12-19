@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.41.0](https://github.com/JoveWorks/joveworks/compare/v0.40.0...v0.41.0) (2026-12-19)
+
+### Features
+
+* **domains:** let a domain require others in its domain.json ([db529c9](https://github.com/JoveWorks/joveworks/commit/db529c9f90853d0c7fad5f2b0afb45a5744825f0))
+* **stresses:** draw a plane stress state as Mohr's circle ([61271cf](https://github.com/JoveWorks/joveworks/commit/61271cf6656fe9877b69cabd603704c11419b5cf))
+* **stresses:** gather the stress formulas into a stresses domain ([a714c52](https://github.com/JoveWorks/joveworks/commit/a714c5288f035cb63eff3f054434212491aa2180))
 ## [0.40.0](https://github.com/JoveWorks/joveworks/compare/v0.39.1...v0.40.0) (2026-12-19)
 
 ### Features
