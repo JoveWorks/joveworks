@@ -669,19 +669,20 @@ function evaluateFormula(
 ): ReadonlyMap<string, PortValue> {
   const nodeId = node.id;
   assertEvaluable(formula, nodeId);
+  // A domain's evaluator (`domain.ts`) answers every output by itself.
+  const domainEvaluated = domainEvaluation(formula);
   for (const output of formula.outputs) {
     // A table is exactly what a categorical output needs: its column names
     // domain members directly, so there is nothing to compute and no unit to
-    // compute it in. An expression still cannot produce one.
-    if (output.kind === 'categorical' && formula.lookup === undefined) {
+    // compute it in. An expression still cannot produce one; a domain's
+    // evaluator can, since it produces every output itself (a fit's verdict).
+    if (output.kind === 'categorical' && formula.lookup === undefined && domainEvaluated === undefined) {
       throw new KernelError(
         `'${formula.id}' produces a categorical value, which needs a table`,
         nodeId,
       );
     }
   }
-  // A domain's evaluator (`domain.ts`) answers every output by itself.
-  const domainEvaluated = domainEvaluation(formula);
   if (domainEvaluated !== undefined) {
     const evaluator = kernelEvaluator(domainEvaluated.key);
     if (evaluator === undefined) {
