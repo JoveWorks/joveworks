@@ -1,7 +1,7 @@
 /**
  * The chain views as the editor switches them (`changeOutputKind`): between
- * the three, every wire carries over; into or out of a core kind, the
- * domain's ports go and nothing is left on a port the new kind does not have.
+ * the three, the chain wire carries over; into or out of a core kind, the
+ * domain's port goes and nothing is left on a port the new kind does not have.
  * And the kind picker offers a chain view only the other chain views.
  */
 
@@ -31,8 +31,13 @@ const chain: GraphDocument = parseDocument({
   schemaVersion: DOCUMENT_SCHEMA_VERSION,
   id: 'chain',
   title: 'Chain',
-  nodes: [dimension('a', 30), dimension('b', 20), { kind: 'output', id: 'view', position: at, output: { kind: 'chainWaterfall' } }],
-  edges: [wire('a.dimension', 'view.adds'), wire('b.dimension', 'view.subtracts')],
+  nodes: [
+    dimension('a', 30),
+    dimension('b', 20),
+    { kind: 'toleranceChain', id: 'chain', position: at },
+    { kind: 'output', id: 'view', position: at, output: { kind: 'chainWaterfall' } },
+  ],
+  edges: [wire('a.dimension', 'chain.add0'), wire('b.dimension', 'chain.sub0'), wire('chain.chain', 'view.chain')],
   frames: [],
 });
 const into = (document: GraphDocument, node: string): readonly string[] =>
@@ -40,9 +45,9 @@ const into = (document: GraphDocument, node: string): readonly string[] =>
 const catalogues = builtInCatalogues();
 
 describe('switching a chain view', () => {
-  it('to another chain view keeps every wire', () => {
+  it('to another chain view keeps its chain wire', () => {
     const switched = changeOutputKind(chain, 'view', defaultOutput('chainLoop'));
-    expect(into(switched, 'view')).toEqual(['adds', 'subtracts']);
+    expect(into(switched, 'view')).toEqual(['chain']);
     expect(analyse(switched, catalogues).states.get('view')).toBe('ok');
   });
 

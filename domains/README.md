@@ -9,7 +9,7 @@ the whole subject.
 |---|---|
 | [`examples/`](examples/) | Public example catalogues (machining, running, basic mechanics, a tables demo) and two sample NodeBooks built on them. Data only |
 | [`photography/`](photography/) | Lens and exposure formulas, the book they cite, and four sample NodeBooks. The worked example of a domain without code |
-| [`tolerances/`](tolerances/) | Tolerance chains: worst-case, RSS and Monte Carlo stack-ups, fits, a toleranced dimension node with ISO 286 and ISO 2768-1 classes, chain views, the book they cite, and five sample studies of one bearing stack |
+| [`tolerances/`](tolerances/) | Tolerance chains: worst-case, RSS and Monte Carlo stack-ups, fits, a toleranced dimension node with ISO 286 and ISO 2768-1 classes, chain views, the book they cite, and a sample bearing stack |
 | [`shafts/`](shafts/) | Shaft design: load, support and shaft nodes, a beam solver, the shaft drawing. The worked example of a domain with code |
 
 **Restricted content never goes in a domain.** Everything in a domain is

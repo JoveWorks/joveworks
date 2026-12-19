@@ -78,15 +78,20 @@ const STACK = [
   drawn('bearing2', 15, 0, -0.12),
   drawn('circlip', 1.75, 0, -0.06),
 ];
-/** The stack wired into one chain formula. */
+const CHAIN_NODE: JsonObject = { kind: 'toleranceChain', id: 'chain', position: at };
+/** The stack joined by a chain node: the housing opens the gap, the four inside close it. */
+const intoChain = (): JsonObject[] => [
+  wire('housing.dimension', 'chain.add0'),
+  ...['bearing1', 'spacer', 'bearing2', 'circlip'].map((link, i) => wire(`${link}.dimension`, `chain.sub${i}`)),
+];
+/** The stack's chain wired into one chain formula. */
 const chain = (id: string, record: string): GraphDocument =>
-  document(
-    [...STACK, formula(id, record)],
-    [
-      wire('housing.dimension', `${id}.adds`),
-      ...['bearing1', 'spacer', 'bearing2', 'circlip'].map((link) => wire(`${link}.dimension`, `${id}.subtracts`)),
-    ],
-  );
+  document([...STACK, CHAIN_NODE, formula(id, record)], [...intoChain(), wire('chain.chain', `${id}.chain`)]);
+const candidate = (from: string, to: string): Parameters<typeof canConnect>[2] => {
+  const [fromNode = '', fromPort = ''] = from.split('.');
+  const [toNode = '', toPort = ''] = to.split('.');
+  return { id: 'c', from: { node: fromNode, port: fromPort }, to: { node: toNode, port: toPort } };
+};
 
 describe('a Toleranced dimension node', () => {
   const saved = (node: JsonObject): JsonObject => ({
@@ -200,16 +205,17 @@ describe('the chain formulas', () => {
     expect(number(evaluation, 'rss', 'G_max')).toBeCloseTo(0.25 + Math.sqrt(0.0506), 10);
   });
 
-  it('take a pack of dimensions on one wire, and need nothing in subtracts', () => {
+  it('take a chain of a pack on one slot, with nothing that closes it', () => {
     const evaluation = evaluateDocument(
       document(
         [
           drawn('a', 10, 0.1, -0.1),
           drawn('b', 20, 0.2, 0),
           { kind: 'pack', id: 'parts', position: at },
+          CHAIN_NODE,
           formula('total', 'tolerances.dimension.worst-case'),
         ],
-        [wire('a.dimension', 'parts.in0'), wire('b.dimension', 'parts.in1'), wire('parts.bundle', 'total.adds')],
+        [wire('a.dimension', 'parts.in0'), wire('b.dimension', 'parts.in1'), wire('parts.bundle', 'chain.add0'), wire('chain.chain', 'total.chain')],
       ),
       [catalogue],
     );
@@ -260,41 +266,131 @@ describe('the distribution formula', () => {
   });
 });
 
-describe('a toleranced wire', () => {
-  const nodes = [iso('seat', 25, 'g6'), formula('gap', 'tolerances.stack.nominal-gap'), formula('wc', 'tolerances.dimension.worst-case')];
-  const base = document(nodes);
-  const candidate = (from: string, to: string): Parameters<typeof canConnect>[2] => {
-    const [fromNode = '', fromPort = ''] = from.split('.');
-    const [toNode = '', toPort = ''] = to.split('.');
-    return { id: 'c', from: { node: fromNode, port: fromPort }, to: { node: toNode, port: toPort } };
+describe('a chain built by Monte Carlo', () => {
+  it('draws each part from its μ and σ and finds the failures RSS predicts', () => {
+    // Two parts whose gap is 0.1 mm at mid-tolerance with σ_G = √(0.02² + 0.02²) = 0.0283 mm:
+    // z = 3.54, so about 2 in 10 000 close below zero.
+    const generator = (id: string, mean: number): JsonObject => ({
+      kind: 'monteCarloGenerator', id, position: at, distribution: 'normal', mean, stddev: 0.01, count: 10000, unit: 'mm',
+    });
+    const evaluation = evaluateDocument(
+      document(
+        [
+          drawn('outer', 30, 0.06, -0.06),
+          drawn('inner', 29.9, 0.06, -0.06),
+          formula('p_outer', 'tolerances.dimension.distribution'),
+          formula('p_inner', 'tolerances.dimension.distribution'),
+          generator('g_outer', 30),
+          generator('g_inner', 29.9),
+          formula('gap', 'tolerances.stack.nominal-gap'),
+          { kind: 'output', id: 'check', position: at, output: { kind: 'check', comparison: '>=', threshold: mm(0) } },
+          { kind: 'output', id: 'reliability', position: at, output: { kind: 'reliability', checks: ['check'], confidence: 0.95 } },
+        ],
+        [
+          wire('outer.dimension', 'p_outer.X'),
+          wire('inner.dimension', 'p_inner.X'),
+          wire('p_outer.mu', 'g_outer.mean'),
+          wire('p_outer.sigma', 'g_outer.stddev'),
+          wire('p_inner.mu', 'g_inner.mean'),
+          wire('p_inner.sigma', 'g_inner.stddev'),
+          wire('g_outer.value', 'gap.L_plus'),
+          wire('g_inner.value', 'gap.L_minus'),
+          wire('gap.G', 'check.value'),
+        ],
+      ),
+      [catalogue],
+    );
+    expect(number(evaluation, 'p_outer', 'sigma')).toBeCloseTo(0.02, 10);
+    const result = evaluation.outputs.find((entry) => entry.nodeId === 'reliability');
+    if (result?.kind !== 'reliability') throw new Error('no reliability');
+    const [estimate] = result.checks;
+    expect(estimate?.trials).toBe(10_000);
+    // Φ(−3.536) = 0.0002: the simulation's interval must hold it.
+    const [low = 0, high = 1] = estimate?.interval ?? [];
+    expect(low).toBeLessThan(0.0002);
+    expect(high).toBeGreaterThan(0.0002);
+  });
+});
+
+describe('a Tolerance chain node', () => {
+  const links = (document: GraphDocument): readonly (readonly [string, string])[] => {
+    const value = valueAt(evaluateDocument(document, [catalogue]), 'chain', 'chain');
+    if (value?.kind !== 'chain') throw new Error('no chain');
+    return value.links.map((link) => [link.label, link.direction] as const);
   };
 
-  it('lands on a chain, but not on a formula that takes numbers', () => {
-    expect(canConnect(base, [catalogue], candidate('seat.dimension', 'wc.adds'))).toEqual({ ok: true });
+  it('keeps its parts in the order they were wired, across both sides', () => {
+    expect(links(document([...STACK, CHAIN_NODE], intoChain()))).toEqual([
+      ['housing', 'adds'],
+      ['bearing1', 'subtracts'],
+      ['spacer', 'subtracts'],
+      ['bearing2', 'subtracts'],
+      ['circlip', 'subtracts'],
+    ]);
+  });
+
+  it('keeps going when a slot in the middle is unwired', () => {
+    const gapped = document([...STACK.slice(0, 3), CHAIN_NODE], [
+      wire('housing.dimension', 'chain.add0'),
+      wire('spacer.dimension', 'chain.sub2'),
+      wire('bearing1.dimension', 'chain.sub0'),
+    ]);
+    expect(links(gapped)).toEqual([
+      ['housing', 'adds'],
+      ['spacer', 'subtracts'],
+      ['bearing1', 'subtracts'],
+    ]);
+  });
+
+  it('takes a dimension on any numbered slot, and nothing else', () => {
+    const base = document([iso('seat', 25, 'g6'), CHAIN_NODE, formula('gap', 'tolerances.stack.nominal-gap')]);
+    expect(canConnect(base, [catalogue], candidate('seat.dimension', 'chain.add0'))).toEqual({ ok: true });
+    expect(canConnect(base, [catalogue], candidate('seat.dimension', 'chain.sub7'))).toEqual({ ok: true });
+    expect(canConnect(base, [catalogue], candidate('seat.dimension', 'chain.left')).ok).toBe(false);
+    expect(canConnect(base, [catalogue], candidate('seat.mean', 'chain.add0')).ok).toBe(false);
+  });
+});
+
+describe('the wires', () => {
+  const nodes = [
+    iso('seat', 25, 'g6'),
+    CHAIN_NODE,
+    formula('gap', 'tolerances.stack.nominal-gap'),
+    formula('wc', 'tolerances.dimension.worst-case'),
+    { kind: 'output', id: 'view', position: at, output: { kind: 'chainWaterfall' } },
+  ];
+  const base = document(nodes, [wire('seat.dimension', 'chain.add0')]);
+
+  it('a dimension goes into a chain node, not into a chain formula or a formula of numbers', () => {
+    expect(canConnect(base, [catalogue], candidate('seat.dimension', 'wc.chain')).ok).toBe(false);
     expect(canConnect(base, [catalogue], candidate('seat.dimension', 'gap.L_plus')).ok).toBe(false);
   });
 
-  it('while its plain lengths go anywhere a length does', () => {
+  it('a chain goes into a chain formula and a chain view, and nowhere a number goes', () => {
+    expect(canConnect(base, [catalogue], candidate('chain.chain', 'wc.chain'))).toEqual({ ok: true });
+    expect(canConnect(base, [catalogue], candidate('chain.chain', 'view.chain'))).toEqual({ ok: true });
+    expect(canConnect(base, [catalogue], candidate('chain.chain', 'gap.L_plus')).ok).toBe(false);
+  });
+
+  it('a dimension’s plain lengths go anywhere a length does', () => {
     expect(canConnect(base, [catalogue], candidate('seat.mean', 'gap.L_plus'))).toEqual({ ok: true });
-    expect(canConnect(base, [catalogue], candidate('seat.mean', 'wc.adds')).ok).toBe(false);
+    expect(canConnect(base, [catalogue], candidate('seat.mean', 'wc.chain')).ok).toBe(false);
   });
 });
 
 describe('the chain views', () => {
   const view = (kind: string): JsonObject => ({ kind: 'output', id: 'view', position: at, output: { kind } });
-  const stackInto = (target: string): JsonObject[] => [
-    wire('housing.dimension', `${target}.adds`),
-    ...['bearing1', 'spacer', 'bearing2', 'circlip'].map((link) => wire(`${link}.dimension`, `${target}.subtracts`)),
-  ];
+  const viewOf = (nodes: readonly JsonObject[], edges: readonly JsonObject[], kind = 'chainWaterfall'): Evaluation =>
+    evaluateDocument(document([...nodes, CHAIN_NODE, view(kind)], [...edges, wire('chain.chain', 'view.chain')]), [catalogue]);
+  const resultOf = (evaluation: Evaluation): ChainViewResult =>
+    evaluation.outputs.find((entry) => entry.nodeId === 'view') as unknown as ChainViewResult;
 
   for (const kind of ['chainWaterfall', 'chainContributions', 'chainLoop']) {
-    it(`${kind} lists the parts in wiring order, each labelled by its node`, () => {
+    it(`${kind} lists the chain's parts in wiring order, each labelled by its node`, () => {
       const labelled = STACK.map((node) => ({ ...node, label: `the ${node['id']}` }));
-      const evaluation = evaluateDocument(document([...labelled, view(kind)], stackInto('view')), [catalogue]);
-      const result = evaluation.outputs.find((entry) => entry.nodeId === 'view');
-      if (result?.kind !== kind) throw new Error(`no ${kind} result`);
-      const { links } = result as unknown as ChainViewResult;
-      expect(links.map((link) => [link.label, link.direction])).toEqual([
+      const result = resultOf(viewOf(labelled, intoChain(), kind));
+      expect(result.kind).toBe(kind);
+      expect(result.links.map((link) => [link.label, link.direction])).toEqual([
         ['the housing', 'adds'],
         ['the bearing1', 'subtracts'],
         ['the spacer', 'subtracts'],
@@ -305,9 +401,7 @@ describe('the chain views', () => {
   }
 
   it('sums up to the chain formulas’ numbers, with each part’s share of the variance', () => {
-    const evaluation = evaluateDocument(document([...STACK, view('chainWaterfall')], stackInto('view')), [catalogue]);
-    const result = evaluation.outputs.find((entry) => entry.nodeId === 'view') as unknown as ChainViewResult;
-    const summary = chainSummary(result.links);
+    const summary = chainSummary(resultOf(viewOf(STACK, intoChain())).links);
     expect(summary.gap).toBeCloseTo(0.25, 10);
     expect(summary.worstCase).toBeCloseTo(0.4, 10);
     expect(summary.rss).toBeCloseTo(Math.sqrt(0.0506), 10);
@@ -316,37 +410,27 @@ describe('the chain views', () => {
   });
 
   it('opens a pack into its parts, labelled by what was wired into it', () => {
-    const evaluation = evaluateDocument(
-      document(
-        [drawn('a', 10, 0.1, -0.1), { ...drawn('b', 20, 0.2, 0), label: 'Bee' }, { kind: 'pack', id: 'parts', position: at }, view('chainLoop')],
-        [wire('a.dimension', 'parts.in0'), wire('b.dimension', 'parts.in1'), wire('parts.bundle', 'view.adds')],
+    const result = resultOf(
+      viewOf(
+        [drawn('a', 10, 0.1, -0.1), { ...drawn('b', 20, 0.2, 0), label: 'Bee' }, { kind: 'pack', id: 'parts', position: at }],
+        [wire('a.dimension', 'parts.in0'), wire('b.dimension', 'parts.in1'), wire('parts.bundle', 'chain.add0')],
+        'chainLoop',
       ),
-      [catalogue],
     );
-    const result = evaluation.outputs.find((entry) => entry.nodeId === 'view') as unknown as ChainViewResult;
     expect(result.links.map((link) => link.label)).toEqual(['a', 'Bee']);
   });
 
   it('draws the first point of a sweep, and says so', () => {
-    const evaluation = evaluateDocument(
-      document(
-        [{ kind: 'range', id: 'd', position: at, spacing: 'linear', start: 20, stop: 40, count: 3, unit: 'mm' }, iso('bore', 25, 'H7'), view('chainWaterfall')],
-        [wire('d.value', 'bore.nominal'), wire('bore.dimension', 'view.adds')],
-      ),
-      [catalogue],
+    const evaluation = viewOf(
+      [{ kind: 'range', id: 'd', position: at, spacing: 'linear', start: 20, stop: 40, count: 3, unit: 'mm' }, iso('bore', 25, 'H7')],
+      [wire('d.value', 'bore.nominal'), wire('bore.dimension', 'chain.add0')],
     );
-    const result = evaluation.outputs.find((entry) => entry.nodeId === 'view') as unknown as ChainViewResult;
-    expect(result.links[0]?.nominal).toBe(20);
+    expect(resultOf(evaluation).links[0]?.nominal).toBe(20);
     expect(evaluation.warnings.some((warning) => warning.kind === 'chainView' && warning.nodeId === 'view')).toBe(true);
   });
 
-  it('needs something in adds, and takes only toleranced dimensions', () => {
-    expect(() => evaluateDocument(document([...STACK, view('chainWaterfall')], [wire('spacer.dimension', 'view.subtracts')]), [catalogue])).toThrow(
-      /view\.adds: wire the dimensions that open the gap into adds/u,
-    );
-    const base = document([iso('seat', 25, 'g6'), view('chainWaterfall')]);
-    expect(canConnect(base, [catalogue], { id: 'c', from: { node: 'seat', port: 'mean' }, to: { node: 'view', port: 'adds' } }).ok).toBe(false);
-    expect(canConnect(base, [catalogue], { id: 'c', from: { node: 'seat', port: 'dimension' }, to: { node: 'view', port: 'adds' } })).toEqual({ ok: true });
+  it('needs a chain with something that opens the gap', () => {
+    expect(() => viewOf(STACK, [wire('spacer.dimension', 'chain.sub0')])).toThrow(/view\.chain: the chain has nothing that opens the gap/u);
   });
 });
 
@@ -360,8 +444,8 @@ describe('a tolerance record', () => {
       { kind: 'numeric', name: 'G_max', unit: 'mm' },
     ],
     inputs: [
-      { kind: 'toleranced', name: 'up', variadic: true },
-      { kind: 'toleranced', name: 'down', variadic: true },
+      { kind: 'chain', name: 'parts' },
+      { kind: 'toleranced', name: 'one' },
     ],
     tolerance,
     label: { en: 'Invented chain' },
@@ -370,22 +454,23 @@ describe('a tolerance record', () => {
     ...extra,
   });
 
-  it('reads a chain naming its two variadic inputs', () => {
-    expect(parseFormula(record({ computes: 'rss', adds: 'up', subtracts: 'down' }), 'f').tolerance).toEqual({ computes: 'rss', adds: 'up', subtracts: 'down' });
+  it('reads a chain record naming its chain input', () => {
+    expect(parseFormula(record({ computes: 'rss', chain: 'parts' }), 'f').tolerance).toEqual({ computes: 'rss', chain: 'parts' });
   });
 
-  it('refuses a missing or a meaningless field, and an input of the wrong shape', () => {
-    expect(() => parseFormula(record({ computes: 'rss', adds: 'up' }), 'f')).toThrow(/subtracts.*required/u);
-    expect(() => parseFormula(record({ computes: 'rss', adds: 'up', subtracts: 'down', hole: 'up' }), 'f')).toThrow(/hole.*no meaning/u);
-    expect(() =>
-      parseFormula(record({ computes: 'rss', adds: 'up', subtracts: 'down' }, { inputs: [{ kind: 'toleranced', name: 'up', variadic: true }, { kind: 'toleranced', name: 'down' }] }), 'f'),
-    ).toThrow(/'down' must be a declared variadic toleranced input/u);
+  it('refuses a missing or a meaningless field, and an input of the wrong kind', () => {
+    expect(() => parseFormula(record({ computes: 'rss' }), 'f')).toThrow(/chain.*required/u);
+    expect(() => parseFormula(record({ computes: 'rss', chain: 'parts', hole: 'one' }), 'f')).toThrow(/hole.*no meaning/u);
+    expect(() => parseFormula(record({ computes: 'rss', chain: 'one' }), 'f')).toThrow(/'one' must be a declared chain input/u);
   });
 
-  it('refuses a formula that would output a toleranced dimension', () => {
-    expect(() =>
-      parseFormula(record({ computes: 'rss', adds: 'up', subtracts: 'down' }, { output: [{ kind: 'toleranced', name: 'G' }] }), 'f'),
-    ).toThrow(/Toleranced dimension node only/u);
+  it('refuses a formula that would output a toleranced dimension or a chain', () => {
+    expect(() => parseFormula(record({ computes: 'rss', chain: 'parts' }, { output: [{ kind: 'toleranced', name: 'G' }] }), 'f')).toThrow(
+      /Toleranced dimension node only/u,
+    );
+    expect(() => parseFormula(record({ computes: 'rss', chain: 'parts' }, { output: [{ kind: 'chain', name: 'G' }] }), 'f')).toThrow(
+      /Tolerance chain node only/u,
+    );
   });
 });
 

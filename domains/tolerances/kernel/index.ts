@@ -14,6 +14,8 @@ import {
 } from '@joveworks/kernel';
 
 import {
+  CHAIN_PORT,
+  chainChannel,
   CLASS_PORT,
   DIMENSION_FIELD_UNIT,
   DIMENSION_PORT,
@@ -25,14 +27,17 @@ import {
   dimensionFieldValue,
   hasClassPort,
   type FormulaTolerance,
+  type ToleranceChainNode,
   type TolerancedDimensionNode,
 } from '../schema.js';
 import { dimensionLimits, evaluateDimension, evaluateTolerance, tolerancedSeries, type TolerancedValue } from './evaluate.js';
-import { ADDS_PORT, CHAIN_VIEW_KINDS, chainView, SUBTRACTS_PORT, type ChainViewResult } from './chainView.js';
+import { CHAIN_VIEW_KINDS, chainView, type ChainViewResult } from './chainView.js';
+import { chainSeries, evaluateChain, type ChainValue } from './chain.js';
 
 declare module '@joveworks/kernel' {
   interface DomainValueTypes {
     toleranced: TolerancedValue;
+    chain: ChainValue;
   }
   interface DomainResultTypes {
     chainWaterfall: ChainViewResult;
@@ -53,6 +58,31 @@ registerKernelPortKind({
   packable: true,
   stranded: "this wire carries a toleranced dimension, which only a chain, a fit or a dimension's distribution takes — use min, max or mean for a plain length",
   series: (value: TolerancedValue) => tolerancedSeries(value),
+});
+
+registerKernelPortKind({
+  domain: TOLERANCES_DOMAIN,
+  kind: 'chain',
+  noun: 'a tolerance chain',
+  packable: false,
+  // Its parts travel together on the wire, so it is drawn as a pack's is.
+  bundled: true,
+  stranded: 'this wire carries a tolerance chain, which only a chain formula or a chain view takes',
+  series: (value: ChainValue) => chainSeries(value),
+});
+
+registerKernelNode({
+  domain: TOLERANCES_DOMAIN,
+  kind: 'toleranceChain',
+  resolve: (node: ToleranceChainNode, context) => {
+    // A pack's shape: every numbered port with a wire is a port, taking a
+    // dimension or a pack of them; the next free number is the open slot.
+    for (const edge of context.document.edges) {
+      if (edge.to.node === node.id && chainChannel(edge.to.port) !== undefined) context.structuredInputs(edge.to.port, 'toleranced');
+    }
+    context.source(CHAIN_PORT, { kind: 'chain' });
+  },
+  evaluate: (node: ToleranceChainNode, { resolution, values }) => new Map<string, PortValue>([[CHAIN_PORT, evaluateChain(node, resolution, values)]]),
 });
 
 registerKernelNode({
@@ -88,11 +118,12 @@ for (const kind of CHAIN_VIEW_KINDS) {
   registerKernelOutput({
     domain: TOLERANCES_DOMAIN,
     kind,
-    ports: () => [ADDS_PORT, SUBTRACTS_PORT],
-    variadic: [ADDS_PORT, SUBTRACTS_PORT],
+    ports: () => [CHAIN_PORT],
+    variadic: [],
     resolve: (_node, context) => {
-      context.structuredInputs(ADDS_PORT, 'toleranced');
-      context.structuredInputs(SUBTRACTS_PORT, 'toleranced');
+      context.target(CHAIN_PORT, { kind: 'chain' });
+      const wired = context.wired(CHAIN_PORT);
+      if (wired !== undefined) context.checkKind(wired, { kind: 'chain' }, CHAIN_PORT);
     },
     evaluate: (node, { resolution, values, warnings }) => chainView(kind, node, resolution, values, warnings),
   });
@@ -105,7 +136,8 @@ registerKernelEvaluator({
 });
 
 export { dimensionLimits, tolerancedSeries } from './evaluate.js';
-export { ADDS_PORT, CHAIN_VIEW_KINDS, chainSummary, SUBTRACTS_PORT } from './chainView.js';
+export { CHAIN_VIEW_KINDS, chainSummary } from './chainView.js';
+export type { ChainLinkValue, ChainValue } from './chain.js';
 export type { ChainSummary, ChainViewKind, ChainViewLink, ChainViewResult } from './chainView.js';
 export type { DimensionLimits, TolerancedValue } from './evaluate.js';
 export {

@@ -8,7 +8,7 @@
     "inputTitle": "The size nobody toleranced",
     "inputBody": "The spacer has no tolerance of its own, so ISO 2768-m applies: ±0.2 mm. Switch it to ISO 2768-f, or give it deviations of ±0.05 mm, and watch the chain.",
     "studyTitle": "One chain, two methods",
-    "studyBody": "The housing opens the gap as it grows, so it goes into adds; the other four close it, so they go into subtracts. Worst case adds the half tolerances, RSS adds their squares.",
-    "resultBody": "The gap is 0.250 mm with every part mid-tolerance. Worst case says it can close to −0.150 mm and jam; RSS says it stays above 0.025 mm. The full study, with Monte Carlo and the bearing's fits, is the next example."
+    "studyBody": "The chain node joins the five: the housing opens the gap as it grows, the other four close it. Its one wire goes to both methods and the waterfall. Worst case adds the half tolerances, RSS adds their squares.",
+    "resultBody": "The gap is 0.250 mm with every part mid-tolerance. Worst case says it can close to −0.150 mm and jam; RSS says it stays above 0.025 mm. Give the spacer a tolerance of its own and the waterfall shows its step shrink."
   }
 }

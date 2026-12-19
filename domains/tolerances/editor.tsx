@@ -10,6 +10,7 @@ import './editor/tolerances.css';
 import { registerEditorEvaluator, registerEditorNode, registerPaletteGroup } from '@joveworks/editor/canvas';
 
 import {
+  CHAIN_PORT,
   CLASS_PORT,
   DIMENSION_PORT,
   MAX_PORT,
@@ -22,6 +23,7 @@ import {
   type FormulaTolerance,
   type TolerancedDimensionNode,
 } from './kernel';
+import { ChainNodeView } from './editor/ChainNodeView';
 import { DimensionNodeView, freshDimension, toleranceText } from './editor/DimensionNodeView';
 
 registerEditorNode({
@@ -47,15 +49,30 @@ registerEditorNode({
     'Not translated: its limits are carried over as values.',
 });
 
+registerEditorNode({
+  domain: TOLERANCES_DOMAIN,
+  kind: 'toleranceChain',
+  name: { en: 'tolerance chain', nl: 'toleranceketen' },
+  summary: { en: 'join the parts of a chain', nl: 'voeg de delen van een keten samen' },
+  help: 'guide/node-reference#tolerance-chain',
+  idPrefix: 'chain',
+  view: ChainNodeView,
+  create: (id, position, label) => ({ kind: 'toleranceChain', id, position, ...(label === undefined ? {} : { label }) }),
+  // A dimension dragged out lands as the first part that opens the gap.
+  quickAdd: { source: ['add0'], target: [CHAIN_PORT] },
+  fields: () => [],
+  jupyter: () => 'a tolerance chain. Not translated: what it feeds is carried over as values.',
+});
+
 registerPaletteGroup({
   domain: TOLERANCES_DOMAIN,
   catalogue: TOLERANCES_CATALOGUE_ID,
-  entries: [{ node: 'tolerancedDimension' }, { output: 'chainWaterfall' }, { output: 'chainContributions' }, { output: 'chainLoop' }],
+  entries: [{ node: 'tolerancedDimension' }, { node: 'toleranceChain' }, { output: 'chainWaterfall' }, { output: 'chainContributions' }, { output: 'chainLoop' }],
 });
 
 registerEditorEvaluator({
   domain: TOLERANCES_DOMAIN,
   key: 'tolerance',
-  // A chain may have nothing that closes it: the total of a stack of parts.
-  optionalPorts: (spec: FormulaTolerance) => (spec.subtracts === undefined ? [] : [spec.subtracts]),
+  // Every input it reads is wired; none is supplied by the evaluator.
+  optionalPorts: () => [],
 });

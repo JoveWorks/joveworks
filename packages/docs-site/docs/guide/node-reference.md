@@ -695,13 +695,12 @@ includes the `tolerances` domain. Two ways in:
   to 5 (gap, worst case, RSS, a link's share of the variance, σ from Cp,
   thermal growth, a cost model). Every link is two numbers you type.
 - **From the drawing** — a [Toleranced dimension](#toleranced-dimension)
-  node per size, wired whole into these four:
-  - **Chain, worst case** and **Chain, RSS** — wire each dimension that
-    opens the gap as it grows into `adds`, each that closes it into
-    `subtracts`. Out come the gap `G` with every part at mid-tolerance,
-    and its smallest and largest, `G_min` and `G_max`: worst case adds the
-    half tolerances, RSS adds them in quadrature. `subtracts` may stay
-    empty, for the total length of a stack of parts.
+  node per size, joined into a [Tolerance chain](#tolerance-chain) where
+  a chain needs them, and wired whole into these four:
+  - **Chain, worst case** and **Chain, RSS** — wire the chain into
+    `chain`. Out come the gap `G` with every part at mid-tolerance, and its
+    smallest and largest, `G_min` and `G_max`: worst case adds the half
+    tolerances, RSS adds them in quadrature.
   - **Fit** — a hole and a shaft: the smallest and largest clearance
     `C_min` and `C_max` (negative is interference), and `fit`, which says
     clearance, transition or interference.
@@ -711,7 +710,7 @@ includes the `tolerances` domain. Two ways in:
     [Monte Carlo generator](#monte-carlo-generator)'s `mean` and `stddev`,
     and the generators into **Gap of a chain**, for the gap of every trial.
 
-The sample *A bearing stack from the drawing* starts with the two chains alone; *The stack from the drawing* uses all four.
+The sample *A bearing stack from the drawing* joins five dimensions in a chain and closes it worst case and by RSS.
 
 ### Toleranced dimension
 
@@ -737,11 +736,25 @@ the chain, fit and distribution formulas above and nowhere else. `min`,
 `max` and `mean` are the same size as plain lengths, for anything that
 takes a number.
 
+### Tolerance chain
+
+The parts of a chain, joined onto one `chain` wire. It has two sections:
+wire each [Toleranced dimension](#toleranced-dimension) that opens the gap
+as it grows into **opens the gap**, and each that closes it into **closes
+the gap**. Each section grows a new slot as the last one is used, as a
+[Pack](#pack) does, and a pack of dimensions can go into one slot. The
+node shows the gap with every part at mid-tolerance.
+
+The `chain` output goes into the chain formulas and the chain views, as
+many as you like, so a chain is wired once however many things read it.
+A chain with nothing that closes the gap is the total length of a stack of
+parts. One with nothing that opens it is refused by whatever reads it.
+
 ### Chain views
 
-Three outputs that draw a chain: wire the same toleranced dimensions into
-`adds` and `subtracts` as into a chain formula. The output's kind picker
-switches between them and keeps the wires.
+Three outputs that draw a chain: wire the same
+[Tolerance chain](#tolerance-chain) into `chain` as into a chain formula.
+The output's kind picker switches between them and keeps the wire.
 
 - **Chain waterfall** — the gap's band, widened part by part: each column
   adds that part's ± half tolerance, until the band is the worst case. The
@@ -755,8 +768,8 @@ switches between them and keeps the wires.
   its tolerance as the drawing writes it. The gap, too small to see at
   that scale, is magnified underneath.
 
-The parts appear in the order they were wired, each named by its node's
-label. If a part varies across a sweep, the view shows its first point and
+The parts appear in the order they were wired into the chain, each named
+by its node's label. If a part varies across a sweep, the view shows its first point and
 says so.
 
 ### Restricted catalogues

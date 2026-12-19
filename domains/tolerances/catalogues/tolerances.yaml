@@ -449,7 +449,8 @@ formulas:
   #
   # These take whole dimensions from Toleranced dimension nodes (a nominal
   # size with an ISO 286 class, an ISO 2768-1 general tolerance or explicit
-  # deviations) instead of a mean and a ±t typed separately. The domain's
+  # deviations) instead of a mean and a ±t typed separately; the two chain
+  # records take them joined by a Tolerance chain node. The domain's
   # `tolerance:` evaluator computes them; the book's chapter 6 gives the
   # equations.
 
@@ -475,22 +476,14 @@ formulas:
           en: Largest gap, every part at the other end.
           nl: Grootste spleet, elk onderdeel aan de andere kant.
     inputs:
-      - kind: toleranced
-        name: adds
-        variadic: true
+      - kind: chain
+        name: chain
         description:
-          en: Dimensions that make the gap larger when they grow. Wire one per part.
-          nl: Maten die de spleet groter maken als ze groeien. Eén draad per onderdeel.
-      - kind: toleranced
-        name: subtracts
-        variadic: true
-        description:
-          en: Dimensions that make the gap smaller when they grow. Wire one per part.
-          nl: Maten die de spleet kleiner maken als ze groeien. Eén draad per onderdeel.
+          en: The chain, from a Tolerance chain node.
+          nl: De keten, uit een toleranceketen.
     tolerance:
       computes: worstCase
-      adds: adds
-      subtracts: subtracts
+      chain: chain
     label:
       en: Chain, worst case
       nl: Keten, worst case
@@ -528,22 +521,14 @@ formulas:
           en: Largest gap by root sum square.
           nl: Grootste spleet volgens de wortel uit de kwadratensom.
     inputs:
-      - kind: toleranced
-        name: adds
-        variadic: true
+      - kind: chain
+        name: chain
         description:
-          en: Dimensions that make the gap larger when they grow. Wire one per part.
-          nl: Maten die de spleet groter maken als ze groeien. Eén draad per onderdeel.
-      - kind: toleranced
-        name: subtracts
-        variadic: true
-        description:
-          en: Dimensions that make the gap smaller when they grow. Wire one per part.
-          nl: Maten die de spleet kleiner maken als ze groeien. Eén draad per onderdeel.
+          en: The chain, from a Tolerance chain node.
+          nl: De keten, uit een toleranceketen.
     tolerance:
       computes: rss
-      adds: adds
-      subtracts: subtracts
+      chain: chain
     label:
       en: Chain, RSS
       nl: Keten, RSS

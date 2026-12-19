@@ -18,7 +18,6 @@ import {
   parseQuantity,
   portDimension,
   put,
-  readBoolean,
   readEnum,
   readName,
   readObject,
@@ -46,9 +45,11 @@ export const TOLERANCES_DOMAIN = 'tolerances';
 declare module '@joveworks/schema' {
   interface DomainNodeTypes {
     tolerancedDimension: TolerancedDimensionNode;
+    toleranceChain: ToleranceChainNode;
   }
   interface DomainPortTypes {
     toleranced: TolerancedPort;
+    chain: ChainPort;
   }
   interface DomainOutputTypes {
     chainWaterfall: ChainViewOutput<'chainWaterfall'>;
@@ -130,17 +131,48 @@ export function dimensionFieldValue(node: TolerancedDimensionNode, field: Dimens
 
 /**
  * A toleranced dimension, as a Toleranced dimension node produces it.
- * Input-only: only that node makes one. `variadic` takes one wire per
- * link of a chain.
+ * Input-only: only that node makes one. A chain's parts go into a
+ * Tolerance chain node instead, which makes them one `chain`.
  */
 export interface TolerancedPort extends PortBase {
   readonly kind: 'toleranced';
-  readonly variadic?: boolean;
+}
+
+/** Which side of the gap a part of a chain is on: `adds` opens it as the part grows, `subtracts` closes it. */
+export type ChainDirection = 'adds' | 'subtracts';
+
+/** A Tolerance chain node's output port, and the input port of whatever reads a chain. */
+export const CHAIN_PORT = 'chain';
+
+/** The prefix of a chain node's numbered input ports, by side: `add0`, `sub2`. */
+export const CHAIN_PREFIXES: Readonly<Record<ChainDirection, string>> = { adds: 'add', subtracts: 'sub' };
+
+/** Which side, and which slot, a chain node's input port is; `undefined` if it is not one. */
+export function chainChannel(port: string): { readonly direction: ChainDirection; readonly index: number } | undefined {
+  const match = /^(add|sub)(\d+)$/u.exec(port);
+  if (match === null) return undefined;
+  return { direction: match[1] === 'add' ? 'adds' : 'subtracts', index: Number(match[2]) };
 }
 
 /**
- * A drawing of a chain: the toleranced dimensions wired into `adds` and
- * `subtracts`, as a chain formula takes them. Three kinds, one per picture —
+ * The parts of a tolerance chain, joined onto one `chain` wire: each
+ * toleranced dimension wired into an `add` port opens the gap as it grows,
+ * each wired into a `sub` port closes it. The ports are numbered, `add0`,
+ * `add1`, …, as a pack's are: whatever is wired is a port, and the next
+ * free number is the open slot. Nothing to configure — the node is its wires.
+ */
+export interface ToleranceChainNode extends NodeBase {
+  readonly kind: 'toleranceChain';
+}
+
+/** A whole chain, as a Tolerance chain node produces it. Input-only, and never variadic. */
+export interface ChainPort extends PortBase {
+  readonly kind: 'chain';
+}
+
+/**
+ * A drawing of a chain: the chain wired into `chain`, as a chain formula
+ * takes it. Three kinds, one per picture —
  * a tolerance waterfall, the parts' contributions, the loop diagram — with
  * nothing to configure: everything they show comes from their wires.
  */
@@ -158,8 +190,7 @@ export const FIT_KINDS = ['clearance', 'transition', 'interference'] as const;
 /**
  * A formula answered from toleranced dimensions rather than an expression:
  *
- * - `worstCase` — a chain's gap from the dimensions wired into `adds` (they
- *   open it as they grow) and `subtracts` (they close it): three outputs,
+ * - `worstCase` — the gap of the chain wired into `chain`: three outputs,
  *   the gap at every part's mid-tolerance, its smallest and its largest
  *   when every part sits at the wrong end of its band.
  * - `rss` — the same three outputs, the limits from adding the half
@@ -176,10 +207,8 @@ export const FIT_KINDS = ['clearance', 'transition', 'interference'] as const;
  */
 export interface FormulaTolerance {
   readonly computes: ToleranceComputes;
-  /** `worstCase`, `rss`: the declared variadic toleranced input of links that open the gap. */
-  readonly adds?: string;
-  /** `worstCase`, `rss`: the declared variadic toleranced input of links that close it. */
-  readonly subtracts?: string;
+  /** `worstCase`, `rss`: the declared chain input. */
+  readonly chain?: string;
   /** `fit`: the declared toleranced input of the hole. */
   readonly hole?: string;
   /** `fit`: the declared toleranced input of the shaft. */
@@ -228,8 +257,7 @@ function parseToleranceRecord(value: JsonValue, path: string): FormulaTolerance 
   const name = (key: string): string | undefined => optional(object, key, path, readName);
   return {
     computes: readEnum(required(object, 'computes', path), join(path, 'computes'), TOLERANCE_COMPUTES),
-    ...put('adds', name('adds')),
-    ...put('subtracts', name('subtracts')),
+    ...put('chain', name('chain')),
     ...put('hole', name('hole')),
     ...put('shaft', name('shaft')),
     ...put('dimension', name('dimension')),
@@ -240,8 +268,7 @@ function parseToleranceRecord(value: JsonValue, path: string): FormulaTolerance 
 function serializeToleranceRecord(record: FormulaTolerance): JsonObject {
   return {
     computes: record.computes,
-    ...put('adds', record.adds),
-    ...put('subtracts', record.subtracts),
+    ...put('chain', record.chain),
     ...put('hole', record.hole),
     ...put('shaft', record.shaft),
     ...put('dimension', record.dimension),
@@ -251,8 +278,8 @@ function serializeToleranceRecord(record: FormulaTolerance): JsonObject {
 
 /** The fields each kind of record reads, in the order they are checked. */
 const RECORD_FIELDS: Readonly<Record<ToleranceComputes, readonly (keyof Omit<FormulaTolerance, 'computes'>)[]>> = {
-  worstCase: ['adds', 'subtracts'],
-  rss: ['adds', 'subtracts'],
+  worstCase: ['chain'],
+  rss: ['chain'],
   fit: ['hole', 'shaft'],
   distribution: ['dimension', 'cp'],
 };
@@ -265,19 +292,15 @@ const RECORD_FIELDS: Readonly<Record<ToleranceComputes, readonly (keyof Omit<For
 function checkToleranceRecord(record: FormulaTolerance, inputs: readonly Port[], outputs: readonly OutputPort[], path: string): void {
   const at = (key: string): string => join(path, `tolerance.${key}`);
   const reads = RECORD_FIELDS[record.computes];
-  for (const key of ['adds', 'subtracts', 'hole', 'shaft', 'dimension', 'cp'] as const) {
+  for (const key of ['chain', 'hole', 'shaft', 'dimension', 'cp'] as const) {
     const present = record[key] !== undefined;
     if (reads.includes(key) && !present) fail(at(key), `is required for ${record.computes}`);
     if (!reads.includes(key) && present) fail(at(key), `has no meaning for ${record.computes} — leave it off`);
   }
   const find = (name: string): Port | undefined => inputs.find((port) => port.name === name);
-  const toleranced = (key: 'adds' | 'subtracts' | 'hole' | 'shaft' | 'dimension', variadic: boolean): void => {
+  const declared = (key: 'chain' | 'hole' | 'shaft' | 'dimension', kind: 'chain' | 'toleranced'): void => {
     const name = record[key] as string;
-    const port = find(name);
-    const isVariadic = (port as { readonly variadic?: boolean } | undefined)?.variadic === true;
-    if (port?.kind !== 'toleranced' || isVariadic !== variadic) {
-      fail(at(key), `'${name}' must be a declared ${variadic ? 'variadic' : 'single'} toleranced input`);
-    }
+    if (find(name)?.kind !== kind) fail(at(key), `'${name}' must be a declared ${kind === 'chain' ? 'chain' : 'toleranced'} input`);
   };
 
   const numeric = (output: OutputPort | undefined, dimension: Dimension): boolean => {
@@ -287,13 +310,12 @@ function checkToleranceRecord(record: FormulaTolerance, inputs: readonly Port[],
   let produces: string;
   let fits: boolean;
   if (record.computes === 'worstCase' || record.computes === 'rss') {
-    toleranced('adds', true);
-    toleranced('subtracts', true);
+    declared('chain', 'chain');
     produces = 'three lengths: the gap, its smallest and its largest';
     fits = outputs.length === 3 && outputs.every((output) => numeric(output, LENGTH));
   } else if (record.computes === 'fit') {
-    toleranced('hole', false);
-    toleranced('shaft', false);
+    declared('hole', 'toleranced');
+    declared('shaft', 'toleranced');
     const verdict = outputs[2];
     produces = 'the smallest and largest clearance, then a categorical clearance, transition or interference';
     fits =
@@ -303,7 +325,7 @@ function checkToleranceRecord(record: FormulaTolerance, inputs: readonly Port[],
       verdict?.kind === 'categorical' &&
       FIT_KINDS.every((kind) => verdict.domain.includes(kind));
   } else {
-    toleranced('dimension', false);
+    declared('dimension', 'toleranced');
     const cp = find(record.cp as string);
     const cpDimension = cp === undefined ? undefined : portDimension(cp);
     if (cp?.kind !== 'numeric' || cpDimension === undefined || !dimensionsEqual(cpDimension, DIMENSIONLESS)) {
@@ -339,9 +361,24 @@ for (const kind of ['chainWaterfall', 'chainContributions', 'chainLoop'] as cons
 registerDomainPort({
   domain: TOLERANCES_DOMAIN,
   kind: 'toleranced',
-  parse: (object, path) => put('variadic', optional(object, 'variadic', path, readBoolean)),
-  serialize: (port: TolerancedPort) => put('variadic', port.variadic),
+  parse: () => ({}),
+  serialize: () => ({}),
   outputRefusal: 'a toleranced dimension is produced by a Toleranced dimension node only — a catalogue formula cannot produce one',
+});
+
+registerDomainNode({
+  domain: TOLERANCES_DOMAIN,
+  kind: 'toleranceChain',
+  parse: () => ({}),
+  serialize: () => ({}),
+});
+
+registerDomainPort({
+  domain: TOLERANCES_DOMAIN,
+  kind: 'chain',
+  parse: () => ({}),
+  serialize: () => ({}),
+  outputRefusal: 'a tolerance chain is produced by a Tolerance chain node only — a catalogue formula cannot produce one',
 });
 
 registerDomainEvaluator({

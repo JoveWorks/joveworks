@@ -6,14 +6,14 @@
  *
  * Three output kinds rather than one with a setting: the output node's kind
  * picker then switches between the pictures, and the wires stay, since all
- * three take the same `adds` and `subtracts`.
+ * three take the same `chain`.
  */
 
 import './present/chains.css';
 
 import { registerEditorOutput } from '@joveworks/editor/present';
 
-import { ADDS_PORT, TOLERANCES_DOMAIN } from './kernel';
+import { CHAIN_PORT, TOLERANCES_DOMAIN } from './kernel';
 import { ChainContributionsFigure, ChainLoopFigure, ChainWaterfallFigure } from './present/ChainFigures';
 
 registerEditorOutput({
@@ -23,8 +23,8 @@ registerEditorOutput({
   summary: { en: 'the gap’s band, part by part', nl: 'het veld van de spleet, deel per deel' },
   help: 'guide/node-reference#chain-views',
   create: () => ({ kind: 'chainWaterfall' }),
-  quickAddPort: ADDS_PORT,
-  required: [ADDS_PORT],
+  quickAddPort: CHAIN_PORT,
+  required: [CHAIN_PORT],
   Figure: ChainWaterfallFigure,
 });
 
@@ -35,8 +35,8 @@ registerEditorOutput({
   summary: { en: 'which part owns the variance', nl: 'welk deel de spreiding bepaalt' },
   help: 'guide/node-reference#chain-views',
   create: () => ({ kind: 'chainContributions' }),
-  quickAddPort: ADDS_PORT,
-  required: [ADDS_PORT],
+  quickAddPort: CHAIN_PORT,
+  required: [CHAIN_PORT],
   Figure: ChainContributionsFigure,
 });
 
@@ -47,7 +47,7 @@ registerEditorOutput({
   summary: { en: 'the chain to scale, gap magnified', nl: 'de keten op schaal, spleet vergroot' },
   help: 'guide/node-reference#chain-views',
   create: () => ({ kind: 'chainLoop' }),
-  quickAddPort: ADDS_PORT,
-  required: [ADDS_PORT],
+  quickAddPort: CHAIN_PORT,
+  required: [CHAIN_PORT],
   Figure: ChainLoopFigure,
 });

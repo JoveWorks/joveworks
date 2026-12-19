@@ -36,6 +36,7 @@ import {
   type FormulaTolerance,
   type TolerancedDimensionNode,
 } from '../schema.js';
+import { wiredChain } from './chain.js';
 import { GENERAL_CLASSES, generalDeviations, isoDeviations, LimitsError, type Deviations, type GeneralClass } from './limits.js';
 
 /**
@@ -159,25 +160,6 @@ export function evaluateDimension(
 
 // --- the tolerance: evaluator -------------------------------------------------------
 
-/**
- * Every dimension wired into a variadic toleranced port, in wire order: a
- * wire from a pack is opened up into the dimensions it holds.
- */
-function wiredDimensions(nodeId: string, port: string, resolution: Resolution, values: ReadonlyMap<string, PortValue>): readonly TolerancedValue[] {
-  const key = endpointKey(nodeId, port);
-  return (resolution.incoming.get(key) ?? []).flatMap((edge): TolerancedValue[] => {
-    const value = valueAtEdge(edge, key, values);
-    if (value.kind === 'toleranced') return [value];
-    if (value.kind === 'bundle') {
-      return value.values.map((channel) => {
-        if (channel.kind !== 'toleranced') throw new KernelError(`'${edge.from.node}' bundles something that is not a toleranced dimension`, key);
-        return channel;
-      });
-    }
-    throw new KernelError(`'${edge.from.node}.${edge.from.port}' is not a toleranced dimension`, key);
-  });
-}
-
 /** The one dimension wired into a single toleranced port. */
 function wiredDimension(nodeId: string, port: string, resolution: Resolution, values: ReadonlyMap<string, PortValue>): TolerancedValue {
   const key = endpointKey(nodeId, port);
@@ -229,12 +211,10 @@ export function evaluateTolerance(
   };
 
   if (spec.computes === 'worstCase' || spec.computes === 'rss') {
-    const adds = wiredDimensions(nodeId, spec.adds as string, resolution, values);
-    const subtracts = wiredDimensions(nodeId, spec.subtracts as string, resolution, values);
-    if (adds.length === 0) throw new KernelError(`'${spec.adds}' has nothing wired to it`, endpointKey(nodeId, spec.adds as string));
-    const axes = grid(...[...adds, ...subtracts].flatMap(tolerancedSeries));
-    const opening = adds.map((value) => readDimension(value, axes));
-    const closing = subtracts.map((value) => readDimension(value, axes));
+    const { links: parts } = wiredChain(nodeId, spec.chain as string, resolution, values);
+    const axes = grid(...parts.flatMap((link) => tolerancedSeries(link.dimension)));
+    const opening = parts.filter((link) => link.direction === 'adds').map((link) => readDimension(link.dimension, axes));
+    const closing = parts.filter((link) => link.direction === 'subtracts').map((link) => readDimension(link.dimension, axes));
     const links = [...opening, ...closing];
     const gap = fill(axes, (cell) =>
       opening.reduce((sum, link) => sum + link.mean(cell), 0) - closing.reduce((sum, link) => sum + link.mean(cell), 0),
