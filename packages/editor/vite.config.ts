@@ -26,8 +26,15 @@ const { version } = JSON.parse(readFileSync(rootPackageJson, 'utf-8')) as { vers
  * mark-matching helpers. That is the price of the report being the author's
  * report rather than an impression of it; what it must never carry is the
  * editor's canvas or a catalogue, and those are checked below.
+ *
+ * The domains' figures come on top, an allowance for each domain whose code
+ * reaches the viewer, since a build ships the domains it selects: the core is
+ * held to its own ceiling whichever those are. At 0.40 the core was about
+ * 343 KiB, and the shafts, tolerances and stresses views about 10, 9 and
+ * 3 KiB of it each.
  */
-const VIEWER_BUDGET = 360 * 1024;
+const VIEWER_BUDGET = 352 * 1024;
+const DOMAIN_VIEWER_ALLOWANCE = 12 * 1024;
 
 /*
  * Catalogues and books used to be dropped into `packages/editor/src/catalogues/`;
@@ -84,7 +91,16 @@ function viewerBundleGuard() {
         .find((id) => id.includes('/@xyflow/') || /\/domains\/[^/]+\/catalogues\//.test(id));
       if (forbidden !== undefined) throw new Error(`viewer bundle includes forbidden module ${forbidden}`);
       const compressed = [...reachable].reduce((bytes, chunk) => bytes + gzipSync(chunk.code).byteLength, 0);
-      if (compressed > VIEWER_BUDGET) throw new Error(`viewer JavaScript is ${compressed} bytes gzipped; budget is ${VIEWER_BUDGET}`);
+      const domains = new Set(
+        [...reachable].flatMap((chunk) => chunk.moduleIds).flatMap((id) => /\/domains\/([^/]+)\//.exec(id)?.[1] ?? []),
+      );
+      const budget = VIEWER_BUDGET + DOMAIN_VIEWER_ALLOWANCE * domains.size;
+      if (compressed > budget) {
+        throw new Error(
+          `viewer JavaScript is ${compressed} bytes gzipped; budget is ${budget} ` +
+            `(${VIEWER_BUDGET} for the viewer, ${DOMAIN_VIEWER_ALLOWANCE} each for ${[...domains].sort().join(', ') || 'no domains'})`,
+        );
+      }
     },
   };
 }

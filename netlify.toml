@@ -9,7 +9,7 @@
 
 [build.environment]
   # The domains the public site includes (domains/, see HOSTING.md): the
-  # example catalogues, photography, the shafts and tolerance chains. A school's build names
+  # example catalogues, photography, shafts, stresses and tolerance chains. A school's build names
   # its own.
   JOVEWORKS_DOMAINS = "examples,photography,shafts,stresses,tolerances"
 
