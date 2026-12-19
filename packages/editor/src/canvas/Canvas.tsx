@@ -31,7 +31,7 @@ import {
   type NodeChange,
 } from '@xyflow/react';
 
-import { adaptInputUnit, canConnect, interpolatePortNames, isVariadicTarget, resolveGraph, selectPortNames, statisticPortNames, typesConnect } from '@joveworks/kernel';
+import { adaptInputUnit, canConnect, interpolatePortNames, isVariadicTarget, kernelPortKind, resolveGraph, selectPortNames, statisticPortNames, typesConnect } from '@joveworks/kernel';
 import { parseUnit } from '@joveworks/units';
 import {
   ALONG_PORT,
@@ -1203,6 +1203,17 @@ export function Canvas({
     [activePeek, commitLayoutPreview, connectedNodeIds, farReach, highlightedPorts, matchedNodeIds, measured, peekFrames, peekMembers, rejectedEndpointIds, renderedDocument, selected, shownCollapsed],
   );
 
+  // A pack's output, and a domain's wire kind that asks to be drawn as one
+  // (`bundled` on its kernel registration): several things travelling together.
+  const drawnAsBundle = useCallback(
+    (edge: Edge): boolean => {
+      if (document.nodes.find((node) => node.id === edge.from.node)?.kind === 'pack' && edge.from.port === 'bundle') return true;
+      const carried = analysis.resolution?.sources.get(`${edge.from.node}.${edge.from.port}`)?.kind;
+      return carried !== undefined && kernelPortKind(carried)?.bundled === true;
+    },
+    [analysis.resolution, document.nodes],
+  );
+
   const edges = useMemo<FlowEdge[]>(() => {
     // Every port is rendered with a slot-suffixed handle id (portSlots.ts),
     // even a single-occupancy one — so an edge's target handle has to name the
@@ -1238,14 +1249,12 @@ export function Canvas({
         targetHandle: targetGroup === undefined
           ? slotHandleId(edge.to.port, slot)
           : groupPortHandle('input', { nodeId: edge.to.node, port: edge.to.port, label: '' }),
-        ...(document.nodes.find((node) => node.id === edge.from.node)?.kind === 'pack' && edge.from.port === 'bundle'
-          ? { type: 'bundle' }
-          : {}),
+        ...(drawnAsBundle(edge) ? { type: 'bundle' } : {}),
         selected: selected.has(edge.id),
         ...(className === undefined ? {} : { className }),
       };
     });
-  }, [activePeek, document, farReach, hoveredEdgeId, hoveredPortEdges, peekMembers, selected, shownCollapsed]);
+  }, [activePeek, document, drawnAsBundle, farReach, hoveredEdgeId, hoveredPortEdges, peekMembers, selected, shownCollapsed]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {

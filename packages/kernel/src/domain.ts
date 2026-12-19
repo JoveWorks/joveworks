@@ -51,6 +51,12 @@ export interface KernelPortKindDefinition extends DomainOwned {
   readonly noun: string;
   /** Whether a pack may carry it as a channel. */
   readonly packable: boolean;
+  /**
+   * Whether the canvas draws its wire as a bundle, as it draws a pack's: for
+   * a value that is several things travelling together (a tolerance chain's
+   * parts), not one thing with several numbers in it (a load).
+   */
+  readonly bundled?: boolean;
   readonly stranded: string;
   series(value: never): readonly NumericSeries[];
 }
