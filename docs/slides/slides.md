@@ -18,28 +18,31 @@ class: text-left
 Calculations you can see, sweep, and hand in
 
 <!--
-Thirty minutes: where we started, the idea, two live demos, how it decides, the report, other subjects, and how to run it for a course.
+Thirty minutes: where we started, the idea, two live demos, sweeps, the report, other subjects, and how to run it for a course.
 -->
 
 ---
 layout: center
 ---
 
-# The course notebook, as it was
+# Where we started: Python notebooks
 
 ```python
-F_t = 2 * T / d
-S   = sigma_allow / (F_t / A)
-print(S)          # 1.73 — is that good?
+for d in range(20, 62, 2):            # try every diameter
+    S = safety_factor(T, d)
+    results.append((d, S))
+plot(results); axhline(1.5)           # where does it cross?
 ```
 
-- A chain of formulas, then one question: **what if this input changes?**
-- Answered by editing a number and re-running, or by writing a loop
-- Units by convention, never checked
-- The interesting part — *which* size works, and *why* — happens in the student's head
+- The course explored its calculations in **Jupyter**, on a shared formula library
+- Every notebook took the same shape: a chain of formulas, then **what if this input changes?**
+- One swept 14 key lengths × 8 diameters into a contour
+- The answer was read where a curve crosses the limit
+
+That shape is the idea JoveWorks is built on: **the sweep is the study**.
 
 <!--
-Our course notebooks all have the same shape. Compute a chain, then ask what happens when an input changes. The code is the obstacle, not the engineering.
+Our Python notebooks taught us what the course actually does: compute a chain, then vary an input and look for the crossing. JoveWorks keeps that, and makes the chain itself visible.
 -->
 
 ---
@@ -50,26 +53,18 @@ Our course notebooks all have the same shape. Compute a chain, then ask what hap
 
 <!--
 LIVE, the real editor. σ = F / A: a force and an area into a divide, and a check, σ ≤ 120 N/mm², green. Every node is live: change the area to 80 mm² and the check turns red. Try wiring the force into a port of the wrong unit: it will not attach.
--->
 
----
-
-# Turn one input into a range
-
-<JwEmbed example="slide-stress-sweep" embed="canvas" :height="440" />
-
-<!--
-LIVE. The area is now a range, 50 to 400 mm² in 8 points; nothing was rewired. Sparklines on every node downstream; the check fails at 1 of 8 points. Same graph as the last slide; only the area changed. Change the force and watch the sparklines and the check follow.
+Then turn the area into a range, 50 to 400 mm² in 8 points: nothing is rewired. Sparklines appear on every node downstream, and the check reports how many points pass.
 -->
 
 ---
 layout: full
 ---
 
-<JwEmbed example="platform-footprint" embed="notebook" />
+<JwEmbed example="slide-beam" embed="notebook" />
 
 <!--
-LIVE. Choose a safe platform size. Close the tour. Show: input → divide → check → plot. Drag the width range, watch the curve and the check follow. Point at the NodeBook panel on the right: the report is building itself.
+LIVE. A steel cantilever bar, 20 mm wide and 500 mm long: how tall must it be for a tip deflection ≤ L/250 = 2 mm? Two catalogue formulas, I = b·h³/12 and δ = F·L³/(3·E·I). The height is swept 15 to 40 mm; the curve crosses the limit at 23 mm. Drag the load slider in the NodeBook and watch the crossing move. Point at the NodeBook panel on the right: the report is building itself.
 -->
 
 ---
@@ -103,16 +98,6 @@ LIVE. The force is a list too, 5 to 20 kN: every force meets every area, a 4 × 
 -->
 
 ---
-layout: full
----
-
-<JwEmbed example="milling-power-envelope" embed="notebook" />
-
-<!--
-LIVE. Pocket milling. Chip load × radial engagement is a 5 × 4 grid. Show the removal-rate contour, then the power and torque limits: 18 of the 20 combinations pass both. Move the axial-depth slider in the NodeBook and watch the feasible region shrink.
--->
-
----
 layout: two-cols-header
 layoutClass: gap-x-10
 ---
@@ -121,11 +106,12 @@ layoutClass: gap-x-10
 
 ::left::
 
-*"What diameter gives S = 1.5?"* keeps being asked. We measured it first:
+*"What diameter gives S = 1.5?"* is a fair question. In a course, a sweep answers it better:
 
-- Across the course's **23 notebooks**, every calculation runs forwards: none inverts a formula
-- R&M already prints its rearranged forms; they are catalogue data
-- Anything else: **sweep and read the crossing**, with the sensitivity around it
+- The curve shows the answer **and how sensitive it is** around it
+- The student sees **which limit governs**, not just a number
+- Several open inputs make a **design study**, not an equation
+- Where a textbook prints a rearranged form, the catalogue offers it
 
 ::right::
 
@@ -137,7 +123,7 @@ Inversion would answer *worse*:
 - and it hands a student `d = 37.4` instead of the constraint that governs the design
 
 <!--
-This is the decision people push back on most, so it is worth one slide. OVERVIEW.md has the full argument.
+This is the decision people ask about most. The point for teaching: a solver hands over a number; a sweep shows the design. OVERVIEW.md has the full argument.
 -->
 
 ---
@@ -156,74 +142,6 @@ This is the decision people push back on most, so it is worth one slide. OVERVIE
 
 <!--
 These nodes read the sweep the graph already computed. Nothing is solved; everything is searched.
--->
-
----
-layout: image-right
-image: /slides/aperture-decision.png
-backgroundSize: contain
----
-
-# Choosing an aperture
-
-A 50 mm lens at 2 m, seven f-stops:
-
-- **Depth of field ≥ 300 mm** — stopping down helps
-- **Diffraction blur ≤ 3 pixels** — stopping down hurts
-
-Best Design maximises depth among the stops that pass both:
-
-> **f/11 — 538.9 mm of depth.**
-> 2 of 7 feasible, governed by diffraction at **4.7 %** margin.
-
-The margin is the lesson: this shot is diffraction-limited, so f/16 buys nothing usable.
-
-<!--
-Numbers from the docs example, pinned by a test. Governing = least normalised margin at the winner.
--->
-
----
-
-# Lighter *and* stiffer
-
-A steel cantilever, 500 N over 1 m, deflection limit L/300 = 3.33 mm.
-Five outer diameters × four wall thicknesses; a Pareto front over steel area and deflection.
-
-| Section | Area | Deflection |
-|---|---|---|
-| 60 × 4 mm | 704 mm² | 2.86 mm |
-| **80 × 2 mm** (A) | **490 mm²** | **2.13 mm** |
-
-The bigger, thinner tube is lighter **and** stiffer — **30 % less steel**. That is why bicycles and aircraft are built from large thin tubes.
-
-Click a point and it becomes **candidate A** on every figure and table in the report.
-
-<!--
-Marks are stored as coordinates (d = 80 mm, t = 2 mm), not row numbers, so they survive resampling.
--->
-
----
-
-# How often does it fail?
-
-Load against strength, both lognormal, 2000 Monte Carlo trials:
-
-<div class="grid grid-cols-3 gap-6 mt-8 text-center">
-<div><div class="text-5xl font-bold">2.05 %</div><div class="opacity-70">failure probability</div></div>
-<div><div class="text-5xl font-bold">1.5–2.8 %</div><div class="opacity-70">95 % Wilson interval</div></div>
-<div><div class="text-5xl font-bold">β 2.04</div><div class="opacity-70">reliability index</div></div>
-</div>
-
-<div class="mt-10">
-
-- The **interval is part of the answer**; zero failures reads `Pf < 1/n`, never 0
-- Every generator shares one **paired trial axis**: sample 37 of load meets sample 37 of strength
-- Crossed with a diameter range, it reports **one Pf per design**
-
-</div>
-
-<!--
-41 failures in 2000 trials. The same study is in the docs as "Load against strength".
 -->
 
 ---
@@ -287,17 +205,13 @@ domains/README.md is the guide. The engine and editor know nothing about machine
 
 # Under the hood
 
-<JwGraph :width="868" :height="250" :nodes="[
-  { id: 'u', x: 10, y: 80, width: 150, title: 'units', subtitle: 'package', reading: 'dimensions, conversion' },
-  { id: 's', x: 185, y: 80, width: 150, title: 'schema', subtitle: 'package', ports: [{ name: 'units' }], reading: 'the file formats' },
-  { id: 'k', x: 360, y: 10, width: 155, title: 'kernel', subtitle: 'package', ports: [{ name: 'units' }, { name: 'schema' }], reading: 'graph, sweeps, analysis' },
-  { id: 'n', x: 360, y: 150, width: 155, title: 'nodes', subtitle: 'package', ports: [{ name: 'schema' }], reading: 'the base library' },
-  { id: 'e', x: 540, y: 80, width: 150, title: 'editor', subtitle: 'package', ports: [{ name: 'kernel' }, { name: 'nodes' }], reading: 'canvas, NodeBook' },
-  { id: 'd', x: 712, y: 40, width: 145, kind: 'output', title: 'domains/*', subtitle: 'folder', ports: [{ name: 'kernel' }, { name: 'editor' }], reading: 'a subject each' },
-]" :wires="[
-  { from: 'u', to: 's', port: 0 }, { from: 'u', to: 'k', port: 0 }, { from: 's', to: 'k', port: 1 }, { from: 's', to: 'n', port: 0 },
-  { from: 'k', to: 'e', port: 0 }, { from: 'n', to: 'e', port: 1 }, { from: 'k', to: 'd', port: 0 }, { from: 'e', to: 'd', port: 1 },
-]" />
+```mermaid {scale: 0.9}
+flowchart LR
+  units --> schema --> kernel --> editor --> domains["domains/*"]
+  schema --> nodes --> editor
+```
+
+Each package uses only those to its left: **units** and dimensions, the **schema** of the files, the **kernel** that evaluates the graph, the base **nodes**, the **editor**, and a **folder per subject**.
 
 - **TypeScript** throughout; the kernel has no React and no browser — it is tested on its own
 - Expressions are **parsed and compiled**, never `eval`; one forward pass, in topological order

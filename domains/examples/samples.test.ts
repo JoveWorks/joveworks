@@ -171,3 +171,24 @@ describe('the cantilever study, as a trade-off', () => {
     expect(analysis.warnings.filter((entry) => entry.kind === 'candidateStale')).toEqual([]);
   });
 });
+
+describe('the seminar deck’s beam sample', () => {
+  it('passes from a 23 mm bar height at the authored 200 N load', () => {
+    const document = opened('slide-beam');
+    const analysis = analyse(document, catalogues);
+    expect(analysis.message).toBeUndefined();
+    expect([...analysis.states.values()].every((state) => state === 'ok')).toBe(true);
+
+    const check = (analysis.evaluation?.outputs ?? []).find((entry) => entry.nodeId === 'stiff');
+    if (check?.kind !== 'check') throw new Error('missing deflection check');
+    // h = 15, 16, … 40 mm: δ = 4FL³ / (E·b·h³) crosses 2 mm between 22 and 23 mm.
+    expect(check.results).toHaveLength(26);
+    expect(check.results.indexOf(true)).toBe(8);
+    expect(check.results.slice(8).every(Boolean)).toBe(true);
+    expect(check.passed).toBe(false);
+  });
+
+  it('stays out of the Examples menu', () => {
+    expect(domainSample('slide-beam')?.hidden).toBe(true);
+  });
+});
