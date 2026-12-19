@@ -56,7 +56,11 @@ domains/your-subject/
 - **`domain.json`** names the domain where students see it: the Examples
   menu lists each domain's samples under that name,
   `{ "name": { "en": "Photography", "nl": "Fotografie" } }`. Without it the
-  heading is the folder name.
+  heading is the folder name. It also lists the domains this one is built
+  on, `"requires": ["stresses"]`: a build that includes it includes those
+  too, loaded ahead of it, as installing a package installs its
+  dependencies. A requirement with no folder, or domains requiring each
+  other in a circle, stop the build.
 - **Samples** are saved NodeBooks: save one from the editor and rename it
   `<id>.nodebook.json`. A sample is offered only while every formula it uses
   is loaded. Optional files beside it:

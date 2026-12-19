@@ -9,6 +9,8 @@
  * `domains/` is included except `examples`, which follows
  * `VITE_EXAMPLE_CATALOGUES=on` as it always has. Naming a folder that is not
  * there stops the build, rather than leaving a domain out without a word.
+ * A domain may require others (`"requires"` in its `domain.json`), which
+ * are then built too, ahead of it.
  *
  * `import.meta.glob` cannot follow a setting — its patterns must be literal
  * — and a glob of every domain would run every domain's registrations, so a
@@ -32,7 +34,7 @@
  * reloads the page with the new set; editing one hot-reloads as usual.
  */
 
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin, ViteDevServer } from 'vite';
@@ -41,24 +43,76 @@ export const DOMAINS_ROOT = fileURLToPath(new URL('../../domains/', import.meta.
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-/** The domain folders a build includes, in `JOVEWORKS_DOMAINS` order (else alphabetical). */
-export function selectedDomains(env: Env = process.env): readonly string[] {
-  const present = readdirSync(DOMAINS_ROOT)
-    .filter((name) => statSync(join(DOMAINS_ROOT, name)).isDirectory())
+/**
+ * The domain folders a build includes: those `JOVEWORKS_DOMAINS` names (else
+ * every folder, alphabetically), together with every domain they require.
+ */
+export function selectedDomains(env: Env = process.env, root: string = DOMAINS_ROOT): readonly string[] {
+  const present = readdirSync(root)
+    .filter((name) => statSync(join(root, name)).isDirectory())
     .sort();
   const listed = env['JOVEWORKS_DOMAINS']?.trim();
+  let names: readonly string[];
   if (listed === undefined || listed === '') {
-    return present.filter((name) => name !== 'examples' || env['VITE_EXAMPLE_CATALOGUES'] === 'on');
+    names = present.filter((name) => name !== 'examples' || env['VITE_EXAMPLE_CATALOGUES'] === 'on');
+  } else {
+    names = [...new Set(listed.split(',').map((name) => name.trim()).filter((name) => name !== ''))];
+    const missing = names.filter((name) => !present.includes(name));
+    if (missing.length > 0) {
+      throw new Error(
+        `JOVEWORKS_DOMAINS names ${missing.map((name) => `'${name}'`).join(', ')}, which domains/ does not have ` +
+          `(it has ${present.map((name) => `'${name}'`).join(', ')})`,
+      );
+    }
   }
-  const names = [...new Set(listed.split(',').map((name) => name.trim()).filter((name) => name !== ''))];
-  const missing = names.filter((name) => !present.includes(name));
-  if (missing.length > 0) {
-    throw new Error(
-      `JOVEWORKS_DOMAINS names ${missing.map((name) => `'${name}'`).join(', ')}, which domains/ does not have ` +
-        `(it has ${present.map((name) => `'${name}'`).join(', ')})`,
-    );
+  return withRequirements(names, present, (domain) => domainRequires(root, domain));
+}
+
+/** A domain's `requires` in its `domain.json`: the domains it is built on. None without one. */
+function domainRequires(root: string, domain: string): readonly string[] {
+  const path = join(root, domain, 'domain.json');
+  if (!existsSync(path)) return [];
+  const requires: unknown = (JSON.parse(readFileSync(path, 'utf8')) as { readonly requires?: unknown }).requires;
+  if (requires === undefined) return [];
+  if (!Array.isArray(requires) || !requires.every((name): name is string => typeof name === 'string')) {
+    throw new Error(`domains/${domain}/domain.json: 'requires' must be a list of domain folder names`);
   }
-  return names;
+  return requires;
+}
+
+/**
+ * The chosen domains with what they require, as installing a package brings
+ * its dependencies: a domain built on another — the shafts on the stresses'
+ * formulas — pulls it in, whether or not the list named it. Each comes after
+ * the domains it requires, so their kinds and catalogues are registered
+ * first; otherwise the chosen order holds. A requirement with no folder, or
+ * domains requiring each other round in a circle, stop the build.
+ */
+export function withRequirements(
+  chosen: readonly string[],
+  present: readonly string[],
+  requiresOf: (domain: string) => readonly string[],
+): readonly string[] {
+  const ordered: string[] = [];
+  const visiting: string[] = [];
+  const visit = (domain: string): void => {
+    if (ordered.includes(domain)) return;
+    if (visiting.includes(domain)) {
+      const cycle = [...visiting.slice(visiting.indexOf(domain)), domain];
+      throw new Error(`the domains ${cycle.map((name) => `'${name}'`).join(' → ')} require each other in a circle`);
+    }
+    visiting.push(domain);
+    for (const required of requiresOf(domain)) {
+      if (!present.includes(required)) {
+        throw new Error(`the '${domain}' domain requires '${required}', which domains/ does not have`);
+      }
+      visit(required);
+    }
+    visiting.pop();
+    ordered.push(domain);
+  };
+  for (const domain of chosen) visit(domain);
+  return ordered;
 }
 
 /** The files of `folder` (relative to one domain) whose names match `pattern`, as absolute paths. */
