@@ -13,7 +13,7 @@
  * only how a permitted change is applied.
  */
 
-import { closureFormula, packChannelIndices, sameCandidate, waypointChannelIndices } from '@joveworks/kernel';
+import { closureFormula, kernelOutput, packChannelIndices, sameCandidate, waypointChannelIndices } from '@joveworks/kernel';
 import { parseUnit, type Unit } from '@joveworks/units';
 import {
   VALUE_PORT,
@@ -52,7 +52,7 @@ import {
 
 import { collapsedGroupSize, groupPorts } from './collapsedGroups';
 import { GAP, NODE_HEIGHT, NODE_WIDTH } from './layout-constants';
-import { editorOutput } from '../domain/registry';
+import { editorOutput, editorOutputs } from '../domain/registry';
 
 /** `node.port -> node.port`, which is unique because an input takes one edge. */
 export function edgeId(from: Endpoint, to: Endpoint): string {
@@ -895,11 +895,42 @@ export function defaultOutput(requested: OutputKind | string, contextUnit?: Unit
  * prunes whatever was wired to `value`/`threshold` the same way leaving
  * `table` prunes everything but its adopted first column.
  */
+/**
+ * The output kinds a domain output may switch to: those declaring the same
+ * ports, so every wire carries over — the three chain views among
+ * themselves. The kind itself is always among them. Core kinds are not:
+ * none takes a domain's ports.
+ */
+export function interchangeableDomainOutputs(kind: string): readonly string[] {
+  const own = kernelOutput(kind);
+  if (own === undefined) return [];
+  const portsOf = (candidate: string): string => {
+    const definition = editorOutput(candidate);
+    const ports = definition === undefined ? undefined : kernelOutput(candidate)?.ports(definition.create() as never);
+    return [...(ports ?? [])].sort().join('\u0000');
+  };
+  const wanted = portsOf(kind);
+  return editorOutputs()
+    .map((definition) => definition.kind)
+    .filter((candidate) => candidate === kind || portsOf(candidate) === wanted);
+}
+
 export function changeOutputKind(document: GraphDocument, nodeId: string, next: Output): GraphDocument {
   const node = document.nodes.find((entry) => entry.id === nodeId);
   if (node?.kind !== 'output') return document;
   const current = node.output;
   if (current.kind === next.kind) return document;
+
+  // A domain's output declares its own ports (a chain view's `adds` and
+  // `subtracts`), which mean nothing to any other kind. Across a switch to
+  // or from one, a wire survives only where the new kind declares its port:
+  // between two chain views all of them, into or out of a print none.
+  const fromDomain = kernelOutput(current.kind);
+  const toDomain = kernelOutput(next.kind);
+  if (fromDomain !== undefined || toDomain !== undefined) {
+    const keep = new Set(toDomain === undefined ? [] : toDomain.ports(next as never));
+    return updateNode<OutputNode>(pruneEdgesTo(document, nodeId, keep), nodeId, (entry) => ({ ...entry, output: next }));
+  }
 
   // A redesigned Plot can have many value/threshold pairs. Every other output
   // kind adopts at most its first remaining measure. Its stable id need not be

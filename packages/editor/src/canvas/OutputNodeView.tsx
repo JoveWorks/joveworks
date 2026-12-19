@@ -55,6 +55,7 @@ import { outputHelpUrl } from '../help-links';
 import { toUnitsFormat } from '../model/numberFormat';
 import {
   changeOutputKind,
+  interchangeableDomainOutputs,
   defaultOutput,
   NEW_COLUMN,
   NEW_PLOT_MEASURE,
@@ -73,7 +74,7 @@ import { display, formatAuthored, parseAuthored, unitLabel } from '../model/quan
 import { checkVerdict, reading, summarise, summariseCheck, type Reading } from '../model/values';
 import { CheckReading } from '../CheckReading';
 import { NodeShell } from './NodeShell';
-import { domainFigure, editorOutputs } from '../domain/registry';
+import { domainFigure, editorOutput } from '../domain/registry';
 import { Sparkline } from './Sparkline';
 import type { CanvasFlowNode } from './node-data';
 import { slotHandleId } from './portSlots';
@@ -409,6 +410,12 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
     ? undefined
     : reading(analysis, thresholdSource.from.node, thresholdSource.from.port);
 
+  const interchangeable = interchangeableDomainOutputs(output.kind);
+  const domainOutputName = (kind: string): string => {
+    const definition = editorOutput(kind);
+    return definition === undefined ? kind : localize(definition.name, locale);
+  };
+
   return (
     <NodeShell
       kind="output"
@@ -429,33 +436,51 @@ export function OutputNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>
       subtitle={output.kind}
       detail={
         <div className="output-editor">
-          <label>
-            kind
-            <select
-              className="nodrag"
-              value={output.kind}
-              onChange={(event) => {
-                const kind = event.target.value as Output['kind'];
-                edit((current) => changeOutputKind(current, id, defaultOutput(kind, shown?.unit)));
-              }}
-            >
-              <option value="print">print</option>
-              <option value="check">check</option>
-              <option value="plot">plot</option>
-              <option value="table">table</option>
-              <option value="equation">equation</option>
-              <option value="feasibility">feasibility</option>
-              <option value="sensitivity">sensitivity</option>
-              <option value="stress">assumption stress</option>
-              <option value="bestDesign">best design</option>
-              <option value="pareto">pareto</option>
-              <option value="distribution">distribution</option>
-              <option value="reliability">reliability</option>
-              {editorOutputs().map((definition) => (
-                <option key={definition.kind} value={definition.kind}>{localize(definition.name, locale)}</option>
-              ))}
-            </select>
-          </label>
+          {kernelOutput(output.kind) === undefined ? (
+            <label>
+              kind
+              <select
+                className="nodrag"
+                value={output.kind}
+                onChange={(event) => {
+                  const kind = event.target.value as Output['kind'];
+                  edit((current) => changeOutputKind(current, id, defaultOutput(kind, shown?.unit)));
+                }}
+              >
+                <option value="print">print</option>
+                <option value="check">check</option>
+                <option value="plot">plot</option>
+                <option value="table">table</option>
+                <option value="equation">equation</option>
+                <option value="feasibility">feasibility</option>
+                <option value="sensitivity">sensitivity</option>
+                <option value="stress">assumption stress</option>
+                <option value="bestDesign">best design</option>
+                <option value="pareto">pareto</option>
+                <option value="distribution">distribution</option>
+                <option value="reliability">reliability</option>
+              </select>
+            </label>
+          ) : (
+            // A domain's output switches only to the kinds that take its own
+            // ports, so no wire is stranded; with none, it names its kind.
+            <label>
+              kind
+              {interchangeable.length > 1 ? (
+                <select
+                  className="nodrag"
+                  value={output.kind}
+                  onChange={(event) => edit((current) => changeOutputKind(current, id, defaultOutput(event.target.value)))}
+                >
+                  {interchangeable.map((kind) => (
+                    <option key={kind} value={kind}>{domainOutputName(kind)}</option>
+                  ))}
+                </select>
+              ) : (
+                <span className="output-kind-fixed">{domainOutputName(output.kind)}</span>
+              )}
+            </label>
+          )}
 
           {output.kind === 'print' ? (
             <>
