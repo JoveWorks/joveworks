@@ -27,7 +27,7 @@
     "commit-and-tag-version": "^13.1.2",
     "playwright-core": "^1.66.0",
     "typescript": "^5.9.2",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^3.2.4"
   }
 }
