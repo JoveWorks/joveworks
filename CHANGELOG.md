@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.39.1](https://github.com/JoveWorks/joveworks/compare/v0.39.0...v0.39.1) (2026-12-19)
+
+### Fixes
+
+* **netlify:** include the tolerances domain in the public site ([32ed396](https://github.com/JoveWorks/joveworks/commit/32ed396320bffd07c24eb2cfddfcaef8a490b294))
 ## [0.39.0](https://github.com/JoveWorks/joveworks/compare/v0.38.1...v0.39.0) (2026-12-18)
 
 ### Features
