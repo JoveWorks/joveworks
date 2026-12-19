@@ -1,0 +1,748 @@
+{
+  "schemaVersion": 2,
+  "id": "public-stresses",
+  "name": {
+    "en": "Stresses",
+    "nl": "Spanningen"
+  },
+  "restricted": false,
+  "formulas": [
+    {
+      "id": "mechanics.stress.factor-of-safety",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "n",
+        "unit": ""
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "sigma_yield",
+          "unit": "MPa",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "sigma_allow",
+          "unit": "MPa",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "sigma_yield / sigma_allow",
+      "description": {
+        "en": "Design factor of safety against yield.",
+        "nl": "Ontwerpfactor van veiligheid tegen opbrengst."
+      },
+      "citation": "Factor of safety",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.beam.bending-stress",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma",
+        "unit": "MPa"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "M",
+          "unit": "Nm"
+        },
+        {
+          "kind": "numeric",
+          "name": "c",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "I",
+          "unit": "mm⁴",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "M * c / I",
+      "description": {
+        "en": "Bending stress at distance c from the neutral axis.",
+        "nl": "Buigspanning op afstand c van de neutrale as."
+      },
+      "citation": "Bending stress",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.torsion.polar-moment-solid",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "J",
+        "unit": "mm⁴"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "d",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "pi * d**4 / 32",
+      "description": {
+        "en": "Polar moment of area of a solid circular shaft.",
+        "nl": "Polair oppervlaktemoment van een massieve cirkelvormige as."
+      },
+      "citation": "Solid shaft — polar moment",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.torsion.polar-moment-hollow",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "J",
+        "unit": "mm⁴"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "d_o",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "d_i",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "pi * (d_o**4 - d_i**4) / 32",
+      "description": {
+        "en": "Polar moment of area of a hollow circular shaft.",
+        "nl": "Polair oppervlaktemoment van een holle cirkelvormige as."
+      },
+      "citation": "Hollow shaft — polar moment",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.torsion.shear-stress",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "tau",
+        "unit": "MPa"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "T",
+          "unit": "Nm"
+        },
+        {
+          "kind": "numeric",
+          "name": "r",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "J",
+          "unit": "mm⁴",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "T * r / J",
+      "description": {
+        "en": "Torsional shear stress at radius r from the shaft axis.",
+        "nl": "Torsieschuifspanning bij straal r vanaf de as van de as."
+      },
+      "citation": "Torsional shear stress",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.shear",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "tau",
+        "unit": "MPa"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "F",
+          "unit": "N",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "A",
+          "unit": "mm²",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "F / A",
+      "description": {
+        "en": "Average shear stress over a loaded cross-section.",
+        "nl": "Gemiddelde schuifspanning over een belaste doorsnede."
+      },
+      "citation": "Shear stress",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.beam.moment-of-inertia-circle",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "I",
+        "unit": "mm⁴"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "d",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "pi * d**4 / 64",
+      "description": {
+        "en": "Second moment of area of a solid circular cross-section about its centroid.",
+        "nl": "Tweede oppervlaktemoment van een massieve cirkelvormige dwarsdoorsnede rond zijn zwaartepunt."
+      },
+      "citation": "Circular section — moment of inertia",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.beam.moment-of-inertia-hollow-circle",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "I",
+        "unit": "mm⁴"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "d_o",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        },
+        {
+          "kind": "numeric",
+          "name": "d_i",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          }
+        }
+      ],
+      "expression": "pi * (d_o**4 - d_i**4) / 64",
+      "description": {
+        "en": "Second moment of area of a hollow circular (tube) cross-section about its centroid.",
+        "nl": "Tweede oppervlaktemoment van een holle cirkelvormige (buis) dwarsdoorsnede rond zijn zwaartepunt."
+      },
+      "citation": "Hollow circular section — moment of inertia",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.shaft.equivalent-stress",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma_v",
+        "description": {
+          "en": "Equivalent stress",
+          "nl": "Vergelijkspanning"
+        },
+        "unit": "N/mm²"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "sigma_b",
+          "description": {
+            "en": "Bending stress",
+            "nl": "Buigspanning"
+          },
+          "unit": "N/mm²"
+        },
+        {
+          "kind": "numeric",
+          "name": "tau_t",
+          "description": {
+            "en": "Torsional shear stress",
+            "nl": "Torsieschuifspanning"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        }
+      ],
+      "expression": "sqrt(sigma_b**2 + 3 * tau_t**2)",
+      "label": {
+        "en": "Equivalent stress (von Mises)",
+        "nl": "Vergelijkspanning (von Mises)"
+      },
+      "description": {
+        "en": "σ_v = √(σ_b² + 3·τ_t²)",
+        "nl": "σ_v = √(σ_b² + 3·τ_t²)"
+      },
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.normal",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma",
+        "unit": "MPa",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "F",
+          "unit": "N",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "A",
+          "unit": "mm²",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        }
+      ],
+      "expression": "F / A",
+      "description": {
+        "en": "Normal stress under axial load.",
+        "nl": "Normale spanning onder axiale belasting."
+      },
+      "citation": "Normal stress",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.hookes-law",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma",
+        "unit": "MPa",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "E",
+          "unit": "MPa",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "epsilon",
+          "unit": "",
+          "description": null
+        }
+      ],
+      "expression": "E * epsilon",
+      "description": {
+        "en": "Hooke's law: stress proportional to strain in the elastic range.",
+        "nl": "Wet van Hooke: spanning evenredig met rek in het elastische bereik."
+      },
+      "citation": "Hooke's law — stress",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.shear-modulus",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "tau",
+        "unit": "MPa",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "G",
+          "unit": "MPa",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "gamma",
+          "unit": "",
+          "description": null
+        }
+      ],
+      "expression": "G * gamma",
+      "description": {
+        "en": "Hooke's law in shear: shear stress proportional to shear strain.",
+        "nl": "De wet van Hooke in schuifspanning: schuifspanning evenredig met schuifspanning."
+      },
+      "citation": "Hooke's law — shear",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.thermal-strain",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "epsilon_th",
+        "unit": "",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "alpha",
+          "unit": "1/K",
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "dT",
+          "unit": "K",
+          "description": null
+        }
+      ],
+      "expression": "alpha * dT",
+      "description": {
+        "en": "Free thermal strain from a temperature change, unrestrained.",
+        "nl": "Vrije thermische belasting door temperatuurverandering, ongeremd."
+      },
+      "citation": "Thermal strain",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.stress.axial-elongation",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "delta",
+        "unit": "mm",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "F",
+          "unit": "N",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "L",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "A",
+          "unit": "mm²",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "E",
+          "unit": "MPa",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        }
+      ],
+      "expression": "F * L / (A * E)",
+      "description": {
+        "en": "Elongation of a prismatic bar under axial load, from Hooke's law.",
+        "nl": "Verlenging van een prismatische staaf onder axiale belasting, volgens de wet van Hooke."
+      },
+      "citation": "Axial elongation",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.beam.moment-of-inertia-rectangle",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "I",
+        "unit": "mm⁴",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "b",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "h",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        }
+      ],
+      "expression": "b * h**3 / 12",
+      "description": {
+        "en": "Second moment of area of a rectangular cross-section about its centroid.",
+        "nl": "Tweede oppervlaktemoment van een rechthoekige doorsnede rond het zwaartepunt."
+      },
+      "citation": "Rectangular section — moment of inertia",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.beam.section-modulus",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "W",
+        "unit": "mm³",
+        "description": null
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "I",
+          "unit": "mm⁴",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        },
+        {
+          "kind": "numeric",
+          "name": "c",
+          "unit": "mm",
+          "validRange": {
+            "min": 0
+          },
+          "description": null
+        }
+      ],
+      "expression": "I / c",
+      "description": {
+        "en": "Elastic section modulus, so bending stress is simply M / W.",
+        "nl": "Elasticiteitsmodulus, dus buigspanning is eenvoudigweg M/W."
+      },
+      "citation": "Section modulus",
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.plane-stress.principal-major",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma_1",
+        "description": {
+          "en": "Major principal stress",
+          "nl": "Grootste hoofdspanning"
+        },
+        "unit": "N/mm²"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "sigma_x",
+          "description": {
+            "en": "Normal stress on the face whose normal is x",
+            "nl": "Normaalspanning op het vlak met normaal x"
+          },
+          "unit": "N/mm²"
+        },
+        {
+          "kind": "numeric",
+          "name": "sigma_y",
+          "description": {
+            "en": "Normal stress on the face whose normal is y",
+            "nl": "Normaalspanning op het vlak met normaal y"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        },
+        {
+          "kind": "numeric",
+          "name": "tau_xy",
+          "description": {
+            "en": "Shear stress on those faces, positive along +y on the +x face",
+            "nl": "Schuifspanning op die vlakken, positief langs +y op het +x-vlak"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        }
+      ],
+      "expression": "(sigma_x + sigma_y) / 2 + sqrt(((sigma_x - sigma_y) / 2)**2 + tau_xy**2)",
+      "label": {
+        "en": "Major principal stress",
+        "nl": "Grootste hoofdspanning"
+      },
+      "description": {
+        "en": "σ₁ = (σx + σy)/2 + √(((σx − σy)/2)² + τxy²)",
+        "nl": "σ₁ = (σx + σy)/2 + √(((σx − σy)/2)² + τxy²)"
+      },
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.plane-stress.principal-minor",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "sigma_2",
+        "description": {
+          "en": "Minor principal stress",
+          "nl": "Kleinste hoofdspanning"
+        },
+        "unit": "N/mm²"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "sigma_x",
+          "description": {
+            "en": "Normal stress on the face whose normal is x",
+            "nl": "Normaalspanning op het vlak met normaal x"
+          },
+          "unit": "N/mm²"
+        },
+        {
+          "kind": "numeric",
+          "name": "sigma_y",
+          "description": {
+            "en": "Normal stress on the face whose normal is y",
+            "nl": "Normaalspanning op het vlak met normaal y"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        },
+        {
+          "kind": "numeric",
+          "name": "tau_xy",
+          "description": {
+            "en": "Shear stress on those faces, positive along +y on the +x face",
+            "nl": "Schuifspanning op die vlakken, positief langs +y op het +x-vlak"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        }
+      ],
+      "expression": "(sigma_x + sigma_y) / 2 - sqrt(((sigma_x - sigma_y) / 2)**2 + tau_xy**2)",
+      "label": {
+        "en": "Minor principal stress",
+        "nl": "Kleinste hoofdspanning"
+      },
+      "description": {
+        "en": "σ₂ = (σx + σy)/2 − √(((σx − σy)/2)² + τxy²)",
+        "nl": "σ₂ = (σx + σy)/2 − √(((σx − σy)/2)² + τxy²)"
+      },
+      "status": "unverified"
+    },
+    {
+      "id": "mechanics.plane-stress.max-shear",
+      "version": 1,
+      "output": {
+        "kind": "numeric",
+        "name": "tau_max",
+        "description": {
+          "en": "Largest in-plane shear stress, the radius of Mohr’s circle",
+          "nl": "Grootste schuifspanning in het vlak, de straal van de cirkel van Mohr"
+        },
+        "unit": "N/mm²"
+      },
+      "inputs": [
+        {
+          "kind": "numeric",
+          "name": "sigma_x",
+          "description": {
+            "en": "Normal stress on the face whose normal is x",
+            "nl": "Normaalspanning op het vlak met normaal x"
+          },
+          "unit": "N/mm²"
+        },
+        {
+          "kind": "numeric",
+          "name": "sigma_y",
+          "description": {
+            "en": "Normal stress on the face whose normal is y",
+            "nl": "Normaalspanning op het vlak met normaal y"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        },
+        {
+          "kind": "numeric",
+          "name": "tau_xy",
+          "description": {
+            "en": "Shear stress on those faces, positive along +y on the +x face",
+            "nl": "Schuifspanning op die vlakken, positief langs +y op het +x-vlak"
+          },
+          "unit": "N/mm²",
+          "default": 0
+        }
+      ],
+      "expression": "sqrt(((sigma_x - sigma_y) / 2)**2 + tau_xy**2)",
+      "label": {
+        "en": "Largest in-plane shear stress",
+        "nl": "Grootste schuifspanning in het vlak"
+      },
+      "description": {
+        "en": "τmax = √(((σx − σy)/2)² + τxy²)",
+        "nl": "τmax = √(((σx − σy)/2)² + τxy²)"
+      },
+      "status": "unverified"
+    }
+  ]
+}

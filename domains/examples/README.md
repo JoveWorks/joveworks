@@ -2,13 +2,15 @@
 
 Public example catalogues, with no code. They show what JoveWorks does
 outside machine design, and several of the documentation's worked examples
-use them. Included in a build only when `JOVEWORKS_DOMAINS` names `examples` (or,
+use them. They require the [stresses](../stresses/) domain, whose
+catalogue has the stress, strain and section formulas the samples use.
+Included in a build only when `JOVEWORKS_DOMAINS` names `examples` (or,
 with it unset, when `VITE_EXAMPLE_CATALOGUES=on`).
 
 | Catalogue | Covers |
 |---|---|
 | `machining.json` | Cutting speed, feed, material-removal rate, cutting power and torque |
-| `basic-mechanics.json` | Stress and strain, Hooke's law, thermal strain, bar elongation and simple section properties |
+| `basic-mechanics.json` | Beam deflections, columns, springs, dynamics and simple machines |
 | `running.yaml` | Pace, race-time projection, route grade and climbing rate; the example of a catalogue written in YAML |
 | `tables-demo.json` | A catalogue table to pick rows from |
 

@@ -5,13 +5,15 @@ import { baseCatalogue, builtInCatalogues, bundledCatalogues, checkDomainCatalog
 import { lookupRef } from './analysis';
 
 describe('bundled public catalogues', () => {
-  // The examples domain's sets; any other domain in the build brings its own
+  // The examples domain's sets, and the stresses' they require; any other
+  // domain in the build brings its own
   // (the shafts' and the photography's are checked in their folders).
   it('ships the mechanics, machining, running and example-table sets', () => {
     expect(bundledCatalogues().map(({ id }) => id)).toEqual(expect.arrayContaining([
       'public-machining',
       'public-mechanics',
       'public-running',
+      'public-stresses',
       'public-tables-demo',
     ]));
   });

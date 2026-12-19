@@ -8,8 +8,8 @@ because the question has two answers pulling against each other:
 > much metal does the stiffness cost?
 
 Open it from **Help → More examples → Cantilever — hollow sections**. It uses
-the public Base and Mechanics catalogues bundled with JoveWorks; no
-course catalogue is required.
+the public Base, Mechanics and Stresses catalogues bundled with JoveWorks;
+no course catalogue is required.
 
 ::: tip
 This study uses nodes that are in the palette only with **Settings → Show

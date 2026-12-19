@@ -1,3 +1,4 @@
 {
-  "name": { "en": "Shafts", "nl": "Assen" }
+  "name": { "en": "Shafts", "nl": "Assen" },
+  "requires": ["stresses"]
 }

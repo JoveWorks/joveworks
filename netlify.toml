@@ -11,7 +11,7 @@
   # The domains the public site includes (domains/, see HOSTING.md): the
   # example catalogues, photography, the shafts and tolerance chains. A school's build names
   # its own.
-  JOVEWORKS_DOMAINS = "examples,photography,shafts,tolerances"
+  JOVEWORKS_DOMAINS = "examples,photography,shafts,stresses,tolerances"
 
 # The deck routes by path (/slidev/12); this rule comes first so those
 # paths reach the deck rather than the editor's fallback below.

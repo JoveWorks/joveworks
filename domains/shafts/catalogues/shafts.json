@@ -329,50 +329,6 @@
         "nl": "Kleinste massieve diameter"
       },
       "status": "unverified"
-    },
-    {
-      "id": "mechanics.shaft.equivalent-stress",
-      "version": 1,
-      "output": {
-        "kind": "numeric",
-        "name": "sigma_v",
-        "description": {
-          "en": "Equivalent stress",
-          "nl": "Vergelijkspanning"
-        },
-        "unit": "N/mm²"
-      },
-      "inputs": [
-        {
-          "kind": "numeric",
-          "name": "sigma_b",
-          "description": {
-            "en": "Bending stress",
-            "nl": "Buigspanning"
-          },
-          "unit": "N/mm²"
-        },
-        {
-          "kind": "numeric",
-          "name": "tau_t",
-          "description": {
-            "en": "Torsional shear stress",
-            "nl": "Torsieschuifspanning"
-          },
-          "unit": "N/mm²",
-          "default": 0
-        }
-      ],
-      "expression": "sqrt(sigma_b**2 + 3 * tau_t**2)",
-      "label": {
-        "en": "Equivalent stress (von Mises)",
-        "nl": "Vergelijkspanning (von Mises)"
-      },
-      "description": {
-        "en": "σ_v = √(σ_b² + 3·τ_t²)",
-        "nl": "σ_v = √(σ_b² + 3·τ_t²)"
-      },
-      "status": "unverified"
     }
   ]
 }

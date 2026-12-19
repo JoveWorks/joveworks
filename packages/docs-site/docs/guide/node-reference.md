@@ -521,18 +521,11 @@ nodes chained instead of one Closure, useful when each intermediate
 value (the reciprocal, the margin) is itself worth its own Print output
 in the notebook.
 
-The base library also carries the mechanics relations every subject meets,
-so no domain has to repeat them:
-
-- **Power from torque and speed** and **Torque from power and speed** —
-  `P = 2π·n·T`, two variants of one relation.
-- **Polar moment**, solid `J = π·d⁴/32` or hollow `J = π·(d_o⁴ − d_i⁴)/32`,
-  and **Torsional shear stress** `τ = T·r/J`.
-- **Moment of inertia**, solid `I = π·d⁴/64` or hollow
-  `I = π·(d_o⁴ − d_i⁴)/64`, and **Bending stress** `σ = M·c/I`, at
-  distance `c` from the neutral axis.
-- **Shear stress** — `τ = F/A`, the average over a loaded section.
-- **Factor of safety** — `n = σ_yield/σ_allow`.
+The base library also carries **Power from torque and speed** and
+**Torque from power and speed**, `P = 2π·n·T`, two variants of one relation
+every rotating subject meets. The stress and section formulas (moments of
+area, bending, torsional and shear stress, the factor of safety) are in the
+Stresses catalogue, which the shafts and the examples bring with them.
 
 ### Array nodes
 

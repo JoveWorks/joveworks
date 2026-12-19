@@ -24,10 +24,12 @@ import { baseCatalogueJson, arrayCatalogueJson } from '@joveworks/nodes';
 import { evaluateDocument, valueAt, type NumericSeries } from '@joveworks/kernel';
 
 const SHAFTS: Catalogue = loadCatalogue(readFileSync(new URL('./catalogues/shafts.json', import.meta.url), 'utf8'));
+// The shafts require the stresses domain, whose catalogue has the equivalent stress.
+const STRESSES: Catalogue = loadCatalogue(readFileSync(new URL('../stresses/catalogues/stresses.json', import.meta.url), 'utf8'));
 const BASE: Catalogue = loadCatalogue(baseCatalogueJson());
 const ARRAY: Catalogue = loadCatalogue(arrayCatalogueJson());
-const catalogues = [SHAFTS];
-const withBaseNodes = [SHAFTS, BASE, ARRAY];
+const catalogues = [SHAFTS, STRESSES];
+const withBaseNodes = [SHAFTS, STRESSES, BASE, ARRAY];
 
 const NODE_IDS: Readonly<Record<string, string>> = {
   sectionModulus: 'mechanics.shaft.section-modulus', equivalentMoment: 'mechanics.shaft.equivalent-moment',

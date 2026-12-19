@@ -1,3 +1,4 @@
 {
-  "name": { "en": "More examples", "nl": "Meer voorbeelden" }
+  "name": { "en": "More examples", "nl": "Meer voorbeelden" },
+  "requires": ["stresses"]
 }

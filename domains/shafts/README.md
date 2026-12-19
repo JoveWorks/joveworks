@@ -17,6 +17,7 @@ the worked example of a domain with code; read it with
 
 `end-to-end.test.ts` checks the solver against closed-form beam results; the
 other tests cover the catalogue, the samples, the formats and the editor
-views. The general section formulas the shafts build on (moments of area,
-bending and torsional stress) live in the base library, so this domain
-depends on no other.
+views. The general formulas the shafts build on (moments of area, bending
+and torsional stress, the equivalent stress) live in the
+[stresses](../stresses/) domain, which `domain.json` requires, so a build
+with the shafts always has them.

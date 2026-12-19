@@ -39,7 +39,7 @@ tested, and a NodeBook evaluated, with no interface at all.
 | `units` | The five base dimensions (force, length, time, angle, temperature), unit symbols and prefixes, parsing `250 kW`, number formatting | `dimension.ts`, `convert.ts` |
 | `schema` | What a catalogue or NodeBook may contain, how it is read from untrusted JSON/YAML and written back, content hashes, version migrations | `document.ts`, `formula.ts`, `migration.ts` |
 | `kernel` | Expression parsing and compiling, the graph's typing and connection rules, evaluation over sweeps, the analysis maths (selection, Pareto, statistics, reliability) | `graph.ts`, `evaluate.ts`, `series.ts` |
-| `nodes` | The base library every deployment has: arithmetic, trig, rounding, ISO 286 fits, general mechanics | `operations.ts` |
+| `nodes` | The base library every deployment has: arithmetic, trig, rounding, ISO 286 fits, torque and power | `operations.ts` |
 | `editor` | The React app: canvas, NodeBook panel, figures, files | `App.tsx`, `model/analysis.tsx`, `present/ResultView.tsx` |
 | `catalogue-author` | A separate small app for writing catalogue files in the browser | `src/` |
 | `docs-site` | The VitePress user documentation, plus each domain's HTML book | `docs/guide/` |

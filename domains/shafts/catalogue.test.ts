@@ -2,9 +2,9 @@
  * The Shafts catalogue (`./catalogues/shafts.json`) must keep resolving
  * exactly: every record's id, version and hash pinned as they shipped when
  * the shafts were still built into the core (release 0.36.0, and 0.34.1 for
- * the sizing records). The general ones that moved to the base library —
- * torque and power, factor of safety, the section and torsion formulas —
- * are pinned there.
+ * the sizing records). Torque and power moved to the base library, and the
+ * stress records — factor of safety, the section and torsion formulas, the
+ * equivalent stress — to the stresses domain; each is pinned there.
  */
 
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,6 @@ const SHIPPED = [
   { id: 'mechanics.shaft.section-modulus', version: 1, hash: 'f35fcfc6ce4314f3' },
   { id: 'mechanics.shaft.equivalent-moment', version: 1, hash: 'c911291c709aa537' },
   { id: 'mechanics.shaft.required-diameter', version: 1, hash: 'a498701bf52235fb' },
-  { id: 'mechanics.shaft.equivalent-stress', version: 1, hash: '34d6ea09167aaa79' },
 ];
 
 const catalogue = loadCatalogue(readFileSync(new URL('./catalogues/shafts.json', import.meta.url), 'utf8'));
