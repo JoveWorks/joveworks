@@ -4,7 +4,7 @@
  * the tests (`vitest.config.ts`), the docs site (its books) and the
  * catalogue author.
  *
- * `JOVEWORKS_DOMAINS` names them, comma-separated: `examples,photography,shafts` on the
+ * `JOVEWORKS_DOMAINS` names them, comma-separated: `examples,photography,shafts,tolerances` on the
  * public build, a school's own list in its fork. Unset, every folder under
  * `domains/` is included except `examples`, which follows
  * `VITE_EXAMPLE_CATALOGUES=on` as it always has. Naming a folder that is not

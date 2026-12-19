@@ -22,7 +22,7 @@ catalogue belongs in a private fork or a private deployment (see
 `JOVEWORKS_DOMAINS` names the domains a build includes, comma-separated:
 
 ```sh
-JOVEWORKS_DOMAINS=examples,photography,shafts pnpm build:bundle
+JOVEWORKS_DOMAINS=examples,photography,shafts,tolerances pnpm build:bundle
 ```
 
 Unset, every folder is included except `examples`, which then needs
