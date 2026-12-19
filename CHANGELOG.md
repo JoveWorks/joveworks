@@ -2,6 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.41.1](https://github.com/JoveWorks/joveworks/compare/v0.41.0...v0.41.1) (2026-12-19)
 ## [0.41.0](https://github.com/JoveWorks/joveworks/compare/v0.40.0...v0.41.0) (2026-12-19)
 
 ### Features
