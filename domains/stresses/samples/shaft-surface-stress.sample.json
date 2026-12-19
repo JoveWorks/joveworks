@@ -1,0 +1,20 @@
+{
+  "menu": {
+    "en": "Mohr’s circle at a shaft’s surface",
+    "nl": "Cirkel van Mohr aan het oppervlak van een as"
+  },
+  "summary": {
+    "en": "Bending and torsion combined into principal stresses.",
+    "nl": "Buiging en torsie samen tot hoofdspanningen."
+  },
+  "tour": {
+    "title": "Bending and torsion — Mohr’s circle at a shaft’s surface",
+    "opening": "This example takes one section of a shaft under bending and torsion, works out the two stresses at its surface, and draws them as Mohr’s circle to find the principal stresses.",
+    "inputTarget": "[data-tour=\"input-T\"]",
+    "inputTitle": "Three numbers set the state",
+    "inputBody": "The diameter, the bending moment and the torque. Change the torque and watch the circle: with no torque it shrinks to a circle through zero and σ, and the principal stress is the bending stress alone.",
+    "studyTitle": "Two stresses, one state",
+    "studyBody": "Bending gives a normal stress along the shaft and torsion a shear stress around it. Together they are one plane stress state, σx = σ, σy = 0, τxy = τ, which the principal-stress formulas and Mohr’s circle both take.",
+    "resultBody": "σ₁ is about 89 N/mm², well above the 64 N/mm² of bending alone, and σ₂ is a compression of about 26 N/mm². The principal direction is turned about 28° from the shaft’s axis."
+  }
+}

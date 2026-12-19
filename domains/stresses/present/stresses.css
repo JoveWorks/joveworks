@@ -1,0 +1,101 @@
+/* The stresses domain's figure styles, loaded with its presentation part in every route. */
+
+/*
+ * Mohr's circle (MohrFigure.tsx). The circle and elements in the ink and
+ * line tokens so they follow the theme; the accent marks the wired state
+ * (X, Y and the arrows on the element), and the principal values are in ink.
+ */
+.mohr-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.mohr-figure text {
+  fill: var(--muted);
+}
+
+.mohr-figure .axes line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.mohr-figure .axis-arrowhead {
+  fill: var(--line);
+}
+
+.mohr-figure .circle circle:first-child {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.mohr-figure .diameter {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.mohr-figure path.angle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.mohr-figure text.angle {
+  fill: var(--muted);
+}
+
+.mohr-figure circle.state {
+  fill: var(--accent);
+}
+
+.mohr-figure circle.principal,
+.mohr-figure circle.centre {
+  fill: var(--ink);
+}
+
+.mohr-figure text.state {
+  fill: var(--accent);
+}
+
+.mohr-figure text.principal,
+.mohr-figure .element-title {
+  fill: var(--ink);
+}
+
+.mohr-figure .element-title {
+  font-weight: 600;
+}
+
+.mohr-figure .element .body {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.mohr-figure .element .reference {
+  stroke: var(--muted);
+  stroke-width: 0.75;
+  stroke-dasharray: 3 2;
+}
+
+.mohr-figure .element line.normal,
+.mohr-figure .element line.shear {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mohr-figure .element text.shear {
+  fill: var(--accent);
+}
+
+.mohr-figure .arrowhead {
+  fill: var(--accent);
+}
+
+.node .mohr-figure.compact {
+  margin-top: 4px;
+}

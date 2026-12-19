@@ -5,10 +5,12 @@
     { "path": "./packages/schema" },
     { "path": "./packages/kernel" },
     { "path": "./domains/shafts" },
+    { "path": "./domains/stresses" },
     { "path": "./domains/tolerances" },
     { "path": "./packages/nodes" },
     { "path": "./packages/editor" },
     { "path": "./domains/shafts/tsconfig.editor.json" },
+    { "path": "./domains/stresses/tsconfig.editor.json" },
     { "path": "./domains/tolerances/tsconfig.editor.json" },
     { "path": "./packages/catalogue-author" }
   ]

@@ -1,0 +1,30 @@
+{
+  "nl": {
+    "Bending and torsion — Mohr’s circle at a shaft’s surface": "Buiging en torsie — de cirkel van Mohr aan het oppervlak van een as",
+    "1. The stresses at the surface": "1. De spanningen aan het oppervlak",
+    "A solid shaft 40 mm across carries a bending moment of 400 N·m and a torque of 600 N·m at one section. At the surface, where both stresses are largest, bending gives σ = M·c/I along the shaft and torsion gives τ = T·r/J around it, both at c = r = d/2.": "Een massieve as van 40 mm draagt in één doorsnede een buigmoment van 400 N·m en een torsiemoment van 600 N·m. Aan het oppervlak, waar beide spanningen het grootst zijn, geeft buiging σ = M·c/I langs de as en torsie τ = T·r/J rond de as, beide bij c = r = d/2.",
+    "2. The principal stresses": "2. De hoofdspanningen",
+    "A small element on the surface has σ on the faces across the shaft and τ on all four, and nothing on the faces along it, so σy = 0. Turned through the right angle, the element has no shear left: only the principal stresses σ₁ and σ₂. The largest in-plane shear is the circle’s radius.": "Een klein element aan het oppervlak heeft σ op de vlakken dwars op de as en τ op alle vier, en niets op de vlakken langs de as, dus σy = 0. Over de juiste hoek gedraaid heeft het element geen schuifspanning meer: alleen de hoofdspanningen σ₁ en σ₂. De grootste schuifspanning in het vlak is de straal van de cirkel.",
+    "3. Mohr’s circle": "3. De cirkel van Mohr",
+    "The circle runs through X, the x face’s (σ, τ), and Y, the y face’s (0, −τ). Its ends on the σ axis are σ₁ and σ₂, and turning from X to σ₁ on the circle is twice the turn from the shaft’s axis to the direction of σ₁. Shear governs here: τ is three-quarters of σ, so σ₁ is well above the bending stress alone, and σ₂ is a compression the bending stress would not show.": "De cirkel gaat door X, (σ, τ) van het x-vlak, en Y, (0, −τ) van het y-vlak. Zijn uiteinden op de σ-as zijn σ₁ en σ₂, en de draai van X naar σ₁ op de cirkel is tweemaal de draai van de asrichting naar de richting van σ₁. Hier weegt de schuifspanning zwaar: τ is driekwart van σ, dus σ₁ ligt ruim boven de buigspanning alleen, en σ₂ is een drukspanning die de buigspanning niet zou tonen.",
+    "Shaft diameter d": "Asdiameter d",
+    "Bending moment M": "Buigmoment M",
+    "Torque T": "Torsiemoment T",
+    "Outer fibre c = d/2": "Buitenste vezel c = d/2",
+    "Second moment of area I": "Traagheidsmoment I",
+    "Polar moment J": "Polair traagheidsmoment J",
+    "Bending stress σ = M·c/I": "Buigspanning σ = M·c/I",
+    "Torsional shear stress τ = T·r/J": "Torsieschuifspanning τ = T·r/J",
+    "Major principal stress σ₁": "Grootste hoofdspanning σ₁",
+    "Minor principal stress σ₂": "Kleinste hoofdspanning σ₂",
+    "Largest in-plane shear τmax": "Grootste schuifspanning in het vlak τmax",
+    "Equivalent stress σ_v": "Vergelijkspanning σ_v",
+    "The stress state at the surface": "De spanningstoestand aan het oppervlak",
+    "Three numbers set the state": "Drie getallen bepalen de toestand",
+    "This example takes one section of a shaft under bending and torsion, works out the two stresses at its surface, and draws them as Mohr’s circle to find the principal stresses.": "Dit voorbeeld neemt één doorsnede van een as onder buiging en torsie, berekent de twee spanningen aan het oppervlak en tekent ze als cirkel van Mohr om de hoofdspanningen te vinden.",
+    "The diameter, the bending moment and the torque. Change the torque and watch the circle: with no torque it shrinks to a circle through zero and σ, and the principal stress is the bending stress alone.": "De diameter, het buigmoment en het torsiemoment. Verander het torsiemoment en kijk naar de cirkel: zonder torsie krimpt hij tot een cirkel door nul en σ, en is de hoofdspanning de buigspanning alleen.",
+    "Two stresses, one state": "Twee spanningen, één toestand",
+    "Bending gives a normal stress along the shaft and torsion a shear stress around it. Together they are one plane stress state, σx = σ, σy = 0, τxy = τ, which the principal-stress formulas and Mohr’s circle both take.": "Buiging geeft een normaalspanning langs de as en torsie een schuifspanning rond de as. Samen vormen ze één vlakke spanningstoestand, σx = σ, σy = 0, τxy = τ, die zowel de hoofdspanningsformules als de cirkel van Mohr nemen.",
+    "σ₁ is about 89 N/mm², well above the 64 N/mm² of bending alone, and σ₂ is a compression of about 26 N/mm². The principal direction is turned about 28° from the shaft’s axis.": "σ₁ is ongeveer 89 N/mm², ruim boven de 64 N/mm² van buiging alleen, en σ₂ is een drukspanning van ongeveer 26 N/mm². De hoofdrichting is ongeveer 28° gedraaid ten opzichte van de as."
+  }
+}

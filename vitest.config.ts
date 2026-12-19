@@ -13,6 +13,10 @@ export default defineConfig({
   // The domains the tests meet: the examples as well as every other folder,
   // unless `JOVEWORKS_DOMAINS` says otherwise — a school's fork tests its own.
   plugins: [domainsPlugin({ ...process.env, VITE_EXAMPLE_CATALOGUES: 'on' })],
+  // The automatic JSX runtime everywhere, as the apps build it: a domain's
+  // nearest tsconfig.json is its kernel's, which sets no `jsx`, so without
+  // this a domain's figure rendered in a test would look for a global React.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     alias: {
       '@joveworks/units': src('units'),

@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 1,
+  "id": "shaft-surface-stress",
+  "title": "Bending and torsion — Mohr’s circle at a shaft’s surface",
+  "frames": [
+    {
+      "id": "section",
+      "title": "1. The stresses at the surface",
+      "note": "A solid shaft 40 mm across carries a bending moment of 400 N·m and a torque of 600 N·m at one section. At the surface, where both stresses are largest, bending gives σ = M·c/I along the shaft and torsion gives τ = T·r/J around it, both at c = r = d/2.",
+      "position": {
+        "x": -55,
+        "y": -275
+      },
+      "size": {
+        "width": 1000,
+        "height": 830
+      }
+    },
+    {
+      "id": "principal",
+      "title": "2. The principal stresses",
+      "note": "A small element on the surface has σ on the faces across the shaft and τ on all four, and nothing on the faces along it, so σy = 0. Turned through the right angle, the element has no shear left: only the principal stresses σ₁ and σ₂. The largest in-plane shear is the circle’s radius.",
+      "position": {
+        "x": 990,
+        "y": -275
+      },
+      "size": {
+        "width": 385,
+        "height": 1155
+      }
+    },
+    {
+      "id": "results",
+      "title": "3. Mohr’s circle",
+      "note": "The circle runs through X, the x face’s (σ, τ), and Y, the y face’s (0, −τ). Its ends on the σ axis are σ₁ and σ₂, and turning from X to σ₁ on the circle is twice the turn from the shaft’s axis to the direction of σ₁. Shear governs here: τ is three-quarters of σ, so σ₁ is well above the bending stress alone, and σ₂ is a compression the bending stress would not show.",
+      "position": {
+        "x": 1375,
+        "y": -275
+      },
+      "size": {
+        "width": 550,
+        "height": 1155
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "d",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "frameId": "section",
+      "label": "Shaft diameter d",
+      "value": {
+        "kind": "scalar",
+        "value": 40,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "M",
+      "position": {
+        "x": 0,
+        "y": 165
+      },
+      "frameId": "section",
+      "label": "Bending moment M",
+      "value": {
+        "kind": "scalar",
+        "value": 400,
+        "unit": "Nm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "T",
+      "position": {
+        "x": 0,
+        "y": 330
+      },
+      "frameId": "section",
+      "label": "Torque T",
+      "value": {
+        "kind": "scalar",
+        "value": 600,
+        "unit": "Nm"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "c",
+      "position": {
+        "x": 330,
+        "y": -110
+      },
+      "frameId": "section",
+      "label": "Outer fibre c = d/2",
+      "formula": {
+        "id": "base.math.divide",
+        "version": 1,
+        "hash": "4d30948d6f57a9f3"
+      },
+      "inputValues": {
+        "b": {
+          "kind": "scalar",
+          "value": 2,
+          "unit": ""
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "I",
+      "position": {
+        "x": 330,
+        "y": 55
+      },
+      "frameId": "section",
+      "label": "Second moment of area I",
+      "formula": {
+        "id": "mechanics.beam.moment-of-inertia-circle",
+        "version": 1,
+        "hash": "2c8d97cf8e9d9370"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "J",
+      "position": {
+        "x": 330,
+        "y": 220
+      },
+      "frameId": "section",
+      "label": "Polar moment J",
+      "formula": {
+        "id": "mechanics.torsion.polar-moment-solid",
+        "version": 1,
+        "hash": "baa85bb3032d36c6"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sigma",
+      "position": {
+        "x": 660,
+        "y": 0
+      },
+      "frameId": "section",
+      "label": "Bending stress σ = M·c/I",
+      "formula": {
+        "id": "mechanics.beam.bending-stress",
+        "version": 1,
+        "hash": "b4bf773478143cff"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "tau",
+      "position": {
+        "x": 660,
+        "y": 275
+      },
+      "frameId": "section",
+      "label": "Torsional shear stress τ = T·r/J",
+      "formula": {
+        "id": "mechanics.torsion.shear-stress",
+        "version": 1,
+        "hash": "5d51301ed43b17f0"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "s1",
+      "position": {
+        "x": 1045,
+        "y": 0
+      },
+      "frameId": "principal",
+      "label": "Major principal stress σ₁",
+      "formula": {
+        "id": "mechanics.plane-stress.principal-major",
+        "version": 1,
+        "hash": "8d9b5449da6ff990"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "s2",
+      "position": {
+        "x": 1045,
+        "y": 220
+      },
+      "frameId": "principal",
+      "label": "Minor principal stress σ₂",
+      "formula": {
+        "id": "mechanics.plane-stress.principal-minor",
+        "version": 1,
+        "hash": "ec14871c7648f861"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "tmax",
+      "position": {
+        "x": 1045,
+        "y": 440
+      },
+      "frameId": "principal",
+      "label": "Largest in-plane shear τmax",
+      "formula": {
+        "id": "mechanics.plane-stress.max-shear",
+        "version": 1,
+        "hash": "47aca5199cc2d6f1"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "sv",
+      "position": {
+        "x": 1045,
+        "y": 660
+      },
+      "frameId": "principal",
+      "label": "Equivalent stress σ_v",
+      "formula": {
+        "id": "mechanics.shaft.equivalent-stress",
+        "version": 1,
+        "hash": "34d6ea09167aaa79"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_mohr",
+      "position": {
+        "x": 1430,
+        "y": 0
+      },
+      "frameId": "results",
+      "label": "The stress state at the surface",
+      "output": {
+        "kind": "mohrCircle"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_s1",
+      "position": {
+        "x": 1430,
+        "y": 385
+      },
+      "frameId": "results",
+      "label": "σ₁",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_s2",
+      "position": {
+        "x": 1430,
+        "y": 495
+      },
+      "frameId": "results",
+      "label": "σ₂",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_tmax",
+      "position": {
+        "x": 1430,
+        "y": 605
+      },
+      "frameId": "results",
+      "label": "τmax",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_sv",
+      "position": {
+        "x": 1430,
+        "y": 715
+      },
+      "frameId": "results",
+      "label": "σ_v",
+      "output": {
+        "kind": "print"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "d.value->c.a",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "c",
+        "port": "a"
+      }
+    },
+    {
+      "id": "d.value->I.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "I",
+        "port": "d"
+      }
+    },
+    {
+      "id": "d.value->J.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "J",
+        "port": "d"
+      }
+    },
+    {
+      "id": "M.value->sigma.M",
+      "from": {
+        "node": "M",
+        "port": "value"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "M"
+      }
+    },
+    {
+      "id": "c.quotient->sigma.c",
+      "from": {
+        "node": "c",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "c"
+      }
+    },
+    {
+      "id": "I.I->sigma.I",
+      "from": {
+        "node": "I",
+        "port": "I"
+      },
+      "to": {
+        "node": "sigma",
+        "port": "I"
+      }
+    },
+    {
+      "id": "T.value->tau.T",
+      "from": {
+        "node": "T",
+        "port": "value"
+      },
+      "to": {
+        "node": "tau",
+        "port": "T"
+      }
+    },
+    {
+      "id": "c.quotient->tau.r",
+      "from": {
+        "node": "c",
+        "port": "quotient"
+      },
+      "to": {
+        "node": "tau",
+        "port": "r"
+      }
+    },
+    {
+      "id": "J.J->tau.J",
+      "from": {
+        "node": "J",
+        "port": "J"
+      },
+      "to": {
+        "node": "tau",
+        "port": "J"
+      }
+    },
+    {
+      "id": "sigma.sigma->s1.sigma_x",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "s1",
+        "port": "sigma_x"
+      }
+    },
+    {
+      "id": "tau.tau->s1.tau_xy",
+      "from": {
+        "node": "tau",
+        "port": "tau"
+      },
+      "to": {
+        "node": "s1",
+        "port": "tau_xy"
+      }
+    },
+    {
+      "id": "sigma.sigma->s2.sigma_x",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "s2",
+        "port": "sigma_x"
+      }
+    },
+    {
+      "id": "tau.tau->s2.tau_xy",
+      "from": {
+        "node": "tau",
+        "port": "tau"
+      },
+      "to": {
+        "node": "s2",
+        "port": "tau_xy"
+      }
+    },
+    {
+      "id": "sigma.sigma->tmax.sigma_x",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "tmax",
+        "port": "sigma_x"
+      }
+    },
+    {
+      "id": "tau.tau->tmax.tau_xy",
+      "from": {
+        "node": "tau",
+        "port": "tau"
+      },
+      "to": {
+        "node": "tmax",
+        "port": "tau_xy"
+      }
+    },
+    {
+      "id": "sigma.sigma->sv.sigma_b",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "sv",
+        "port": "sigma_b"
+      }
+    },
+    {
+      "id": "tau.tau->sv.tau_t",
+      "from": {
+        "node": "tau",
+        "port": "tau"
+      },
+      "to": {
+        "node": "sv",
+        "port": "tau_t"
+      }
+    },
+    {
+      "id": "sigma.sigma->out_mohr.sigma_x",
+      "from": {
+        "node": "sigma",
+        "port": "sigma"
+      },
+      "to": {
+        "node": "out_mohr",
+        "port": "sigma_x"
+      }
+    },
+    {
+      "id": "tau.tau->out_mohr.tau_xy",
+      "from": {
+        "node": "tau",
+        "port": "tau"
+      },
+      "to": {
+        "node": "out_mohr",
+        "port": "tau_xy"
+      }
+    },
+    {
+      "id": "s1.sigma_1->out_s1.value",
+      "from": {
+        "node": "s1",
+        "port": "sigma_1"
+      },
+      "to": {
+        "node": "out_s1",
+        "port": "value"
+      }
+    },
+    {
+      "id": "s2.sigma_2->out_s2.value",
+      "from": {
+        "node": "s2",
+        "port": "sigma_2"
+      },
+      "to": {
+        "node": "out_s2",
+        "port": "value"
+      }
+    },
+    {
+      "id": "tmax.tau_max->out_tmax.value",
+      "from": {
+        "node": "tmax",
+        "port": "tau_max"
+      },
+      "to": {
+        "node": "out_tmax",
+        "port": "value"
+      }
+    },
+    {
+      "id": "sv.sigma_v->out_sv.value",
+      "from": {
+        "node": "sv",
+        "port": "sigma_v"
+      },
+      "to": {
+        "node": "out_sv",
+        "port": "value"
+      }
+    }
+  ]
+}

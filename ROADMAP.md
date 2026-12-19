@@ -15,9 +15,10 @@ what the plot is meant to show before it is taught with.
 ## Planned
 
 **2. More visualization nodes.** The shafts domain draws a shaft with its
-loads and supports. Free-body diagrams, cantilevers, cross-sections and
-Mohr's circle would follow the same path, as nodes in the domain that needs
-them rather than one component per picture in the editor.
+loads and supports, and the stresses domain Mohr's circle. Free-body
+diagrams, cantilevers and cross-sections would follow the same path, as
+nodes in the domain that needs them rather than one component per picture
+in the editor; a cross-section belongs with the stresses.
 
 **3. Suggest a sweep range from a target.** Setting up a study means
 guessing a range before knowing where the answer sits. Given a target on an

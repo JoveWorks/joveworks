@@ -678,6 +678,38 @@ length `qx` and `qy` in each plane. It produces the same `load` wire as a
 [Load](#load), so a diagram takes both on one port. `to` must not lie before
 `from`, also when one of them is wired.
 
+### Stresses
+
+The stresses domain: normal, shear, bending and torsional stress, Hooke's
+law and thermal strain, the second and polar moments of simple sections,
+the equivalent stress, the factor of safety, and the principal stresses of
+a plane stress state. Generic strength-of-materials formulas, marked
+`unverified`. The shafts and the examples are built on it, so a deployment
+with either has it.
+
+The plane-stress formulas, **Major principal stress** `σ₁`, **Minor
+principal stress** `σ₂` and **Largest in-plane shear stress** `τmax`, take
+the state as `sigma_x`, `sigma_y` and `tau_xy`, with `sigma_y` and `tau_xy`
+zero until wired: a normal stress is positive in tension, and `tau_xy` is
+positive when it acts along +y on the face whose normal is +x.
+
+### Mohr's circle
+
+An output that draws a plane stress state as Mohr's circle: wire the
+stresses into `sigma_x`, `sigma_y` and `tau_xy`, as the plane-stress
+formulas take them. Only `sigma_x` has to be wired; the other two read as
+zero, and the figure says which were left unwired. The surface of a shaft
+in bending and torsion, for instance, is the bending stress in `sigma_x`
+and the torsional shear stress in `tau_xy`.
+
+The circle is drawn with σ to the right and τ positive *downwards*, so
+point X, the x face's (σx, τxy), turns towards σ₁ the same way the element
+turns towards its principal direction, through twice the angle: 2θp on the
+circle, θp on the element. Beside it are the stress element as wired and
+the principal element, turned through θp, with σ₁ and σ₂ on its faces.
+Below it are σ₁, σ₂, τmax and θp. If a stress varies across a sweep, the
+circle shows its first point and says so.
+
 ### Tolerances
 
 The tolerances domain: tolerance chains, fits and the processes behind
