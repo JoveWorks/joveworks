@@ -127,7 +127,7 @@
       "formula": {
         "id": "tolerances.dimension.worst-case",
         "version": 1,
-        "hash": "fc6bd246636b2418"
+        "hash": "1f461dc3a8e0f8da"
       }
     },
     {
@@ -141,7 +141,7 @@
       "formula": {
         "id": "tolerances.dimension.rss",
         "version": 1,
-        "hash": "64a96c8b0a1fd5f5"
+        "hash": "11ba4f8ab59d9937"
       }
     },
     {

@@ -43,9 +43,10 @@ describe('the simple stack from the drawing', () => {
     return result?.kind === 'check' ? result.results : undefined;
   };
 
-  it('evaluates without a message or a failed node, and without a Monte Carlo generator', () => {
+  it('evaluates without a message, a failed node or a changed formula, and without a Monte Carlo generator', () => {
     expect(analysis.message).toBeUndefined();
     expect([...analysis.states.entries()].filter(([, state]) => state !== 'ok')).toEqual([]);
+    expect(analysis.warnings.filter((warning) => warning.kind === 'formulaChanged')).toEqual([]);
     expect(opened('simple-stack').nodes.some((node) => node.kind === 'monteCarloGenerator')).toBe(false);
   });
 
