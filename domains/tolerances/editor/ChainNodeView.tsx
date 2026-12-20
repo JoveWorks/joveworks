@@ -7,7 +7,7 @@
 
 import type { ReactElement } from 'react';
 
-import { formatPlainNumber, fromCanonical } from '@joveworks/units';
+import { formatQuantity } from '@joveworks/units';
 
 import {
   CHAIN_PORT,
@@ -83,6 +83,7 @@ export function ChainNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>)
   };
 
   // The gap at mid-tolerance, in the unit the first part was typed in, from the first point of any sweep.
+  // A computed sum, so it is rounded like every other reading: printed whole it shows its float residue (0.25000000000000067).
   const value = analysis.evaluation?.values.get(`${id}.${CHAIN_PORT}`) as ChainValue | undefined;
   const firstSource = wired[0]?.source;
   const unit = firstSource?.kind === 'tolerancedDimension' ? firstSource.nominal.unit : undefined;
@@ -146,7 +147,7 @@ export function ChainNodeView({ id, selected, data }: NodeProps<CanvasFlowNode>)
         onMouseLeave={() => data?.onPortHover?.()}
       >
         <span className={`reading${highlighted ? ' port-highlighted' : ''}`}>
-          {gap === undefined || unit === undefined ? '—' : `gap ${formatPlainNumber(fromCanonical(gap, unit), format)} ${unit.symbol}`}
+          {gap === undefined || unit === undefined ? '—' : `gap ${formatQuantity(gap, unit, 4, format)}`}
         </span>
         <span className={`port-out${highlighted ? ' port-highlighted' : ''}`}>
           <Symbol name={CHAIN_PORT} />
