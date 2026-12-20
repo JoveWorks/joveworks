@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.41.2](https://github.com/JoveWorks/joveworks/compare/v0.41.1...v0.41.2) (2026-12-20)
+
+### Fixes
+
+* **tolerances:** round the chain node's gap like every other reading ([711dc28](https://github.com/JoveWorks/joveworks/commit/711dc28b2edb62e4ba0787a44f41c77f4c6c5fad))
 ## [0.41.1](https://github.com/JoveWorks/joveworks/compare/v0.41.0...v0.41.1) (2026-12-19)
 ## [0.41.0](https://github.com/JoveWorks/joveworks/compare/v0.40.0...v0.41.0) (2026-12-19)
 
