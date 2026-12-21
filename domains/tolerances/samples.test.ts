@@ -24,7 +24,7 @@ describe('the tolerance-chains samples in the Examples menu', () => {
   it('lists its samples under a Tolerance chains heading, each with a tour', () => {
     const section = domainSampleSections(catalogues, 'en').find(({ domain }) => domain === 'tolerances');
     expect(section?.heading).toBe('Tolerance chains');
-    expect(section?.samples.map(({ id }) => id).sort()).toEqual(['bearing-fits', 'simple-stack']);
+    expect(section?.samples.map(({ id }) => id)).toEqual(['simple-stack', 'bearing-fits']);
     expect(domainSample('bearing-fits')?.tour?.title).toBeDefined();
     expect(domainSampleSections(catalogues, 'nl').find(({ domain }) => domain === 'tolerances')?.heading).toBe('Toleranceketens');
     expect(domainSample('simple-stack')?.tour?.title).toBeDefined();

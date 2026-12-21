@@ -6,9 +6,10 @@
  *   file name is the sample's id, which `?example=<id>` opens.
  * - `<id>.sample.json`, optional — `menu` (its name in the Examples menu,
  *   per language), `summary`, `tour`, the example tutorial's copy
- *   (`ExampleTutorialCopy` in `tutorial/steps.ts`), and `hidden`, which keeps
- *   it out of the menu while `?example=<id>` still opens it. Without the file
- *   the menu shows the NodeBook's title and the tutorial is the general one.
+ *   (`ExampleTutorialCopy` in `tutorial/steps.ts`), `hidden`, which keeps
+ *   it out of the menu while `?example=<id>` still opens it, and `order`, a
+ *   number placing it among its domain's samples. Without the file the menu
+ *   shows the NodeBook's title and the tutorial is the general one.
  * - `translations.json`, optional — `{ "nl": { "<English>": "<Dutch>" } }`
  *   for the labels, frame titles, notes and captions of the domain's samples,
  *   applied the way the built-in examples are translated.
@@ -35,6 +36,8 @@ import sampleFiles, { domains as domainFiles } from 'virtual:joveworks-domains/s
 export interface DomainSample {
   readonly id: string;
   readonly domain: string;
+  /** Where it stands among its domain's samples, lowest first; `Infinity` when the sample does not say. */
+  readonly order: number;
   readonly menu: LocalizedText | undefined;
   readonly summary: LocalizedText | undefined;
   readonly tour: ExampleTutorialCopy | undefined;
@@ -66,6 +69,7 @@ function readSamples(): readonly DomainSample[] {
       readonly summary?: LocalizedText;
       readonly tour?: ExampleTutorialCopy;
       readonly hidden?: boolean;
+      readonly order?: number;
     };
     const table = (translations === undefined ? {} : JSON.parse(translations)) as Readonly<
       Partial<Record<AppLocale, Readonly<Record<string, string>>>>
@@ -73,6 +77,7 @@ function readSamples(): readonly DomainSample[] {
     return {
       id,
       domain,
+      order: typeof sidecar.order === 'number' ? sidecar.order : Number.POSITIVE_INFINITY,
       menu: sidecar.menu,
       summary: sidecar.summary,
       tour: sidecar.tour,
@@ -82,7 +87,11 @@ function readSamples(): readonly DomainSample[] {
     };
   });
   checkSampleIds(found);
-  return found;
+  // A sample's id is its file name, and a shared `?example=` link names it,
+  // so the menu cannot be reordered by renaming: `order` places a sample
+  // among its domain's, lowest first. The sort is stable, so samples
+  // without one keep the build's alphabetical order, after those with one.
+  return [...found].sort((a, b) => (a.order === b.order ? 0 : a.order < b.order ? -1 : 1));
 }
 
 /** A domain's sample may not take a built-in example's id, nor another domain's. */

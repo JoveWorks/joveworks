@@ -1,4 +1,5 @@
 {
+  "order": 2,
   "menu": { "en": "A bearing’s fits: a press fit and a sliding fit", "nl": "De passingen van een lager: een perspassing en een schuifpassing" },
   "summary": { "en": "The inner ring pressed onto a k5 seat, its pressure, press-on force and holding torque; the outer ring sliding in an H7 bore.", "nl": "De binnenring op een k5-zitting geperst, met zijn druk, perskracht en houdmoment; de buitenring die schuift in een H7-boring." },
   "tour": {

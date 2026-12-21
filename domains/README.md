@@ -66,8 +66,10 @@ domains/your-subject/
   `<id>.nodebook.json`. A sample is offered only while every formula it uses
   is loaded. Optional files beside it:
   - `<id>.sample.json`: its menu name, a one-line summary, a guided tour,
-    and `"hidden": true` to keep it out of the menu while `?example=<id>`
-    still opens it (see [`photography/samples/`](photography/samples/));
+    `"hidden": true` to keep it out of the menu while `?example=<id>`
+    still opens it, and `"order": 1` to place it among the domain's
+    samples, lowest first; samples without one follow, by file name (see
+    [`photography/samples/`](photography/samples/));
   - `translations.json`, one per domain: `{ "nl": { "English text": "Dutch
     text" } }` for the samples' titles, notes and labels.
 

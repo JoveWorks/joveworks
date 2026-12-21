@@ -1,4 +1,5 @@
 {
+  "order": 1,
   "menu": { "en": "A bearing stack from the drawing: worst case and RSS", "nl": "Een lagerstapeling van de tekening: worst case en RSS" },
   "summary": { "en": "Five sizes as the drawing gives them, into one chain closed worst case and by RSS. The place to start.", "nl": "Vijf maten zoals de tekening ze geeft, in één keten gesloten met worst case en met RSS. Het beginpunt." },
   "tour": {
