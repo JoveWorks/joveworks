@@ -179,6 +179,13 @@ describe("'si' notation", () => {
     expect(formatQuantity(0.075, parseUnit('Pa'), 3, si)).toBe('75.0 kPa');
   });
 
+  it('prints zero in the display unit as declared, not the prefix-less atom', () => {
+    const si: NumberFormat = { notation: 'si', thousands: '', decimal: '.' };
+    expect(formatQuantity(0, parseUnit('mm'), 3, si)).toBe('0 mm');
+    expect(formatQuantity(-0, parseUnit('kN'), 3, si)).toBe('0 kN');
+    expect(formatQuantity(0, parseUnit('MPa'), 3, si)).toBe('0 MPa');
+  });
+
   it('falls back to plain fixed notation for a compound display unit', () => {
     const si: NumberFormat = { notation: 'si', thousands: '', decimal: '.' };
     expect(formatQuantity(250, parseUnit('N/mm²'), 4, si)).toBe('250.0 N/mm²');

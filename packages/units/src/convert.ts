@@ -173,7 +173,10 @@ export function formatQuantity(
   figures = 4,
   format: NumberFormat = PLAIN_NUMBER_FORMAT,
 ): string {
-  if (format.notation === 'si') {
+  // Zero has no magnitude to choose a prefix from, and `siPrefixedUnit` would
+  // hand back the bare atom: a clearance of `0 m` beside `43.0 µm`. It keeps
+  // the unit its port declared instead.
+  if (format.notation === 'si' && canonicalValue !== 0) {
     const atom = prefixableAtomOf(displayUnit.symbol.trim());
     if (atom !== undefined) {
       const prefixed = siPrefixedUnit(atom, canonicalValue);
