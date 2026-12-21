@@ -37,11 +37,13 @@ export const EMBED_THEME: 'light' | 'dark' | undefined =
   typeof window === 'undefined' ? undefined : embedThemeOf(new URL(window.location.href));
 
 /**
- * The NodeBook panel's width in an embed: a share of the frame, within the
- * panel's usual limits. A frame can load hidden — a slide not yet shown — at
+ * The NodeBook panel's width in an embed: 30% of the frame, within the
+ * panel's usual limits, so the canvas keeps the larger part of a slide; the
+ * panel's content is drawn smaller to match (`.embedded aside.right`). A
+ * frame can load hidden — a slide not yet shown — at
  * no width at all, so this is worked out again whenever the frame resizes,
  * until the visitor drags the panel to a width of their own.
  */
 export function embedPanelWidth(frameWidth: number): number {
-  return Math.min(800, Math.max(240, Math.round(frameWidth * 0.45)));
+  return Math.min(800, Math.max(240, Math.round(frameWidth * 0.3)));
 }

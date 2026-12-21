@@ -18,8 +18,8 @@ describe('embed mode', () => {
 });
 
 describe('embed panel width', () => {
-  it('takes 45% of the frame', () => {
-    expect(embedPanelWidth(870)).toBe(392);
+  it('takes 30% of the frame', () => {
+    expect(embedPanelWidth(870)).toBe(261);
   });
 
   it('keeps the panel minimum in a frame that has no width yet', () => {
@@ -27,7 +27,7 @@ describe('embed panel width', () => {
   });
 
   it('keeps the panel maximum in a wide frame', () => {
-    expect(embedPanelWidth(2400)).toBe(800);
+    expect(embedPanelWidth(3000)).toBe(800);
   });
 });
 

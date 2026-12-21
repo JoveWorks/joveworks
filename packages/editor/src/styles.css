@@ -154,6 +154,13 @@ body {
   display: none;
 }
 
+/* An embed's NodeBook panel is 30% of a slide (embedPanelWidth): its
+   content is drawn smaller there, so a slide shows more of the report beside
+   the canvas. The canvas keeps its own scale. */
+.desktop-editor.embedded aside.right .notebook {
+  zoom: 0.68;
+}
+
 /* An embed is a view to read and play with (embed.ts): an empty caption or
    author field is an editing prompt, left out as the printed report leaves
    it out. */
