@@ -7,7 +7,7 @@
       "kind": "input",
       "id": "d",
       "position": {
-        "x": 0,
+        "x": -360,
         "y": 0
       },
       "label": "Seat diameter d",
@@ -22,7 +22,7 @@
       "id": "ring_bore",
       "position": {
         "x": 0,
-        "y": 110
+        "y": 0
       },
       "label": "Inner ring bore (the hole)",
       "nominal": {
@@ -46,7 +46,7 @@
       "id": "seat",
       "position": {
         "x": 0,
-        "y": 360
+        "y": 350
       },
       "label": "Shaft seat (the shaft)",
       "nominal": {
@@ -62,8 +62,8 @@
       "kind": "input",
       "id": "D_o",
       "position": {
-        "x": 0,
-        "y": 610
+        "x": -360,
+        "y": 400
       },
       "label": "Inner ring, outside diameter as a plain ring",
       "value": {
@@ -76,8 +76,8 @@
       "kind": "input",
       "id": "L",
       "position": {
-        "x": 0,
-        "y": 720
+        "x": -360,
+        "y": 540
       },
       "label": "Ring width L",
       "value": {
@@ -90,8 +90,8 @@
       "kind": "input",
       "id": "mu",
       "position": {
-        "x": 0,
-        "y": 830
+        "x": -360,
+        "y": 650
       },
       "label": "Friction coefficient μ",
       "value": {
@@ -188,10 +188,10 @@
       "id": "out_inner_min",
       "position": {
         "x": 1830,
-        "y": 110
+        "y": 140
       },
       "frameId": "inner",
-      "label": "Largest interference (C_min)",
+      "label": "Largest interference",
       "output": {
         "kind": "print",
         "unit": "mm",
@@ -203,10 +203,10 @@
       "id": "out_inner_max",
       "position": {
         "x": 1830,
-        "y": 220
+        "y": 280
       },
       "frameId": "inner",
-      "label": "Smallest interference (C_max)",
+      "label": "Smallest interference",
       "output": {
         "kind": "print",
         "unit": "mm",
@@ -218,7 +218,7 @@
       "id": "out_p_on",
       "position": {
         "x": 1830,
-        "y": 330
+        "y": 420
       },
       "frameId": "inner",
       "label": "Pressure at the largest interference",
@@ -233,7 +233,7 @@
       "id": "out_sigma",
       "position": {
         "x": 1830,
-        "y": 440
+        "y": 560
       },
       "frameId": "inner",
       "label": "Hoop stress in the ring’s bore",
@@ -248,7 +248,7 @@
       "id": "out_F_on",
       "position": {
         "x": 1830,
-        "y": 550
+        "y": 700
       },
       "frameId": "inner",
       "label": "Force to press the ring on",
@@ -263,7 +263,7 @@
       "id": "out_p_hold",
       "position": {
         "x": 1830,
-        "y": 660
+        "y": 840
       },
       "frameId": "inner",
       "label": "Pressure at the smallest interference",
@@ -278,7 +278,7 @@
       "id": "out_T_hold",
       "position": {
         "x": 1830,
-        "y": 770
+        "y": 980
       },
       "frameId": "inner",
       "label": "Torque it holds before it creeps",
@@ -293,7 +293,7 @@
       "id": "housing_bore",
       "position": {
         "x": 0,
-        "y": 1150
+        "y": 1250
       },
       "label": "Housing bore (the hole)",
       "nominal": {
@@ -310,7 +310,7 @@
       "id": "ring_od",
       "position": {
         "x": 0,
-        "y": 1400
+        "y": 1600
       },
       "label": "Outer ring outside diameter (the shaft)",
       "nominal": {
@@ -334,7 +334,7 @@
       "id": "fit_outer",
       "position": {
         "x": 420,
-        "y": 1250
+        "y": 1450
       },
       "label": "Outer ring in the housing",
       "formula": {
@@ -348,7 +348,7 @@
       "id": "out_fit_outer",
       "position": {
         "x": 1830,
-        "y": 1150
+        "y": 1250
       },
       "frameId": "outer",
       "label": "Outer ring: kind of fit",
@@ -361,7 +361,7 @@
       "id": "out_outer_min",
       "position": {
         "x": 1830,
-        "y": 1260
+        "y": 1390
       },
       "frameId": "outer",
       "label": "Smallest clearance",
@@ -376,7 +376,7 @@
       "id": "out_outer_max",
       "position": {
         "x": 1830,
-        "y": 1370
+        "y": 1530
       },
       "frameId": "outer",
       "label": "Largest clearance",
@@ -741,7 +741,7 @@
       },
       "size": {
         "width": 330,
-        "height": 1000
+        "height": 1215
       }
     },
     {
@@ -750,11 +750,11 @@
       "note": "The outer ring stands still while the shaft warms and grows, so it has to slide in its bore. An H7 bore on a ring of Ø52 0/−0.013 always leaves play: a clearance fit, with no pressure to hold anything.",
       "position": {
         "x": 1775,
-        "y": 1067.5
+        "y": 1167.5
       },
       "size": {
         "width": 330,
-        "height": 450
+        "height": 560
       }
     }
   ]
