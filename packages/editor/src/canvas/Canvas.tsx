@@ -1932,7 +1932,10 @@ export function Canvas({
             <span><kbd>{modifierKey}</kbd>+<kbd>D</kbd> {t('duplicate')}</span>
           </Panel>
         ) : null}
-        {tutorialActive ? null : <Controls />}
+        {/* Not in an embed: a slide's frame is small, the column covered the
+            graph's left edge, and the embed refits itself (above), so scroll
+            and drag are all a visitor needs. */}
+        {tutorialActive || EMBED !== undefined ? null : <Controls />}
         {minimapVisible ? <MiniMap pannable={!tutorialActive} zoomable={!tutorialActive} /> : null}
         {menu === undefined ? null : (
           <ContextMenu
