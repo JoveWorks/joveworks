@@ -4,6 +4,7 @@
  *   node tools/screenshots/screenshot.ts [--example <id>] [--out <file.png>]
  *        [--width 1600] [--height 900] [--scale 2] [--theme split|light|dark]
  *        [--split 0.5] [--keep] [--palette] [--embed canvas|notebook]
+ *        [--only notebook]
  *
  * It builds the editor (with the public site's domains) into a
  * temporary folder, serves it on a local port, opens `?example=<id>` once
@@ -15,6 +16,10 @@
  * beside a split. `--embed` opens the editor as a page embedding it would
  * (`packages/editor/src/embed.ts`): the canvas alone, or with its NodeBook. The palette
  * is closed so the graph has the room; `--palette` keeps it open.
+ * `--only notebook` captures the NodeBook panel alone, `--notebook-width`
+ * wide, as the slide deck shows it beside its text (`docs/slides`), and
+ * leaves out the empty caption and author prompts as an embed does; it needs
+ * `--theme light` or `dark`.
  *
  * The browser is the Chromium that Playwright keeps in `~/.cache/ms-playwright`
  * (or `PLAYWRIGHT_CHROMIUM` if set); install one with
@@ -47,6 +52,8 @@ const { values: args } = parseArgs({
     split: { type: 'string', default: '0.5' },
     keep: { type: 'boolean', default: false },
     palette: { type: 'boolean', default: false },
+    only: { type: 'string' },
+    'notebook-width': { type: 'string', default: '420' },
   },
 });
 
@@ -109,8 +116,15 @@ async function capture(browser: Browser, url: string, colorScheme: 'light' | 'da
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme, locale: 'en-GB' });
   // A first visit opens the walkthrough over the canvas; the screenshot is of a returning user.
   await context.addInitScript(() => window.localStorage.setItem('joveworks:settings:tutorialSeen', 'true'));
+  if (args.only === 'notebook') {
+    await context.addInitScript((width) => window.localStorage.setItem('joveworks:settings:notebookWidth', width), args['notebook-width']);
+  }
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
+  // A report for a reader: the empty prompts an embed leaves out (styles.css), left out here too.
+  if (args.only === 'notebook') {
+    await page.addStyleTag({ content: '.caption:placeholder-shown, .notebook-author:placeholder-shown { display: none; }' });
+  }
   await page.waitForSelector('.react-flow__node');
   // An example opens its own tour, zoomed onto one node: close it and show the whole graph.
   const closeTour = page.getByRole('button', { name: 'Close tutorial' });
@@ -120,7 +134,9 @@ async function capture(browser: Browser, url: string, colorScheme: 'light' | 'da
   await page.mouse.move(0, viewport.height - 1);
   // Let the plots lay out and the fit-to-view animation finish.
   await page.waitForTimeout(1500);
-  const png = await page.screenshot({ type: 'png' });
+  const png = args.only === 'notebook'
+    ? await page.locator('aside.right').screenshot({ type: 'png' })
+    : await page.screenshot({ type: 'png' });
   await context.close();
   return png;
 }
@@ -156,6 +172,8 @@ async function main(): Promise<void> {
   if (executablePath === undefined) {
     throw new Error('no Chromium found: run `pnpm exec playwright-core install chromium`, or set PLAYWRIGHT_CHROMIUM');
   }
+  if (args.only !== undefined && args.only !== 'notebook') throw new Error(`--only is notebook, not '${args.only}'`);
+  if (args.only !== undefined && args.theme === 'split') throw new Error('--only needs --theme light or dark');
   const dir = mkdtempSync(join(tmpdir(), 'joveworks-screenshot-'));
   try {
     build(dir);
