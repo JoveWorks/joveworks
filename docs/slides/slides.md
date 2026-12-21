@@ -52,12 +52,21 @@ Our Python notebooks taught us what the course actually does: compute a chain, t
 
 # The graph is the calculation
 
-<JwEmbed example="slide-stress" embed="canvas" :height="410" />
+<JwEmbed example="slide-beam-start" embed="canvas" :height="410" />
 
 <!--
-LIVE, the real editor. σ = F / A: a force and an area into a divide, and a check, σ ≤ 120 N/mm², green. Every node is live: change the area to 80 mm² and the check turns red. Try a wire of the wrong unit: drag the force onto the check node, and the check refuses it. (Not onto the divide: it takes any unit, so dropping the force on its b port just replaces the area wire.)
+LIVE, the real editor, at the start of a study. A steel cantilever bar, 20 mm wide and 500 mm long, with 200 N at its tip: two catalogue formulas, I = b·h³/12 and δ = F·L³/(3·E·I), and a check, δ ≤ L/250 = 2 mm. At a 20 mm height the check is red, 2.976 mm. Every node is live: change the height to 25 mm and it turns green.
 
-Then turn the area into a range, 50 to 400 mm² in 8 points: nothing is rewired. Sparklines appear on every node downstream, and the check reports how many points pass.
+Try a wire of the wrong unit: drag the tip load onto the check node, and the check refuses it, newtons into a length.
+
+Then turn the height into a range, 15 to 40 mm in 26 points: nothing is rewired. Sparklines appear on every node downstream, and the check reports how many points pass. The next slide is this same bar, finished.
+
+Steps:
+1. Follow the chain left to right: five inputs, the moment of inertia, the tip deflection, the check. The check is red: 2.976 mm against 2 mm.
+2. On Bar height h, click the 20 and type 25, Enter. The deflection drops to 1.524 mm and the check turns green.
+3. Drag from Tip load F's output dot onto the check's value port. The wire will not attach: newtons are not a length.
+4. Hover Bar height h and switch its kind from "value" to "linear range". Set it from 15 to 40 mm, 26 points.
+5. Point at the sparklines on the two formulas, and at the check: fails at 8 of 26 points.
 -->
 
 ---
@@ -67,7 +76,13 @@ layout: full
 <JwEmbed example="slide-beam" embed="notebook" />
 
 <!--
-LIVE. A steel cantilever bar, 20 mm wide and 500 mm long: how tall must it be for a tip deflection ≤ L/250 = 2 mm? Two catalogue formulas, I = b·h³/12 and δ = F·L³/(3·E·I). The height is swept 15 to 40 mm; the curve crosses the limit at 23 mm. Drag the load slider in the NodeBook and watch the crossing move. Point at the NodeBook panel on the right: the report is building itself.
+LIVE. The same bar, finished: a section frame, a plot, and the tip load exposed as a slider. A steel cantilever bar, 20 mm wide and 500 mm long: how tall must it be for a tip deflection ≤ L/250 = 2 mm? Two catalogue formulas, I = b·h³/12 and δ = F·L³/(3·E·I). The height is swept 15 to 40 mm; the curve crosses the limit at 23 mm. Drag the load slider in the NodeBook and watch the crossing move. Point at the NodeBook panel on the right: the report is building itself.
+
+Steps:
+1. Point at the frame on the canvas, "A steel cantilever", and at the same section in the NodeBook: its note is the prose, its outputs are the results.
+2. In the NodeBook, drag the Tip load F slider from 200 N to 400 N. The plot's crossing moves from 23 mm to about 29 mm, and the check fails at more points.
+3. Drag it back to 200 N.
+4. Point at the printer icon in the NodeBook header: Export PDF, the hand-in.
 -->
 
 ---
@@ -98,6 +113,12 @@ Point count, not step size. Sweeping the sizes you can actually buy is usually t
 
 <!--
 LIVE. The force is a list too, 5 to 20 kN: every force meets every area, a 4 × 8 grid, with no second node. A Feasibility output refers to the check by name and shades where it holds: 26 of 32. A bigger force needs a bigger area; the boundary is the design rule.
+
+Steps:
+1. Hover Force F: a list, 5, 10, 15 and 20 kN. Hover Area A: a linear range, 50 to 400 mm² in 8 points.
+2. Point at the Stress σ node: "4 along force F × 8 along area A", one node, a whole grid.
+3. In the NodeBook, read the check, fails at 6 of 32 points, and the Where it holds map below it: passes at 26.
+4. Trace the boundary in the map: each step up in force needs the next area up.
 -->
 
 ---
