@@ -7,6 +7,11 @@ info: |
 author: Thomas Van Riel
 transition: slide-left
 colorSchema: light
+fonts:
+  sans: ui-sans-serif, system-ui, -apple-system, Segoe UI
+  local: ui-sans-serif, system-ui, -apple-system, Segoe UI
+  mono: JetBrains Mono
+  weights: '400,600'
 layout: cover
 class: text-left
 ---
@@ -18,11 +23,9 @@ class: text-left
 Calculations you can see, sweep, and hand in
 
 <!--
-Thirty minutes: where we started, the idea, two live demos, sweeps, the report, other subjects, and how to run it for a course.
+Thirty minutes: where we started, the idea, three live demos, sweeps, the report, other subjects, and how to run it for a course.
 -->
 
----
-layout: center
 ---
 
 # Where we started: Python notebooks
@@ -49,10 +52,10 @@ Our Python notebooks taught us what the course actually does: compute a chain, t
 
 # The graph is the calculation
 
-<JwEmbed example="slide-stress" embed="canvas" :height="440" />
+<JwEmbed example="slide-stress" embed="canvas" :height="410" />
 
 <!--
-LIVE, the real editor. σ = F / A: a force and an area into a divide, and a check, σ ≤ 120 N/mm², green. Every node is live: change the area to 80 mm² and the check turns red. Try wiring the force into a port of the wrong unit: it will not attach.
+LIVE, the real editor. σ = F / A: a force and an area into a divide, and a check, σ ≤ 120 N/mm², green. Every node is live: change the area to 80 mm² and the check turns red. Try a wire of the wrong unit: drag the force onto the check node, and the check refuses it. (Not onto the divide: it takes any unit, so dropping the force on its b port just replaces the area wire.)
 
 Then turn the area into a range, 50 to 400 mm² in 8 points: nothing is rewired. Sparklines appear on every node downstream, and the check reports how many points pass.
 -->
@@ -91,7 +94,7 @@ Point count, not step size. Sweeping the sizes you can actually buy is usually t
 
 # Two sweeps make a grid
 
-<JwEmbed example="slide-stress-grid" embed="notebook" :height="440" />
+<JwEmbed example="slide-stress-grid" embed="notebook" :height="410" />
 
 <!--
 LIVE. The force is a list too, 5 to 20 kN: every force meets every area, a 4 × 8 grid, with no second node. A Feasibility output refers to the check by name and shades where it holds: 26 of 32. A bigger force needs a bigger area; the boundary is the design rule.
@@ -148,10 +151,22 @@ These nodes read the sweep the graph already computed. Nothing is solved; everyt
 
 # The NodeBook is the report
 
+<div class="text-figure">
+<div>
+
 - **Section frames** on the canvas are the sections of the report: prose, values, checks, plots, in reading order
 - It **updates live** while the graph is built
 - A slider can be **exposed in the NodeBook**, so the reader moves the input
 - **Export to PDF** to hand in; **export to Jupyter** to take the calculation further
+
+</div>
+<div>
+
+<div class="figure fade"><img src="/notebook-report.png" alt="The NodeBook panel of the pocket-milling example: two sections of prose, a value, an exposed slider and a contour plot"></div>
+<p class="figure-caption">The pocket-milling example's NodeBook, as the editor shows it</p>
+
+</div>
+</div>
 
 <!--
 Not a second document: a view over the graph. Arranging the canvas arranges the report.
@@ -161,11 +176,22 @@ Not a second document: a view over the graph. Arranging the canvas arranges the 
 
 # Textbook formulas stay out of the hand-in
 
+<div class="text-figure">
+<div>
+
 - A NodeBook refers to each formula by **id, version and content hash** — it never contains one
 - The **PDF** shows the citation and the number, `R&M 17.1A`, `i = 2.478`, not the equation
-- An expression appears only where a student places an **Equation** output on purpose
+- In the PDF, an expression appears only where a student places an **Equation** output on purpose. The **Jupyter export** recomputes, so it does contain the expressions
 - The restricted catalogue lives in a **private repository**; the app and this repo contain no textbook content
 - A changed formula is **detected**, and the node offers to update — never a silent recompute
+
+</div>
+<div>
+
+<div class="figure placeholder">A crop of an exported PDF</div>
+
+</div>
+</div>
 
 <!--
 This is what lets students submit and share files under a textbook licence.
@@ -175,9 +201,9 @@ This is what lets students submit and share files under a textbook licence.
 
 # Any subject, mostly without code
 
-A **domain** is a folder. Name it in `JOVEWORKS_DOMAINS` and the build includes it; nothing outside the folder changes.
+A **domain** is a folder. Name it in `JOVEWORKS_DOMAINS` and the build includes it; a domain without code changes nothing outside its folder.
 
-<div class="grid grid-cols-2 gap-8 mt-4 domain-trees">
+<div class="two-trees">
 <div>
 
 ### Photography — files only
@@ -195,7 +221,7 @@ photography/
    └─ … three more studies
 ```
 
-The same sweeps, checks and Best Design as machine design.
+<p class="note">The same sweeps, checks and Best Design as machine design.</p>
 
 </div>
 <div>
@@ -211,21 +237,15 @@ shafts/
 ├─ kernel.ts      typing, the beam solver
 ├─ present.tsx    the shaft drawing
 ├─ editor.tsx     load, support, shaft nodes
-└─ tsconfig*.json + a line in the root tsconfig
+└─ tsconfig*.json + two lines in the root tsconfig
 ```
 
-Code only when the subject needs a new kind of node.
+<p class="note">Code only when the subject needs a new kind of node.</p>
 
 </div>
 </div>
 
 A school builds JoveWorks with its own domains and nothing else.
-
-<style>
-.domain-trees h3 { margin-bottom: 0.4rem; }
-.domain-trees pre { font-size: 0.75rem !important; line-height: 1.35 !important; }
-.domain-trees p { font-size: 0.85rem; opacity: 0.8; }
-</style>
 
 <!--
 domains/README.md is the guide. The engine and editor know nothing about machine parts.
@@ -236,9 +256,11 @@ domains/README.md is the guide. The engine and editor know nothing about machine
 # Under the hood
 
 ```mermaid {scale: 0.9}
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif", "fontSize": "15px", "primaryColor": "#ffffff", "primaryBorderColor": "#d9dde3", "primaryTextColor": "#1b1f24", "lineColor": "#6b7280", "dropShadow": "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08))"}}}%%
 flowchart LR
-  units --> schema --> kernel --> editor --> domains["domains/*"]
-  schema --> nodes --> editor
+  units(units) --> schema(schema) --> kernel(kernel) --> editor(editor) --> domains("domains/*")
+  schema --> nodes(nodes) --> editor
+  classDef default font-weight:600
 ```
 
 Each package uses only those to its left: **units** and dimensions, the **schema** of the files, the **kernel** that evaluates the graph, the base **nodes**, the **editor**, and a **folder per subject**.
@@ -246,7 +268,7 @@ Each package uses only those to its left: **units** and dimensions, the **schema
 - **TypeScript** throughout; the kernel has no React and no browser — it is tested on its own
 - Expressions are **parsed and compiled**, never `eval`; one forward pass, in topological order
 - Every value is a **series over labelled axes**; a scalar is the zero-axis case
-- **~1,800 tests**, with the worked examples' numbers pinned
+- **~1,900 tests**, with the worked examples' numbers pinned
 
 <!--
 ARCHITECTURE.md walks through this. The layering is enforced by the build, and a test checks that the enforcement holds.
@@ -261,6 +283,17 @@ ARCHITECTURE.md walks through this. The layering is enforced by the build, and a
 - Course content is **files you own**: catalogues written in the bundled author app or YAML, and an optional course book
 - Student work **autosaves in the browser** and saves to a file
 - English and Dutch
+
+<div class="compact">
+
+| Option | Who runs the build | To update | Restricted content stays on your infrastructure |
+|---|---|---|---|
+| Static web server | Nobody — a prebuilt zip | Replace the folder | Yes |
+| Docker container | Your pipeline, in the image | Rebuild, redeploy | Yes |
+| Netlify-like platform | The platform, on every push | `git push` | **No** |
+| **Fork in self-hosted GitLab** (recommended) | Your GitLab CI | Merge the release tag | Yes |
+
+</div>
 
 <!--
 HOSTING.md compares the four options. Choose the URL before announcing it: browser-saved work belongs to one address.
