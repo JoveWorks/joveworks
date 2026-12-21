@@ -128,7 +128,7 @@
       "id": "plot",
       "position": {
         "x": 920,
-        "y": 160
+        "y": 240
       },
       "frameId": "beam",
       "label": "Tip deflection against bar height",
