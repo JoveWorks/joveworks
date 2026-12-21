@@ -175,27 +175,57 @@ This is what lets students submit and share files under a textbook licence.
 
 # Any subject, mostly without code
 
-A **domain** is a folder: catalogues, the book they cite, sample NodeBooks — and code only when the subject needs a new kind of node.
+A **domain** is a folder. Name it in `JOVEWORKS_DOMAINS` and the build includes it; nothing outside the folder changes.
 
-<div class="grid grid-cols-2 gap-8 mt-6">
+<div class="grid grid-cols-2 gap-8 mt-4 domain-trees">
 <div>
 
 ### Photography — files only
 
-31 lens and exposure formulas, an HTML book, four sample studies.
+```text
+photography/
+├─ domain.json         its name in the menu
+├─ catalogues/
+│  └─ photography.json 31 formulas
+├─ books/
+│  └─ photography.html the book they cite
+└─ samples/
+   ├─ depth-of-field.nodebook.json
+   ├─ depth-of-field.sample.json  menu, tour
+   └─ … three more studies
+```
+
 The same sweeps, checks and Best Design as machine design.
 
 </div>
 <div>
 
-### Shafts — with code
+### Shafts — files and code
 
-Load, support and shaft nodes, a beam solver on any supports, and a drawing of the shaft with its loads.
+```text
+shafts/
+├─ domain.json    requires: stresses
+├─ catalogues/    as on the left
+├─ samples/       as on the left
+├─ schema.ts      new node kinds in the file
+├─ kernel.ts      typing, the beam solver
+├─ present.tsx    the shaft drawing
+├─ editor.tsx     load, support, shaft nodes
+└─ tsconfig*.json + a line in the root tsconfig
+```
+
+Code only when the subject needs a new kind of node.
 
 </div>
 </div>
 
 A school builds JoveWorks with its own domains and nothing else.
+
+<style>
+.domain-trees h3 { margin-bottom: 0.4rem; }
+.domain-trees pre { font-size: 0.75rem !important; line-height: 1.35 !important; }
+.domain-trees p { font-size: 0.85rem; opacity: 0.8; }
+</style>
 
 <!--
 domains/README.md is the guide. The engine and editor know nothing about machine parts.
