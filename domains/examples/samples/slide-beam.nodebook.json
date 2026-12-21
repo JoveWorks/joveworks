@@ -75,8 +75,8 @@
       "label": "Young's modulus E (steel)",
       "value": {
         "kind": "scalar",
-        "value": 210000,
-        "unit": "MPa"
+        "value": 210,
+        "unit": "GPa"
       }
     },
     {

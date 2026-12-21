@@ -192,3 +192,42 @@ describe('the seminar deck’s beam sample', () => {
     expect(domainSample('slide-beam')?.hidden).toBe(true);
   });
 });
+
+describe('the seminar deck’s beam sample, before the sweep', () => {
+  // The same bar as `slide-beam`, as it stands when the graph is first wired:
+  // one height, no frame, no plot. The demo changes the height live.
+  it('fails at the authored 20 mm height and passes at 25 mm', () => {
+    const document = opened('slide-beam-start');
+    const checkAt = (height: number): boolean => {
+      const edited: GraphDocument = {
+        ...document,
+        nodes: document.nodes.map((node) =>
+          node.id === 'h' && node.kind === 'input' && node.value.kind === 'scalar'
+            ? { ...node, value: { ...node.value, value: height } }
+            : node,
+        ),
+      };
+      const analysis = analyse(edited, catalogues);
+      expect(analysis.message).toBeUndefined();
+      const check = (analysis.evaluation?.outputs ?? []).find((entry) => entry.nodeId === 'stiff');
+      if (check?.kind !== 'check') throw new Error('missing deflection check');
+      return check.passed;
+    };
+    // δ = 4FL³ / (E·b·h³): 2.98 mm at h = 20 mm, 1.52 mm at h = 25 mm, against 2 mm.
+    expect(checkAt(20)).toBe(false);
+    expect(checkAt(25)).toBe(true);
+  });
+
+  it('starts with the finished sample’s nodes, less its plot and frame', () => {
+    const start = opened('slide-beam-start');
+    const finished = opened('slide-beam');
+    expect(start.nodes.map((node) => node.id)).toEqual(
+      finished.nodes.map((node) => node.id).filter((id) => id !== 'plot'),
+    );
+    expect(start.frames).toEqual([]);
+  });
+
+  it('stays out of the Examples menu', () => {
+    expect(domainSample('slide-beam-start')?.hidden).toBe(true);
+  });
+});

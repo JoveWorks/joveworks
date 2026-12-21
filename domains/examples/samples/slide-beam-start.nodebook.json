@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "id": "slide-beam-start",
+  "title": "How tall must the bar be?",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "b",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Bar width b",
+      "value": {
+        "kind": "scalar",
+        "value": 20,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "h",
+      "position": {
+        "x": 0,
+        "y": 120
+      },
+      "label": "Bar height h",
+      "value": {
+        "kind": "scalar",
+        "value": 20,
+        "unit": "mm"
+      },
+      "axisLabel": "bar height h"
+    },
+    {
+      "kind": "input",
+      "id": "F",
+      "position": {
+        "x": 0,
+        "y": 280
+      },
+      "label": "Tip load F",
+      "value": {
+        "kind": "scalar",
+        "value": 200,
+        "unit": "N"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "label": "Length L",
+      "value": {
+        "kind": "scalar",
+        "value": 500,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "E",
+      "position": {
+        "x": 0,
+        "y": 540
+      },
+      "label": "Young's modulus E (steel)",
+      "value": {
+        "kind": "scalar",
+        "value": 210,
+        "unit": "GPa"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "I",
+      "position": {
+        "x": 300,
+        "y": 40
+      },
+      "formula": {
+        "id": "mechanics.beam.moment-of-inertia-rectangle",
+        "version": 1,
+        "hash": "af51db7b7906f6cc"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "delta",
+      "position": {
+        "x": 600,
+        "y": 240
+      },
+      "formula": {
+        "id": "mechanics.beam.cantilever-deflection",
+        "version": 1,
+        "hash": "5186bfb87223e57a"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "stiff",
+      "position": {
+        "x": 920,
+        "y": 0
+      },
+      "label": "Tip deflection ≤ L/250 = 2 mm",
+      "output": {
+        "kind": "check",
+        "comparison": "<=",
+        "threshold": {
+          "value": 2,
+          "unit": "mm"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "b.value->I.b",
+      "from": {
+        "node": "b",
+        "port": "value"
+      },
+      "to": {
+        "node": "I",
+        "port": "b"
+      }
+    },
+    {
+      "id": "h.value->I.h",
+      "from": {
+        "node": "h",
+        "port": "value"
+      },
+      "to": {
+        "node": "I",
+        "port": "h"
+      }
+    },
+    {
+      "id": "F.value->delta.F",
+      "from": {
+        "node": "F",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "F"
+      }
+    },
+    {
+      "id": "L.value->delta.L",
+      "from": {
+        "node": "L",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "L"
+      }
+    },
+    {
+      "id": "E.value->delta.E",
+      "from": {
+        "node": "E",
+        "port": "value"
+      },
+      "to": {
+        "node": "delta",
+        "port": "E"
+      }
+    },
+    {
+      "id": "I.I->delta.I",
+      "from": {
+        "node": "I",
+        "port": "I"
+      },
+      "to": {
+        "node": "delta",
+        "port": "I"
+      }
+    },
+    {
+      "id": "delta.delta->stiff.value",
+      "from": {
+        "node": "delta",
+        "port": "delta"
+      },
+      "to": {
+        "node": "stiff",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": []
+}
