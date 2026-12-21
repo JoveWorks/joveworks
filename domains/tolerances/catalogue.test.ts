@@ -150,6 +150,12 @@ describe('the bundled tolerance-chains catalogue', () => {
     expect(dL).toBeCloseTo(0.115, 10);
   });
 
+  it('takes the 52 mm aluminium seat to 51.940 mm at −30 °C, and leaves it alone at 20 °C', () => {
+    const at = (dT: number) => evaluate('tolerances.thermal.length-at', { L: [52, 'mm'], alpha: [23e-6, '1/K'], dT: [dT, 'K'] }).L_T;
+    expect(at(-50)).toBeCloseTo(52 - 0.0598, 10);
+    expect(at(0)).toBe(52);
+  });
+
   it('doubles the precision cost when the tolerance halves', () => {
     const wide = evaluate('tolerances.cost.reciprocal', { t: [0.1, 'mm'], a: [1, ''], b: [0.05, 'mm'] }).c;
     const tight = evaluate('tolerances.cost.reciprocal', { t: [0.05, 'mm'], a: [1, ''], b: [0.05, 'mm'] }).c;

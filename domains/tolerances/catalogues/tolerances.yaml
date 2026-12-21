@@ -390,6 +390,57 @@ formulas:
     href: "#eq-4.1"
     status: unverified
 
+  - id: tolerances.thermal.length-at
+    version: 1
+    output:
+      kind: numeric
+      name: L_T
+      unit: mm
+      validRange:
+        min: 0
+      description:
+        en: Length of the part at the temperature.
+        nl: Lengte van het onderdeel bij de temperatuur.
+    inputs:
+      - kind: numeric
+        name: L
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Length as drawn, at the reference temperature (20 °C).
+          nl: Lengte zoals getekend, bij de referentietemperatuur (20 °C).
+      - kind: numeric
+        name: alpha
+        unit: 1/K
+        validRange:
+          min: 0
+        description:
+          en: Linear thermal expansion coefficient (steel about 12e-6 /K, aluminium about 23e-6 /K).
+          nl: Lineaire uitzettingscoëfficiënt (staal ongeveer 12e-6 /K, aluminium ongeveer 23e-6 /K).
+      - kind: numeric
+        name: dT
+        unit: K
+        description:
+          en: Temperature change from the reference (20 °C).
+          nl: Temperatuurverschil ten opzichte van de referentie (20 °C).
+    expression: L * (1 + alpha * dT)
+    label:
+      en: Length at a temperature
+      nl: Lengte bij een temperatuur
+    description:
+      en: >-
+        A drawn size at another temperature. Wire it into a Toleranced
+        dimension's nominal size, one per part, and the chain closes at that
+        temperature; sweep the temperature and it closes at each.
+      nl: >-
+        Een getekende maat bij een andere temperatuur. Verbind ze met de
+        nominale maat van een getolereerde maat, één per onderdeel, en de
+        keten sluit bij die temperatuur; zwaai de temperatuur en ze sluit
+        bij elke.
+    href: "#eq-4.2"
+    status: unverified
+
   - id: tolerances.cost.reciprocal
     version: 1
     output:
