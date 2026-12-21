@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.41.3](https://github.com/JoveWorks/joveworks/compare/v0.41.2...v0.41.3) (2026-12-21)
+
+### Features
+
+* **examples:** the seminar beam at the start of its study ([cf338cb](https://github.com/JoveWorks/joveworks/commit/cf338cb96d1edf05c6b77bb37bf67b1df280c071))
+* **tools:** capture the NodeBook panel alone ([60de820](https://github.com/JoveWorks/joveworks/commit/60de82029c35c56dfba33ed3f278ea56807b8593))
+
+### Fixes
+
+* **editor:** give an embed's NodeBook panel less of the slide ([9437758](https://github.com/JoveWorks/joveworks/commit/943775865e6182b1014fb4016438a26f43c01290))
+* **editor:** leave the zoom controls out of an embed ([263e671](https://github.com/JoveWorks/joveworks/commit/263e6716bb0dad4ebdc3c7ba42ebc18222e9a4d0))
+* **examples:** keep the beam sample's plot clear of its check ([87537e4](https://github.com/JoveWorks/joveworks/commit/87537e455755295932555b3763d7c2f2ceaa09c9))
+* **tolerances:** pin the simple stack to the chain formulas it now uses ([ccbd854](https://github.com/JoveWorks/joveworks/commit/ccbd8548a39e40b2feda511fb14000761ed32271))
+
+### Documentation
+
+* **slides:** one beam from start to finished NodeBook, with demo steps ([af643ec](https://github.com/JoveWorks/joveworks/commit/af643ec69a3e8b092a0d8ebd80feda87d58a055e))
+* **slides:** restyle the deck in the editor's light theme ([1b2f2da](https://github.com/JoveWorks/joveworks/commit/1b2f2da39c594e7efb610bbc764ee0679ff6028a))
+* **slides:** show a domain's folder as a tree ([5345a25](https://github.com/JoveWorks/joveworks/commit/5345a252e299905f83aabb10b50d2e5fa813729d))
 ## [0.41.2](https://github.com/JoveWorks/joveworks/compare/v0.41.1...v0.41.2) (2026-12-20)
 
 ### Fixes
