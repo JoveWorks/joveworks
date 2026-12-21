@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.42.0](https://github.com/JoveWorks/joveworks/compare/v0.41.3...v0.42.0) (2026-12-21)
+
+### Features
+
+* **domains:** let a sample set its place in the Examples menu ([7c2fdcf](https://github.com/JoveWorks/joveworks/commit/7c2fdcf3ec341dd7470fb755f8f6fa30a3cf770b))
+* **tolerances:** a bearing's fits as a sample ([b44065b](https://github.com/JoveWorks/joveworks/commit/b44065b99fafa660fb60bdac03e3d92d2c43d932))
+* **tolerances:** a drawn size at another temperature ([a378a97](https://github.com/JoveWorks/joveworks/commit/a378a97aebe57ca56d2adf3f94c84a7c7b0a6b07))
+* **tolerances:** the drawn stack hot and cold as a sample ([c18c3f8](https://github.com/JoveWorks/joveworks/commit/c18c3f872f5002b90014e46f0f3f20fa734b943a))
+* **tolerances:** what a press fit holds ([2d5f7f0](https://github.com/JoveWorks/joveworks/commit/2d5f7f084c898c9b15954b51053d8d5d029289de))
+
+### Fixes
+
+* **tolerances:** give the bearing's fits room on the canvas ([6068476](https://github.com/JoveWorks/joveworks/commit/60684762b37aabf73b79b156e9afcb6f25892a74))
+* **units:** print zero in its port's unit under SI prefixes ([a8603bd](https://github.com/JoveWorks/joveworks/commit/a8603bd7ab5a81f200c37092697dd56558eaae91))
 ## [0.41.3](https://github.com/JoveWorks/joveworks/compare/v0.41.2...v0.41.3) (2026-12-21)
 
 ### Features
