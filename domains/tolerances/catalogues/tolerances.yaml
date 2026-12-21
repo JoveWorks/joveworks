@@ -644,3 +644,192 @@ formulas:
         onderdeel te bemonsteren.
     href: "#eq-6.5"
     status: unverified
+
+  # --- Press fits ----------------------------------------------------------------
+  #
+  # What an interference fit does once it is pressed together: the pressure
+  # in the joint, by Lamé's thick-walled cylinders, and the force and torque
+  # friction makes of it. The pressure takes the clearance a Fit gives
+  # (negative is interference), so its C_min or C_max wires straight in. The
+  # book's chapter 7 derives both from public mechanics.
+  - id: tolerances.pressfit.pressure
+    version: 1
+    output:
+      - kind: numeric
+        name: p
+        unit: N/mm²
+        validRange:
+          min: 0
+        description:
+          en: Pressure in the joint.
+          nl: Druk in de verbinding.
+      - kind: numeric
+        name: sigma_t
+        unit: N/mm²
+        description:
+          en: Hoop stress at the hub's bore, the largest stress in the hub.
+          nl: Tangentiële spanning aan de boring van de naaf, de grootste spanning in de naaf.
+    inputs:
+      - kind: numeric
+        name: C
+        unit: mm
+        validRange:
+          max: 0
+        description:
+          en: >-
+            Clearance of the fit, negative for interference. Wire a Fit's
+            C_max for the smallest interference (what holds), C_min for the
+            largest (what it takes to press on).
+          nl: >-
+            Speling van de passing, negatief bij overmaat. Verbind C_max van
+            een passing voor de kleinste overmaat (wat houdt), C_min voor de
+            grootste (wat het kost om in te persen).
+      - kind: numeric
+        name: d
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Diameter of the joint.
+          nl: Diameter van de verbinding.
+      - kind: numeric
+        name: D_o
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Outside diameter of the hub; larger than d.
+          nl: Buitendiameter van de naaf; groter dan d.
+      - kind: numeric
+        name: d_i
+        unit: mm
+        default: 0
+        validRange:
+          min: 0
+        description:
+          en: Bore of the shaft; 0 for a solid shaft.
+          nl: Boring van de as; 0 voor een volle as.
+      - kind: numeric
+        name: E_o
+        unit: N/mm²
+        default: 210000
+        validRange:
+          min: 0
+        description:
+          en: Young's modulus of the hub (steel 210 000 N/mm²).
+          nl: Elasticiteitsmodulus van de naaf (staal 210 000 N/mm²).
+      - kind: numeric
+        name: E_i
+        unit: N/mm²
+        default: 210000
+        validRange:
+          min: 0
+        description:
+          en: Young's modulus of the shaft.
+          nl: Elasticiteitsmodulus van de as.
+      - kind: numeric
+        name: nu_o
+        unit: ""
+        default: 0.3
+        validRange:
+          min: 0
+          max: 0.5
+        description:
+          en: Poisson's ratio of the hub (steel 0.3).
+          nl: Poissongetal van de naaf (staal 0,3).
+      - kind: numeric
+        name: nu_i
+        unit: ""
+        default: 0.3
+        validRange:
+          min: 0
+          max: 0.5
+        description:
+          en: Poisson's ratio of the shaft.
+          nl: Poissongetal van de as.
+    expression:
+      p: -C / (d * (((D_o^2 + d^2) / (D_o^2 - d^2) + nu_o) / E_o + ((d^2 + d_i^2) / (d^2 - d_i^2) - nu_i) / E_i))
+      sigma_t: p * (D_o^2 + d^2) / (D_o^2 - d^2)
+    label:
+      en: Press fit, pressure
+      nl: Persverbinding, druk
+    description:
+      en: >-
+        The pressure an interference makes in the joint, the hub and the
+        shaft as thick-walled cylinders that stay elastic, and the hoop
+        stress it puts in the hub's bore. Takes the interference as the
+        sizes give it: rough surfaces smooth when pressed and lose a little.
+      nl: >-
+        De druk die een overmaat in de verbinding geeft, met naaf en as als
+        dikwandige cilinders die elastisch blijven, en de tangentiële
+        spanning die ze aan de boring van de naaf geeft. Neemt de overmaat
+        zoals de maten ze geven: ruwe oppervlakken worden bij het persen
+        gladder en verliezen er een deel van.
+    href: "#eq-7.1"
+    status: unverified
+
+  - id: tolerances.pressfit.holding
+    version: 1
+    output:
+      - kind: numeric
+        name: F
+        unit: N
+        description:
+          en: Axial force to press the hub on, or to push it off.
+          nl: Axiale kracht om de naaf op te persen, of eraf te drukken.
+      - kind: numeric
+        name: T
+        unit: Nm
+        description:
+          en: Torque the joint carries before it slips.
+          nl: Moment dat de verbinding overbrengt voor ze slipt.
+    inputs:
+      - kind: numeric
+        name: p
+        unit: N/mm²
+        validRange:
+          min: 0
+        description:
+          en: Pressure in the joint.
+          nl: Druk in de verbinding.
+      - kind: numeric
+        name: d
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Diameter of the joint.
+          nl: Diameter van de verbinding.
+      - kind: numeric
+        name: L
+        unit: mm
+        validRange:
+          min: 0
+        description:
+          en: Length of the joint.
+          nl: Lengte van de verbinding.
+      - kind: numeric
+        name: mu
+        unit: ""
+        default: 0.1
+        validRange:
+          min: 0
+        description:
+          en: Friction coefficient in the joint; about 0.1 for dry steel on steel.
+          nl: Wrijvingscoëfficiënt in de verbinding; ongeveer 0,1 voor droog staal op staal.
+    expression:
+      F: mu * p * pi * d * L
+      T: F * d / 2
+    label:
+      en: Press fit, force and torque
+      nl: Persverbinding, kracht en moment
+    description:
+      en: >-
+        Friction on the joint's surface: the axial force to press the parts
+        together or apart, and the torque the joint carries before it slips.
+      nl: >-
+        Wrijving op het oppervlak van de verbinding: de axiale kracht om de
+        delen samen of uit elkaar te persen, en het moment dat de verbinding
+        overbrengt voor ze slipt.
+    href: "#eq-7.2"
+    status: unverified

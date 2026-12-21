@@ -156,4 +156,31 @@ describe('the bundled tolerance-chains catalogue', () => {
     expect(wide).toBeCloseTo(1.5, 10);
     expect(tight).toBeCloseTo(2, 10);
   });
+
+  // The bearing's inner ring of the book's chapter 7: Ø25 on a solid steel
+  // seat, taken as a steel ring of Ø32, 15 mm wide.
+  const ring = { d: [25, 'mm'], D_o: [32, 'mm'], d_i: [0, 'mm'], E_o: [210000, 'N/mm²'], E_i: [210000, 'N/mm²'], nu_o: [0.3, ''], nu_i: [0.3, ''] } as const;
+
+  it('presses the inner ring at 34.4 N/mm² with 0.021 mm of interference, its bore at 142 N/mm²', () => {
+    const largest = evaluate('tolerances.pressfit.pressure', { ...ring, C: [-0.021, 'mm'] });
+    expect(largest.p).toBeCloseTo(34.37, 2);
+    expect(largest.sigma_t).toBeCloseTo(142.03, 2);
+    expect(evaluate('tolerances.pressfit.pressure', { ...ring, C: [-0.002, 'mm'] }).p).toBeCloseTo(3.273, 3);
+  });
+
+  it('gives a thick-walled hub on a solid shaft the textbook pressure, and a thin hub less', () => {
+    // A hub of infinite wall on a solid shaft of the same steel: p = E δ / (2 d).
+    const thick = evaluate('tolerances.pressfit.pressure', { ...ring, D_o: [25e4, 'mm'], C: [-0.02, 'mm'] });
+    expect(thick.p).toBeCloseTo((210000 * 0.02) / (2 * 25), 1);
+    const thin = evaluate('tolerances.pressfit.pressure', { ...ring, D_o: [28, 'mm'], C: [-0.02, 'mm'] });
+    expect(thin.p).toBeLessThan(thick.p);
+  });
+
+  it('takes 4.05 kN to press the ring on, and holds 4.8 N·m at the smallest interference', () => {
+    const on = evaluate('tolerances.pressfit.holding', { p: [34.367, 'N/mm²'], d: [25, 'mm'], L: [15, 'mm'], mu: [0.1, ''] });
+    expect(on.F).toBeCloseTo(4049, 0);
+    const held = evaluate('tolerances.pressfit.holding', { p: [3.273, 'N/mm²'], d: [25, 'mm'], L: [15, 'mm'], mu: [0.1, ''] });
+    expect(held.F).toBeCloseTo(385.6, 1);
+    expect(held.T).toBeCloseTo(4.82, 2);
+  });
 });
