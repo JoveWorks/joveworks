@@ -1,0 +1,761 @@
+{
+  "schemaVersion": 1,
+  "id": "bearing-fits",
+  "title": "A bearing’s fits: pressed on, free to slide",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "d",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Seat diameter d",
+      "value": {
+        "kind": "scalar",
+        "value": 25,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "ring_bore",
+      "position": {
+        "x": 0,
+        "y": 110
+      },
+      "label": "Inner ring bore (the hole)",
+      "nominal": {
+        "value": 25,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.01,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "seat",
+      "position": {
+        "x": 0,
+        "y": 360
+      },
+      "label": "Shaft seat (the shaft)",
+      "nominal": {
+        "value": 25,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso286",
+        "class": "k5"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "D_o",
+      "position": {
+        "x": 0,
+        "y": 610
+      },
+      "label": "Inner ring, outside diameter as a plain ring",
+      "value": {
+        "kind": "scalar",
+        "value": 32,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "L",
+      "position": {
+        "x": 0,
+        "y": 720
+      },
+      "label": "Ring width L",
+      "value": {
+        "kind": "scalar",
+        "value": 15,
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "mu",
+      "position": {
+        "x": 0,
+        "y": 830
+      },
+      "label": "Friction coefficient μ",
+      "value": {
+        "kind": "scalar",
+        "value": 0.1,
+        "unit": ""
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "fit_inner",
+      "position": {
+        "x": 420,
+        "y": 200
+      },
+      "label": "Inner ring on the shaft",
+      "formula": {
+        "id": "tolerances.dimension.fit",
+        "version": 1,
+        "hash": "95583cab6d0132a0"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "p_on",
+      "position": {
+        "x": 780,
+        "y": 0
+      },
+      "label": "Largest interference: pressure",
+      "formula": {
+        "id": "tolerances.pressfit.pressure",
+        "version": 1,
+        "hash": "c4c85fb37c6dd69b"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "p_hold",
+      "position": {
+        "x": 780,
+        "y": 560
+      },
+      "label": "Smallest interference: pressure",
+      "formula": {
+        "id": "tolerances.pressfit.pressure",
+        "version": 1,
+        "hash": "c4c85fb37c6dd69b"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "F_on",
+      "position": {
+        "x": 1300,
+        "y": 0
+      },
+      "label": "Pressing it on",
+      "formula": {
+        "id": "tolerances.pressfit.holding",
+        "version": 1,
+        "hash": "f1205b049a62f5e3"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_hold",
+      "position": {
+        "x": 1300,
+        "y": 560
+      },
+      "label": "What it holds",
+      "formula": {
+        "id": "tolerances.pressfit.holding",
+        "version": 1,
+        "hash": "f1205b049a62f5e3"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_fit_inner",
+      "position": {
+        "x": 1830,
+        "y": 0
+      },
+      "frameId": "inner",
+      "label": "Inner ring: kind of fit",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_inner_min",
+      "position": {
+        "x": 1830,
+        "y": 110
+      },
+      "frameId": "inner",
+      "label": "Largest interference (C_min)",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_inner_max",
+      "position": {
+        "x": 1830,
+        "y": 220
+      },
+      "frameId": "inner",
+      "label": "Smallest interference (C_max)",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_p_on",
+      "position": {
+        "x": 1830,
+        "y": 330
+      },
+      "frameId": "inner",
+      "label": "Pressure at the largest interference",
+      "output": {
+        "kind": "print",
+        "unit": "N/mm²",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_sigma",
+      "position": {
+        "x": 1830,
+        "y": 440
+      },
+      "frameId": "inner",
+      "label": "Hoop stress in the ring’s bore",
+      "output": {
+        "kind": "print",
+        "unit": "N/mm²",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_F_on",
+      "position": {
+        "x": 1830,
+        "y": 550
+      },
+      "frameId": "inner",
+      "label": "Force to press the ring on",
+      "output": {
+        "kind": "print",
+        "unit": "kN",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_p_hold",
+      "position": {
+        "x": 1830,
+        "y": 660
+      },
+      "frameId": "inner",
+      "label": "Pressure at the smallest interference",
+      "output": {
+        "kind": "print",
+        "unit": "N/mm²",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_T_hold",
+      "position": {
+        "x": 1830,
+        "y": 770
+      },
+      "frameId": "inner",
+      "label": "Torque it holds before it creeps",
+      "output": {
+        "kind": "print",
+        "unit": "Nm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "housing_bore",
+      "position": {
+        "x": 0,
+        "y": 1150
+      },
+      "label": "Housing bore (the hole)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso286",
+        "class": "H7"
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "ring_od",
+      "position": {
+        "x": 0,
+        "y": 1400
+      },
+      "label": "Outer ring outside diameter (the shaft)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.013,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "fit_outer",
+      "position": {
+        "x": 420,
+        "y": 1250
+      },
+      "label": "Outer ring in the housing",
+      "formula": {
+        "id": "tolerances.dimension.fit",
+        "version": 1,
+        "hash": "95583cab6d0132a0"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_fit_outer",
+      "position": {
+        "x": 1830,
+        "y": 1150
+      },
+      "frameId": "outer",
+      "label": "Outer ring: kind of fit",
+      "output": {
+        "kind": "print"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_outer_min",
+      "position": {
+        "x": 1830,
+        "y": 1260
+      },
+      "frameId": "outer",
+      "label": "Smallest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    },
+    {
+      "kind": "output",
+      "id": "out_outer_max",
+      "position": {
+        "x": 1830,
+        "y": 1370
+      },
+      "frameId": "outer",
+      "label": "Largest clearance",
+      "output": {
+        "kind": "print",
+        "unit": "mm",
+        "figures": 3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "d.value->ring_bore.nominal",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "ring_bore",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "d.value->seat.nominal",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "seat",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "ring_bore.dimension->fit_inner.hole",
+      "from": {
+        "node": "ring_bore",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_inner",
+        "port": "hole"
+      }
+    },
+    {
+      "id": "seat.dimension->fit_inner.shaft",
+      "from": {
+        "node": "seat",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_inner",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "fit_inner.C_min->p_on.C",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_min"
+      },
+      "to": {
+        "node": "p_on",
+        "port": "C"
+      }
+    },
+    {
+      "id": "fit_inner.C_max->p_hold.C",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_max"
+      },
+      "to": {
+        "node": "p_hold",
+        "port": "C"
+      }
+    },
+    {
+      "id": "d.value->p_on.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "p_on",
+        "port": "d"
+      }
+    },
+    {
+      "id": "D_o.value->p_on.D_o",
+      "from": {
+        "node": "D_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "p_on",
+        "port": "D_o"
+      }
+    },
+    {
+      "id": "p_on.p->F_on.p",
+      "from": {
+        "node": "p_on",
+        "port": "p"
+      },
+      "to": {
+        "node": "F_on",
+        "port": "p"
+      }
+    },
+    {
+      "id": "d.value->F_on.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "F_on",
+        "port": "d"
+      }
+    },
+    {
+      "id": "L.value->F_on.L",
+      "from": {
+        "node": "L",
+        "port": "value"
+      },
+      "to": {
+        "node": "F_on",
+        "port": "L"
+      }
+    },
+    {
+      "id": "mu.value->F_on.mu",
+      "from": {
+        "node": "mu",
+        "port": "value"
+      },
+      "to": {
+        "node": "F_on",
+        "port": "mu"
+      }
+    },
+    {
+      "id": "d.value->p_hold.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "p_hold",
+        "port": "d"
+      }
+    },
+    {
+      "id": "D_o.value->p_hold.D_o",
+      "from": {
+        "node": "D_o",
+        "port": "value"
+      },
+      "to": {
+        "node": "p_hold",
+        "port": "D_o"
+      }
+    },
+    {
+      "id": "p_hold.p->T_hold.p",
+      "from": {
+        "node": "p_hold",
+        "port": "p"
+      },
+      "to": {
+        "node": "T_hold",
+        "port": "p"
+      }
+    },
+    {
+      "id": "d.value->T_hold.d",
+      "from": {
+        "node": "d",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_hold",
+        "port": "d"
+      }
+    },
+    {
+      "id": "L.value->T_hold.L",
+      "from": {
+        "node": "L",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_hold",
+        "port": "L"
+      }
+    },
+    {
+      "id": "mu.value->T_hold.mu",
+      "from": {
+        "node": "mu",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_hold",
+        "port": "mu"
+      }
+    },
+    {
+      "id": "fit_inner.fit->out_fit_inner.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "fit"
+      },
+      "to": {
+        "node": "out_fit_inner",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_inner.C_min->out_inner_min.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_min"
+      },
+      "to": {
+        "node": "out_inner_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_inner.C_max->out_inner_max.value",
+      "from": {
+        "node": "fit_inner",
+        "port": "C_max"
+      },
+      "to": {
+        "node": "out_inner_max",
+        "port": "value"
+      }
+    },
+    {
+      "id": "p_on.p->out_p_on.value",
+      "from": {
+        "node": "p_on",
+        "port": "p"
+      },
+      "to": {
+        "node": "out_p_on",
+        "port": "value"
+      }
+    },
+    {
+      "id": "p_on.sigma_t->out_sigma.value",
+      "from": {
+        "node": "p_on",
+        "port": "sigma_t"
+      },
+      "to": {
+        "node": "out_sigma",
+        "port": "value"
+      }
+    },
+    {
+      "id": "F_on.F->out_F_on.value",
+      "from": {
+        "node": "F_on",
+        "port": "F"
+      },
+      "to": {
+        "node": "out_F_on",
+        "port": "value"
+      }
+    },
+    {
+      "id": "p_hold.p->out_p_hold.value",
+      "from": {
+        "node": "p_hold",
+        "port": "p"
+      },
+      "to": {
+        "node": "out_p_hold",
+        "port": "value"
+      }
+    },
+    {
+      "id": "T_hold.T->out_T_hold.value",
+      "from": {
+        "node": "T_hold",
+        "port": "T"
+      },
+      "to": {
+        "node": "out_T_hold",
+        "port": "value"
+      }
+    },
+    {
+      "id": "housing_bore.dimension->fit_outer.hole",
+      "from": {
+        "node": "housing_bore",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_outer",
+        "port": "hole"
+      }
+    },
+    {
+      "id": "ring_od.dimension->fit_outer.shaft",
+      "from": {
+        "node": "ring_od",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "fit_outer",
+        "port": "shaft"
+      }
+    },
+    {
+      "id": "fit_outer.fit->out_fit_outer.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "fit"
+      },
+      "to": {
+        "node": "out_fit_outer",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_outer.C_min->out_outer_min.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "C_min"
+      },
+      "to": {
+        "node": "out_outer_min",
+        "port": "value"
+      }
+    },
+    {
+      "id": "fit_outer.C_max->out_outer_max.value",
+      "from": {
+        "node": "fit_outer",
+        "port": "C_max"
+      },
+      "to": {
+        "node": "out_outer_max",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "inner",
+      "title": "The inner ring: pressed on",
+      "note": "The inner ring turns with the shaft, so it must not creep on its seat. Its bore is Ø25 0/−0.010 as the bearing catalogue gives it, below the nominal size, so a k5 seat above it makes an interference fit whatever parts are paired. The interference squeezes the seat and stretches the ring, and the pressure between them is what holds. The largest interference sets the force to press the ring on and the stress in its bore; the smallest sets the torque the joint can be relied on to hold. The ring is taken as a plain cylinder of Ø32, thinner than its outside diameter because of the raceway; μ is the least certain number here, so read force and torque as estimates.",
+      "position": {
+        "x": 1775,
+        "y": -82.5
+      },
+      "size": {
+        "width": 330,
+        "height": 1000
+      }
+    },
+    {
+      "id": "outer",
+      "title": "The outer ring: free to slide",
+      "note": "The outer ring stands still while the shaft warms and grows, so it has to slide in its bore. An H7 bore on a ring of Ø52 0/−0.013 always leaves play: a clearance fit, with no pressure to hold anything.",
+      "position": {
+        "x": 1775,
+        "y": 1067.5
+      },
+      "size": {
+        "width": 330,
+        "height": 450
+      }
+    }
+  ]
+}

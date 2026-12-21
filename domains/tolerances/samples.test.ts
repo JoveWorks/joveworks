@@ -21,10 +21,11 @@ function opened(id: string): GraphDocument {
 }
 
 describe('the tolerance-chains samples in the Examples menu', () => {
-  it('lists the simple stack under a Tolerance chains heading, with a tour', () => {
+  it('lists its samples under a Tolerance chains heading, each with a tour', () => {
     const section = domainSampleSections(catalogues, 'en').find(({ domain }) => domain === 'tolerances');
     expect(section?.heading).toBe('Tolerance chains');
-    expect(section?.samples.map(({ id }) => id)).toEqual(['simple-stack']);
+    expect(section?.samples.map(({ id }) => id).sort()).toEqual(['bearing-fits', 'simple-stack']);
+    expect(domainSample('bearing-fits')?.tour?.title).toBeDefined();
     expect(domainSampleSections(catalogues, 'nl').find(({ domain }) => domain === 'tolerances')?.heading).toBe('Toleranceketens');
     expect(domainSample('simple-stack')?.tour?.title).toBeDefined();
   });
@@ -63,5 +64,41 @@ describe('the simple stack from the drawing', () => {
     expect(number('rss.G_min')).toBeCloseTo(0.25 - Math.sqrt(0.0506), 10);
     expect(verdicts('check_wc')).toEqual([false]);
     expect(verdicts('check_rss')).toEqual([true]);
+  });
+});
+
+describe('the bearing’s fits', () => {
+  const analysis = analyse(opened('bearing-fits'), catalogues);
+  const read = (key: string, unit: string): number => {
+    const value = analysis.evaluation?.values.get(key);
+    if (value?.kind !== 'numeric') throw new Error(`no number at '${key}'`);
+    return fromCanonical(value.data[0] as number, parseUnit(unit));
+  };
+  const category = (key: string): unknown => {
+    const value = analysis.evaluation?.values.get(key);
+    return value?.kind === 'categorical' ? value.data[0] : value;
+  };
+
+  it('evaluates without a message, a failed node or a changed formula', () => {
+    expect(analysis.message).toBeUndefined();
+    expect([...analysis.states.entries()].filter(([, state]) => state !== 'ok')).toEqual([]);
+    expect(analysis.warnings.filter((warning) => warning.kind === 'formulaChanged')).toEqual([]);
+  });
+
+  it('presses the inner ring on with −0.021 to −0.002 mm, and slides the outer ring with 0 to 0.043 mm', () => {
+    expect(read('fit_inner.C_min', 'mm')).toBeCloseTo(-0.021, 10);
+    expect(read('fit_inner.C_max', 'mm')).toBeCloseTo(-0.002, 10);
+    expect(category('fit_inner.fit')).toBe('interference');
+    expect(read('fit_outer.C_min', 'mm')).toBeCloseTo(0, 10);
+    expect(read('fit_outer.C_max', 'mm')).toBeCloseTo(0.043, 10);
+    expect(category('fit_outer.fit')).toBe('clearance');
+  });
+
+  it('gives the book’s press fit: 34.4 N/mm² and 4.05 kN to press on, 142 N/mm² in the bore, 4.8 N·m held', () => {
+    expect(read('p_on.p', 'N/mm²')).toBeCloseTo(34.37, 2);
+    expect(read('p_on.sigma_t', 'N/mm²')).toBeCloseTo(142.03, 2);
+    expect(read('F_on.F', 'kN')).toBeCloseTo(4.049, 3);
+    expect(read('p_hold.p', 'N/mm²')).toBeCloseTo(3.273, 3);
+    expect(read('T_hold.T', 'Nm')).toBeCloseTo(4.82, 2);
   });
 });

@@ -1,0 +1,14 @@
+{
+  "menu": { "en": "A bearing’s fits: a press fit and a sliding fit", "nl": "De passingen van een lager: een perspassing en een schuifpassing" },
+  "summary": { "en": "The inner ring pressed onto a k5 seat, its pressure, press-on force and holding torque; the outer ring sliding in an H7 bore.", "nl": "De binnenring op een k5-zitting geperst, met zijn druk, perskracht en houdmoment; de buitenring die schuift in een H7-boring." },
+  "tour": {
+    "title": "A bearing’s fits",
+    "opening": "A ball bearing sits on a Ø25 shaft and in a Ø52 housing. The inner ring turns with the shaft and must not creep; the outer ring stands still and must be free to slide. Each is a fit between two toleranced sizes.",
+    "inputTarget": "[data-tour=\"dimension-seat\"]",
+    "inputTitle": "The seat decides",
+    "inputBody": "The shaft seat is k5: +0.002 to +0.011 mm. The ring's bore sits below 25, so every pair interferes. Try m5 or n6 for a tighter fit, or h5 and watch it become a transition fit with no pressure to rely on.",
+    "studyTitle": "From interference to what holds",
+    "studyBody": "The Fit gives the interference at both ends. Each end goes into its own pressure: the largest decides how hard the ring is to press on and how hard its bore is stressed, the smallest decides what the joint can be relied on to carry.",
+    "resultBody": "Pressing the ring on takes about 4 kN, and its bore sees 142 N/mm². At the smallest interference the joint still holds about 4.8 N·m. The outer ring has 0 to 0.043 mm of play: a clearance fit, as it should be."
+  }
+}

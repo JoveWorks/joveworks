@@ -26,10 +26,12 @@ output, probe forwards and widen until the target is straddled, then propose
 that range for the input. Forward-only and deterministic; no solver.
 
 **4. Rebuild the tolerance studies on the chain node.** The tolerances
-domain ships one sample, a bearing stack from the drawing closed worst case
-and by RSS. The studies it had before were built on means and ±t typed by
-hand, and should come back on Toleranced dimension and Tolerance chain
-nodes, one idea per sample. The book's chapters 2 to 6 work their numbers:
+domain ships two samples: a bearing stack from the drawing closed worst
+case and by RSS, and a bearing's fits with what its press fit holds. The
+studies it had before were built on means and ±t typed by hand, and should
+come back on Toleranced dimension and Tolerance chain nodes, one idea per
+sample. The book's chapters 2 to 6 work their numbers. Monte Carlo goes in
+one sample only, built after the others:
 
 - *Monte Carlo against RSS.* Each part's μ and σ from its tolerance and Cp
   into a generator, 10 000 assemblies, and the reliability index β landing
@@ -41,9 +43,6 @@ nodes, one idea per sample. The book's chapters 2 to 6 work their numbers:
   the variance, price them with the reciprocal cost model, keep the
   allocations that still fit the play by inflated RSS, and let Best Design
   pick the cheapest; a Pareto chart shows what more margin costs.
-- *The bearing's fits.* The rotating inner ring on a k5 seat is an
-  interference fit, the stationary outer ring in an H7 bore a clearance
-  fit, beside the chain they sit in.
 - *All three chain views*, waterfall, contributions and loop, side by side
   on one chain.
 
