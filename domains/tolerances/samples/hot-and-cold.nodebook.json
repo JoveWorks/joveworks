@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "id": "hot-and-cold",
+  "title": "Hot and cold: an aluminium housing",
+  "nodes": [
+    {
+      "kind": "input",
+      "id": "dT",
+      "position": {
+        "x": -720,
+        "y": 0
+      },
+      "label": "Temperature change from 20 °C, ΔT",
+      "value": {
+        "kind": "linear",
+        "start": -50,
+        "stop": 80,
+        "points": 27,
+        "unit": "K"
+      },
+      "axisLabel": "ΔT"
+    },
+    {
+      "kind": "input",
+      "id": "alpha_al",
+      "position": {
+        "x": -720,
+        "y": 200
+      },
+      "label": "Aluminium housing α",
+      "value": {
+        "kind": "scalar",
+        "value": 2.3e-05,
+        "unit": "1/K"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "alpha_st",
+      "position": {
+        "x": -720,
+        "y": 350
+      },
+      "label": "Steel parts α",
+      "value": {
+        "kind": "scalar",
+        "value": 1.2e-05,
+        "unit": "1/K"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_housing",
+      "position": {
+        "x": -360,
+        "y": 0
+      },
+      "label": "Housing seat depth at temperature",
+      "formula": {
+        "id": "tolerances.thermal.length-at",
+        "version": 1,
+        "hash": "a479fecc432b16d8"
+      },
+      "inputValues": {
+        "L": {
+          "kind": "scalar",
+          "value": 52,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "housing",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Housing seat depth (opens the gap)",
+      "nominal": {
+        "value": 52,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_bearing1",
+      "position": {
+        "x": -360,
+        "y": 350
+      },
+      "label": "Bearing 1 width at temperature",
+      "formula": {
+        "id": "tolerances.thermal.length-at",
+        "version": 1,
+        "hash": "a479fecc432b16d8"
+      },
+      "inputValues": {
+        "L": {
+          "kind": "scalar",
+          "value": 15,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing1",
+      "position": {
+        "x": 0,
+        "y": 350
+      },
+      "label": "Bearing 1 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_spacer",
+      "position": {
+        "x": -360,
+        "y": 700
+      },
+      "label": "Spacer length at temperature",
+      "formula": {
+        "id": "tolerances.thermal.length-at",
+        "version": 1,
+        "hash": "a479fecc432b16d8"
+      },
+      "inputValues": {
+        "L": {
+          "kind": "scalar",
+          "value": 20.2,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "spacer",
+      "position": {
+        "x": 0,
+        "y": 700
+      },
+      "label": "Spacer length (closes the gap)",
+      "nominal": {
+        "value": 20.2,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "iso2768",
+        "class": "m"
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_bearing2",
+      "position": {
+        "x": -360,
+        "y": 1050
+      },
+      "label": "Bearing 2 width at temperature",
+      "formula": {
+        "id": "tolerances.thermal.length-at",
+        "version": 1,
+        "hash": "a479fecc432b16d8"
+      },
+      "inputValues": {
+        "L": {
+          "kind": "scalar",
+          "value": 15,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "bearing2",
+      "position": {
+        "x": 0,
+        "y": 1050
+      },
+      "label": "Bearing 2 width (closes the gap)",
+      "nominal": {
+        "value": 15,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.12,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "formula",
+      "id": "T_circlip",
+      "position": {
+        "x": -360,
+        "y": 1400
+      },
+      "label": "Circlip thickness at temperature",
+      "formula": {
+        "id": "tolerances.thermal.length-at",
+        "version": 1,
+        "hash": "a479fecc432b16d8"
+      },
+      "inputValues": {
+        "L": {
+          "kind": "scalar",
+          "value": 1.75,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "tolerancedDimension",
+      "id": "circlip",
+      "position": {
+        "x": 0,
+        "y": 1400
+      },
+      "label": "Circlip thickness (closes the gap)",
+      "nominal": {
+        "value": 1.75,
+        "unit": "mm"
+      },
+      "tolerance": {
+        "kind": "deviations",
+        "upper": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "lower": {
+          "value": -0.06,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "kind": "toleranceChain",
+      "id": "chain",
+      "position": {
+        "x": 420,
+        "y": 600
+      },
+      "label": "Bearing stack"
+    },
+    {
+      "kind": "formula",
+      "id": "rss",
+      "position": {
+        "x": 780,
+        "y": 600
+      },
+      "label": "RSS",
+      "formula": {
+        "id": "tolerances.dimension.rss",
+        "version": 1,
+        "hash": "11ba4f8ab59d9937"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "plot_gap",
+      "position": {
+        "x": 1180,
+        "y": 0
+      },
+      "frameId": "cold",
+      "label": "Smallest gap against temperature, by RSS",
+      "output": {
+        "kind": "plot",
+        "measures": [
+          {
+            "id": "smallest",
+            "label": "Smallest gap",
+            "threshold": {
+              "value": 0,
+              "unit": "mm"
+            }
+          }
+        ],
+        "unit": "mm"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "check_rss",
+      "position": {
+        "x": 1180,
+        "y": 340
+      },
+      "frameId": "cold",
+      "label": "RSS: assembles",
+      "output": {
+        "kind": "check",
+        "comparison": ">=",
+        "threshold": {
+          "value": 0,
+          "unit": "mm"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "dT.value->T_housing.dT",
+      "from": {
+        "node": "dT",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_housing",
+        "port": "dT"
+      }
+    },
+    {
+      "id": "alpha_al.value->T_housing.alpha",
+      "from": {
+        "node": "alpha_al",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_housing",
+        "port": "alpha"
+      }
+    },
+    {
+      "id": "T_housing.L_T->housing.nominal",
+      "from": {
+        "node": "T_housing",
+        "port": "L_T"
+      },
+      "to": {
+        "node": "housing",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "housing.dimension->chain.add0",
+      "from": {
+        "node": "housing",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "chain",
+        "port": "add0"
+      }
+    },
+    {
+      "id": "dT.value->T_bearing1.dT",
+      "from": {
+        "node": "dT",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_bearing1",
+        "port": "dT"
+      }
+    },
+    {
+      "id": "alpha_st.value->T_bearing1.alpha",
+      "from": {
+        "node": "alpha_st",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_bearing1",
+        "port": "alpha"
+      }
+    },
+    {
+      "id": "T_bearing1.L_T->bearing1.nominal",
+      "from": {
+        "node": "T_bearing1",
+        "port": "L_T"
+      },
+      "to": {
+        "node": "bearing1",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "bearing1.dimension->chain.sub0",
+      "from": {
+        "node": "bearing1",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "chain",
+        "port": "sub0"
+      }
+    },
+    {
+      "id": "dT.value->T_spacer.dT",
+      "from": {
+        "node": "dT",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_spacer",
+        "port": "dT"
+      }
+    },
+    {
+      "id": "alpha_st.value->T_spacer.alpha",
+      "from": {
+        "node": "alpha_st",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_spacer",
+        "port": "alpha"
+      }
+    },
+    {
+      "id": "T_spacer.L_T->spacer.nominal",
+      "from": {
+        "node": "T_spacer",
+        "port": "L_T"
+      },
+      "to": {
+        "node": "spacer",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "spacer.dimension->chain.sub1",
+      "from": {
+        "node": "spacer",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "chain",
+        "port": "sub1"
+      }
+    },
+    {
+      "id": "dT.value->T_bearing2.dT",
+      "from": {
+        "node": "dT",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_bearing2",
+        "port": "dT"
+      }
+    },
+    {
+      "id": "alpha_st.value->T_bearing2.alpha",
+      "from": {
+        "node": "alpha_st",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_bearing2",
+        "port": "alpha"
+      }
+    },
+    {
+      "id": "T_bearing2.L_T->bearing2.nominal",
+      "from": {
+        "node": "T_bearing2",
+        "port": "L_T"
+      },
+      "to": {
+        "node": "bearing2",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "bearing2.dimension->chain.sub2",
+      "from": {
+        "node": "bearing2",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "chain",
+        "port": "sub2"
+      }
+    },
+    {
+      "id": "dT.value->T_circlip.dT",
+      "from": {
+        "node": "dT",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_circlip",
+        "port": "dT"
+      }
+    },
+    {
+      "id": "alpha_st.value->T_circlip.alpha",
+      "from": {
+        "node": "alpha_st",
+        "port": "value"
+      },
+      "to": {
+        "node": "T_circlip",
+        "port": "alpha"
+      }
+    },
+    {
+      "id": "T_circlip.L_T->circlip.nominal",
+      "from": {
+        "node": "T_circlip",
+        "port": "L_T"
+      },
+      "to": {
+        "node": "circlip",
+        "port": "nominal"
+      }
+    },
+    {
+      "id": "circlip.dimension->chain.sub3",
+      "from": {
+        "node": "circlip",
+        "port": "dimension"
+      },
+      "to": {
+        "node": "chain",
+        "port": "sub3"
+      }
+    },
+    {
+      "id": "chain.chain->rss.chain",
+      "from": {
+        "node": "chain",
+        "port": "chain"
+      },
+      "to": {
+        "node": "rss",
+        "port": "chain"
+      }
+    },
+    {
+      "id": "rss.G_min->plot_gap.smallest",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "plot_gap",
+        "port": "smallest"
+      }
+    },
+    {
+      "id": "rss.G_min->check_rss.value",
+      "from": {
+        "node": "rss",
+        "port": "G_min"
+      },
+      "to": {
+        "node": "check_rss",
+        "port": "value"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "cold",
+      "title": "Does it assemble when cold?",
+      "note": "The bearing stack of the drawing, now in an aluminium housing. Aluminium grows almost twice as fast as steel, so the housing’s seat outgrows the steel parts in it when the unit is hot and shrinks faster when it is cold: the play moves 0.57 µm for every kelvin. Each part’s nominal size is grown to the temperature before it joins the chain; the deviations stay as drawn. At 20 °C RSS says the stack just assembles. Below about −24 °C it no longer does.",
+      "position": {
+        "x": 1125,
+        "y": -82.5
+      },
+      "size": {
+        "width": 330,
+        "height": 650
+      }
+    }
+  ]
+}

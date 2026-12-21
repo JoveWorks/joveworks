@@ -26,19 +26,17 @@ output, probe forwards and widen until the target is straddled, then propose
 that range for the input. Forward-only and deterministic; no solver.
 
 **4. Rebuild the tolerance studies on the chain node.** The tolerances
-domain ships two samples: a bearing stack from the drawing closed worst
-case and by RSS, and a bearing's fits with what its press fit holds. The
-studies it had before were built on means and ±t typed by hand, and should
-come back on Toleranced dimension and Tolerance chain nodes, one idea per
-sample. The book's chapters 2 to 6 work their numbers. Monte Carlo goes in
-one sample only, built after the others:
+domain ships three samples: a bearing stack from the drawing closed worst
+case and by RSS, a bearing's fits with what its press fit holds, and the
+stack hot and cold in an aluminium housing. The studies it had before were
+built on means and ±t typed by hand, and should come back on Toleranced
+dimension and Tolerance chain nodes, one idea per sample. The book's
+chapters 2 to 6 work their numbers. Monte Carlo goes in one sample only,
+built after the others:
 
 - *Monte Carlo against RSS.* Each part's μ and σ from its tolerance and Cp
   into a generator, 10 000 assemblies, and the reliability index β landing
   on the z that RSS predicts; raising Cp to 1.33 removes the failures.
-- *Hot and cold.* The stack in an aluminium housing from −30 °C to 100 °C:
-  the play closes when cold, RSS fails from 25 K below room temperature,
-  and Monte Carlo reliability is given per temperature.
 - *Allocating the tolerances.* Sweep the tolerances of the parts that own
   the variance, price them with the reciprocal cost model, keep the
   allocations that still fit the play by inflated RSS, and let Best Design

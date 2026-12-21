@@ -1,0 +1,15 @@
+{
+  "order": 3,
+  "menu": { "en": "Hot and cold: an aluminium housing", "nl": "Warm en koud: een aluminium huis" },
+  "summary": { "en": "The drawn bearing stack in an aluminium housing from −30 °C to 100 °C: each size grown to the temperature, the chain closed by RSS at each.", "nl": "De getekende lagerstapeling in een aluminium huis van −30 °C tot 100 °C: elke maat gegroeid tot de temperatuur, de keten bij elke gesloten met RSS." },
+  "tour": {
+    "title": "Hot and cold: a steel stack in an aluminium housing",
+    "opening": "The bearing stack from the drawing again, now in an aluminium housing. Aluminium grows about twice as fast as steel, so the play changes with temperature.",
+    "inputTarget": "[data-tour=\"input-dT\"]",
+    "inputTitle": "From −30 °C to 100 °C",
+    "inputBody": "The temperature change from 20 °C runs from −50 K to +80 K in steps of 5 K. Every number downstream becomes one per temperature.",
+    "studyTitle": "Each size at its temperature",
+    "studyBody": "Each part's drawn size is grown to the temperature, the housing with aluminium's α and the rest with steel's, and goes into the dimension's nominal size. The chain and RSS then close the stack at every temperature at once.",
+    "resultBody": "The play moves 0.57 µm per kelvin. RSS says the stack assembles at 20 °C with 0.025 mm to spare, but the smallest gap crosses zero at about −24 °C: at −30 °C the stack can jam."
+  }
+}
